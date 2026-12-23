@@ -24,7 +24,7 @@ Success looks like: he opens this app instead of Instagram, the feed never runs 
   - The owner can add his own topic when search finds nothing.
   - Topics are ranked. He can reorder them at any time; a topic higher in the list gets more cards and goes deeper.
 - A pile of ready, unread cards. Research refills it at night and stops once it is full, so idle days cost almost nothing.
-- When fresh cards run out, the feed keeps going with spaced review of liked and saved cards, so it never hits a dead end.
+- When fresh cards run out, the feed keeps going: first spaced review of liked and saved cards, then older cards he has seen and not marked Less. An end card comes only when all of those are used up (section 8.4).
 - Research controls the owner can reach from the app: pause research for 24 hours, start research now, and see what the last run did.
 
 ## 3. Non-goals (for now)
@@ -78,9 +78,18 @@ Subscription credentials are for Anthropic's own apps (Claude, Claude Code). A c
   - It used the session's built-in artifact data tool. No claude.ai connector was needed, and none exists for artifacts.
 - That scheduled session had no tools to list the owner's other sessions. So "research only when I'm not using Claude" cannot be detected automatically.
 
+### Network access of the night run (verified 2026-12-23)
+
+- Cloud sessions and scheduled tasks run in a cloud environment whose outbound traffic is filtered by its network setting. The owner's "Default" environment is Limited: package registries and common development hosts only, no extra hosts.
+- **Web search works** there, because it runs on Anthropic's side. **Opening a page does not**: Claude Code's page fetch and `curl` go through the environment's filter. A request to en.wikipedia.org was refused ("this session's network settings don't allow this host").
+- So in Default, a run sees search results but cannot read the source pages, which the quality rule in section 8.5 requires. Section 10 holds the owner's decision on this.
+- The environment's settings page accepts a wildcard host (`*.example.com`) and a Full level (any host). Claude's own tools can only propose exact host lists.
+
 ### Artifact platform limits
 
-- **Storage:** 100 MB and 25,000 documents per artifact. Writes to an existing document need its current version; a stale version is refused.
+- **Storage:** 100 MB and 25,000 documents per artifact.
+- **Writes from Claude's side** (the night run): any write to an existing document must carry that document's current version, or the whole call is refused. A call holds 1 to 50 writes, all or none. Send one call at a time and wait about 2 seconds after a large one (rate limit).
+- **Writes from the page:** one write at a time per document, only on change. `set` replaces the whole document.
 - **Content security policy:**
   - the page cannot fetch other sites;
   - images only from `data:` or `blob:` URIs (no remote images);
@@ -119,14 +128,14 @@ These were decided with the owner or proven in tests. The builder treats them as
 1. **App:** one private Claude artifact page, with the artifact's database (`db` capability) for all state. The first mockup is at https://claude.ai/artifact/QgXYVaSEKWJMBgKKsMvCQL (slug `bfc704dc-6d37-4162-9682-ea1e275b9f1d`). Its look, layout and interactions are the reference. It can be read with the artifact read tool.
 2. **Research:** a Claude Code scheduled task on the subscription, firing a fresh cloud session each night. It does web research, writes cards straight into the artifact's storage, and reads the owner's reactions and topics from it.
 3. **Schedule:**
-   - **Main run** at about 01:00 local time.
-   - **Backup run** at about 04:00 local time. It only finishes what the main run left undone (main run missing, failed or cut off).
-   - **Usage window:** both runs fall in the 5-hour window the main run opens, which closes around 06:00, two hours or more before the owner's first use.
-   - **Exact minutes:** off the hour (for example 01:07 and 04:07) to avoid scheduler congestion.
+   - **Main run** at about 01:07 local time.
+   - **Backup run** at about 02:47 local time. It only finishes what the main run left undone (main run missing, failed or cut off).
+   - **Usage window:** a 5-hour window starts at the first use after the previous one ended. Every run starts before 03:00, so any window a run opens closes by about 07:47, before the owner's earliest start at 08:00. This holds even when late evening use means the main run lands in his evening window and the backup has to open a new one. (My call: the first draft had the backup at 04:07, whose window could last until 09:07.)
+   - **Exact minutes:** off the hour, to avoid scheduler congestion.
 4. **Work cap, not percentage:** a nightly card cap across both runs, starting at 30, raised or lowered after measuring (section 8.6).
 5. **Pause:**
    - **The switch:** "Pause research for 24 hours" in settings.
-   - **Effect on runs:** every run checks it first and stops within seconds. A run already in progress checks again between cards and stops after the current card.
+   - **Effect on runs:** every run checks it first and stops within seconds. A run already in progress checks again after each topic batch (3 to 5 cards) and stops there.
    - **Expiry:** the pause expires by itself after 24 hours. The owner taps again if he is still working late the next night. He can resume early.
    - **Cost:** a paused run still wakes for about 30 seconds to read the switch. For zero cost, settings also links to the scheduled task's page on claude.ai, where the task can be switched off.
 6. **Research now:**
@@ -158,9 +167,12 @@ The mockup is the reference for all of these.
 - A card counts as seen once it has been on screen for about 1.5 seconds. This number is the builder's call.
 - **End of fresh cards:** the feed continues with due review cards, each marked "Review", then an end card. The end card says when new cards arrive and offers Research now.
 
-**Card.**
-- Topic chip in the topic's category color, a title (aim for 60 characters or fewer) and a hook of 1 or 2 sentences (aim for 220 characters or fewer).
-- A light "Tap to go deeper" cue.
+**Card** (as in the mockup):
+- A large display word or number at the top (for example "72", "80/20", "BATNA"), at most about 8 characters.
+- Topic chip in the topic's category color with the deep dive's read time ("Negotiation · 2 min").
+- A title (aim for 60 characters or fewer) and a hook of 1 or 2 sentences (aim for 220 characters or fewer).
+- A light "Tap for the deep dive" cue.
+- In scroll mode, a button column on the right edge: More (like), Save, Less.
 
 **Deep dive** (sheet over the feed):
 - 2 to 4 short sections with headings;
@@ -203,7 +215,7 @@ All of these are portable JSON. The field names are the builder's to refine.
 
 | Path | Holds | Written by |
 |---|---|---|
-| `cards/{cardId}` | A card's content plus its reading state. **Content:** `topicId`, `title`, `hook`, `sections[{heading, body}]`, `sources[{title, url}]`, `angle` (a short description of what this card covers, for dedupe), `createdAt`, `runId`. **State:** `seenAt`, `reaction` ("like", "less" or none), `savedAt`, `review` (`step`, `due`) | Night run creates; page updates state |
+| `cards/{cardId}` | A card's content plus its reading state. **Content:** `topicId`, `big` (display word or number), `minutes` (read time of the deep dive), `title`, `hook`, `sections[{heading, body}]`, `sources[{title, url}]`, `angle` (a short description of what this card covers, for dedupe), `createdAt`, `runId`. **State:** `seenAt`, `reaction` ("like", "less" or none), `savedAt`, `review` (`step`, `due`) | Night run creates; page updates state |
 | `topics/{topicId}` | `name`, `category`, `rank`, `custom`, `addedAt` | Page |
 | `settings/main` | `feedMode`, `pileTarget` (120), `nightlyCap` (30), `pausedUntil` (time or empty), `onboarded`, `taskUrl` (link to the scheduled task's page) | Page; owner via Claude |
 | `requests/{id}` | "Research more on this tonight" and similar asks: `cardId` or `topicId`, `note`, `createdAt`, `doneAt` | Page creates; night run marks done |
@@ -220,7 +232,8 @@ All of these are portable JSON. The field names are the builder's to refine.
 
 1. Unread cards, interleaved across topics by rank weight, so the top topic shows up most but not in long runs. Cards from liked topics and from requests come earlier.
 2. When unread cards run out: due review cards.
-3. Then the end card.
+3. Then "Encore": older seen cards not marked Less, least recently shown first, each marked as seen before. This keeps the feed going in the first weeks, when there is little to review. (My call.)
+4. Then the end card.
 
 **Spaced review:**
 - Liked and saved cards come back after 1, 3, 7 and 21 days, then stop.
@@ -242,11 +255,12 @@ This schedule is my call; the owner hasn't discussed the exact days.
 2. Backup or manual run: read tonight's run records. If the night's cap is already used, or the pile is full, write a short record and stop.
 3. Count unread cards. If the count is at or above `pileTarget`, write a "pile-full" record and stop.
 4. Work out each topic's gap (section 7.8), add open requests and liked angles, and plan up to the remaining cap.
-5. For each planned card:
-   1. research it with web search, reading at least 2 independent, reputable sources and preferring primary ones;
-   2. check the card's angle against existing cards on that topic to avoid duplicates;
-   3. write the card;
-   4. after each card, read `pausedUntil` again and stop if it's now set.
+5. Research in batches, one topic at a time (my call, to cut the cost per card):
+   1. one research pass per topic, which yields 3 to 5 cards on different angles of it;
+   2. read at least 2 independent, reputable sources per card, preferring primary ones;
+   3. check each card's angle against existing cards on that topic to avoid duplicates;
+   4. write the batch's cards;
+   5. after each batch, read `pausedUntil` again and stop if it's now set.
 6. Mark the requests it handled as done, prune (section 8.3), and write the run record.
 
 **Quality rules, in the instructions:**
@@ -288,5 +302,10 @@ This schedule is my call; the owner hasn't discussed the exact days.
 
 ## 10. Open questions for the owner
 
-- His time zone, to set the run times.
-- How the test page behaves when opened from his iPhone home screen. If it's clunky, approach B comes back.
+Asked on 2026-12-23, most important first:
+
+1. **Night-run network.** May the night run use its own cloud environment with Full network access, so it can open source pages? The alternatives: a list of trusted reference sites only, or no change, with cards citing search results the run never opened.
+2. **iPhone check.** Result of opening the test page from the home screen, against this bar: it opens to the cards in 2 taps or fewer, asks for login no more than about once a month, and scrolling and double-tap work. If it fails, approach B comes back.
+3. **Weekly ceiling.** The largest share of the weekly limit research may use in a full week.
+4. **Daily reading.** Roughly how many minutes a day he scrolls today. This sets the nightly cap and the pile size.
+5. **Time zone,** to set the run times.

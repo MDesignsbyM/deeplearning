@@ -1,0 +1,17 @@
+{
+  "topicId": "negotiation",
+  "big": "1st",
+  "minutes": 2,
+  "title": "The first number named pulls the deal toward it",
+  "hook": "In price talks, the opening offer anchors what both sides see as reasonable, even when it is arbitrary. Experiments show final prices track it.",
+  "angle": "Anchoring effect of first offers in price negotiation",
+  "sections": [
+    { "heading": "What anchoring is", "body": "People estimate by starting from a number and adjusting too little. In a negotiation, the first offer becomes that number." },
+    { "heading": "The evidence", "body": "Studies of mock and real negotiations find that final agreements correlate with first offers. The effect holds for experts too." },
+    { "heading": "How to use it", "body": "If you know the market well, open first and ambitiously. If you do not, let the other side open, then re-anchor with a reasoned counter." }
+  ],
+  "sources": [
+    { "title": "Anchoring (cognitive bias), Wikipedia", "url": "https://en.wikipedia.org/wiki/Anchoring_effect" },
+    { "title": "Judgment under Uncertainty: Heuristics and Biases (1974), Science", "url": "https://www.science.org/doi/10.1126/science.185.4157.1124" }
+  ]
+}

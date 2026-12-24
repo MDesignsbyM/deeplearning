@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microlearning feed mockup</title>
+<meta name="claude:search" content="A clickable phone mockup of a microlearning app. Short learning cards fill the whole screen in a vertical feed you scroll like TikTok, with an optional Tinder-style swipe stack. Tapping a card opens a deeper reading sheet. A settings page holds saved cards, a ranked topic list with a nightly research plan, and a searchable catalog of mainstream and niche topics where you can add your own. Similar to Deepstash or Blinkist.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--fill:light-dark(#e3e3e8,#2c2c2e);--ink:light-dark(#000,#fff);--sub:light-dark(#6c6c70,#98989f);--line:light-dark(#d8d8de,#38383a);--blue:light-dark(#0066d6,#0a84ff);--btn:light-dark(#0066d6,#0a6fd8);--like:#ff3b5c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:light-dark(#e5e5ea,#0b0b0c);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,.snap:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{position:relative;height:100%;max-width:440px;margin:0 auto;background:var(--bg);overflow:hidden}
+.screen{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain}
+.screen.push{animation:push .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes push{from{transform:translateX(24%);opacity:.4}}
+[hidden]{display:none!important}
+
+/* Feed */
+#feed{background:#000;color:#fff;overflow:hidden;color-scheme:dark}
+.fhead{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;pointer-events:none}
+.pill{pointer-events:auto;font-size:13px;font-weight:600;background:rgba(0,0,0,.5);color:#fff;padding:7px 12px;border-radius:999px;white-space:nowrap}
+.gear{pointer-events:auto;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center}
+.gear svg{width:22px;height:22px}
+.snap{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.snap::-webkit-scrollbar{display:none}
+.c{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:var(--c);color:var(--t);overflow:hidden;display:flex;flex-direction:column;padding:72px 84px 30px 20px;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none}
+.c::before,.sc::before,.hero::before{content:"";position:absolute;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--c) 84%,#000)}
+.c::before{width:130%;top:-34%;right:-62%}
+.c>*,.sc>*,.hero>*{position:relative}
+.big{flex:1;display:flex;align-items:center;font-size:clamp(56px,20vw,104px);font-weight:800;line-height:1;letter-spacing:-.03em}
+.big svg{width:96px;height:96px;stroke-width:1.4}
+.chip{display:inline-flex;align-self:flex-start;align-items:center;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--t) 16%,transparent);padding:5px 10px;border-radius:999px}
+.c h2{font-size:clamp(25px,7vw,31px);line-height:1.1;margin:10px 0 8px;font-weight:700;letter-spacing:-.01em}
+.c p{margin:0;font-size:17px;line-height:1.45}
+.hint{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:12px;min-height:44px;font-size:15px;font-weight:600}
+.hint svg{width:20px;height:20px}
+.rail{position:absolute;right:8px;bottom:30px;display:flex;flex-direction:column;gap:12px;z-index:2}
+.rail button{display:flex;flex-direction:column;align-items:center;gap:3px;width:64px;font-size:13px;font-weight:600}
+.ic{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--t) 16%,transparent)}
+.rail [aria-pressed=true] .ic{background:var(--t);color:var(--c)}
+.rail [data-act=like][aria-pressed=true] .ic{background:var(--like);color:#fff}
+[data-act=like][aria-pressed=true] svg,[data-act=save][aria-pressed=true] svg{fill:currentColor}
+.c.end{cursor:default}
+.c.end small{display:block;margin-top:14px;font-size:13px}
+.burst{position:absolute;left:50%;top:42%;width:130px;height:130px;margin:-65px;color:var(--like);pointer-events:none;animation:pop .7s ease-out forwards}
+.burst svg{width:100%;height:100%;fill:currentColor;stroke:none}
+@keyframes pop{from{transform:scale(.3);opacity:0}30%{transform:scale(1.12);opacity:1}to{transform:scale(1);opacity:0}}
+
+/* Swipe */
+#swipe{position:absolute;inset:0;padding:66px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.stack{position:relative;flex:1}
+.sc{position:absolute;inset:0;border-radius:22px;background:var(--c);color:var(--t);padding:20px;display:flex;flex-direction:column;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;transition:transform .28s ease;cursor:grab}
+.sc::before{width:120%;top:-30%;right:-60%}
+.sc.s1{transform:translateY(12px) scale(.95)}
+.sc.s2{transform:translateY(24px) scale(.9)}
+.sc.drag{transition:none;cursor:grabbing}
+.sc h2{font-size:clamp(24px,6.6vw,30px);line-height:1.1;margin:10px 0 8px}
+.sc p{margin:0;font-size:17px;line-height:1.45}
+.sc .hint{min-height:0;margin-top:12px}
+.stamp{position:absolute!important;top:20px;z-index:3;font-weight:800;font-size:19px;padding:4px 10px;border:3px solid currentColor;border-radius:10px;background:var(--c)}
+.stamp.yes{left:16px;transform:rotate(-9deg);opacity:var(--yes,0)}
+.stamp.no{right:16px;transform:rotate(9deg);opacity:var(--no,0)}
+.sbtns{display:flex;justify-content:center;gap:16px}
+.sbtns button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#fff;width:72px}
+.sbtns .ic{--t:#fff;width:58px;height:58px;background:#1c1c1e}
+.sbtns [data-sb=like] .ic{background:var(--like)}
+.sempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:24px;color:#fff}
+.sempty svg{width:64px;height:64px;stroke-width:1.4}
+.sempty h2{margin:8px 0 0;font-size:26px}
+.sempty p{margin:0 0 14px;color:#c7c7cc}
+
+/* Settings pages */
+.ios{background:var(--bg);color:var(--ink);padding:0 16px 32px}
+.nav{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.back,.link{display:inline-flex;align-items:center;gap:2px;color:var(--blue);font-size:17px;min-height:44px;padding:0 4px}
+.back{margin-left:-8px}
+.back svg{width:26px;height:26px}
+.ios h1{font-size:34px;line-height:1.08;margin:4px 0 6px;font-weight:700;letter-spacing:-.01em}
+.lead{color:var(--sub);margin:0 0 14px;font-size:16px}
+.sec{font-size:13px;font-weight:600;color:var(--sub);margin:24px 4px 8px}
+.sech{display:flex;align-items:flex-end;justify-content:space-between}
+.sech .link{font-size:15px;min-height:36px}
+.group{list-style:none;margin:0;padding:0;background:var(--card);border-radius:12px;overflow:hidden}
+.group li{display:flex;align-items:center;gap:10px;padding:8px 6px 8px 12px;min-height:60px;border-bottom:1px solid var(--line);background:var(--card)}
+.group li:last-child{border-bottom:0}
+.group li.rowli{padding:0}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;text-align:left;font-size:17px}
+.row .val{margin-left:auto;color:var(--sub)}
+.row svg{width:20px;height:20px;color:var(--sub)}
+.row.addrow{color:var(--blue)}
+.row.addrow svg{color:var(--blue)}
+.ios svg{width:22px;height:22px}
+.iseg{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:10px;padding:3px}
+.iseg button{min-height:40px;border-radius:8px;font-weight:600;font-size:15px}
+.iseg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.handle{display:none;width:28px;height:44px;place-items:center;color:var(--sub);cursor:grab;touch-action:none;flex:none}
+.handle svg{stroke-width:3.4}
+.sortable .handle{display:grid}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.tm{flex:1}
+.tn{font-weight:600;font-size:17px;line-height:1.25}
+.meter{display:flex;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.meter i,.meter b{display:block;height:100%}
+.ts{font-size:13px;color:var(--sub)}
+.tg{font-size:13px;font-weight:600;color:var(--sub);white-space:nowrap}
+.tg.on{color:var(--blue)}
+.totop,.rm{width:44px;height:44px;display:grid;place-items:center;color:var(--blue);flex:none}
+.totop:disabled{color:var(--line);cursor:default}
+.rm{display:none;color:light-dark(#c4001a,#ff6961)}
+.editing .rm{display:grid}.editing .totop,.editing .handle{display:none}
+.night{background:var(--card);border-radius:12px;padding:16px}
+.nh{display:flex;align-items:center;gap:12px}
+.moon{width:42px;height:42px;border-radius:11px;background:#1F4FD1;display:grid;place-items:center;flex:none}
+.nh .moon{color:#fff}
+.nh strong{display:block;font-size:17px;line-height:1.25}
+.nh span{color:var(--sub);font-size:15px}
+.night p{margin:12px 0 0;font-size:15px;line-height:1.45}
+.nbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin-top:14px}
+.nbar i{display:block;height:100%}
+.nleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--sub)}
+.nleg span{display:inline-flex;align-items:center;gap:6px}
+.nleg .dot{width:9px;height:9px}
+.banner{background:var(--card);border-radius:12px;padding:16px;margin-top:6px}
+.banner p{margin:0 0 12px}
+.primary,.secondary{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:14px;font-weight:600;font-size:17px;padding:0 16px}
+.primary{background:var(--btn);color:#fff}
+.primary:disabled{background:var(--fill);color:var(--sub);cursor:default}
+.secondary{background:var(--bg);color:var(--blue)}
+.note{font-size:13px;color:var(--sub);margin:18px 4px 0}
+
+/* Topic browser */
+.search{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0 10px;margin:0 -16px;padding-inline:16px}
+.sbox{position:relative}
+.sbox svg{position:absolute;left:10px;top:50%;margin-top:-10px;width:20px;height:20px;color:var(--sub)}
+.sbox input{width:100%;min-height:44px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);font:inherit;font-size:16px;padding:0 12px 0 38px;-webkit-appearance:none;appearance:none}
+.sbox input::placeholder{color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:16px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.chips button .dot{width:9px;height:9px}
+.chips button svg{width:18px;height:18px}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.own{margin-bottom:6px}
+.own .row{color:var(--blue);font-weight:600}
+.own .row svg{color:var(--blue)}
+.own .row span{overflow-wrap:anywhere}
+.noresult{color:var(--sub);margin:8px 4px}
+.bfoot{position:sticky;bottom:0;padding:14px 0 18px;margin-top:22px;background:var(--bg);display:grid;gap:4px}
+.saved li{padding:0}
+.saved li button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:68px;padding:8px 12px}
+.thumb{width:52px;height:52px;border-radius:12px;background:var(--c);color:var(--t);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;overflow:hidden;padding:2px}
+.sm{flex:1;display:flex;flex-direction:column}
+.sn{font-weight:600;font-size:16px;line-height:1.3}
+.ss{font-size:13px;color:var(--sub)}
+.saved li svg{color:var(--sub)}
+.empty{text-align:center;color:var(--sub);padding:56px 24px}
+.empty svg{width:48px;height:48px;stroke-width:1.5}
+.empty p{margin:10px 0 0}
+
+/* Sheet */
+.scrim{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.5);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.scrim.on{opacity:1;visibility:visible}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:calc(100% - 40px);z-index:31;background:var(--card);color:var(--ink);border-radius:16px 16px 0 0;transform:translateY(102%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s;display:flex;flex-direction:column}
+.sheet.on{transform:none;visibility:visible}
+.sheet.drag{transition:none}
+.shtop{position:relative;display:flex;justify-content:flex-end;padding:6px 8px 4px;touch-action:none;cursor:grab}
+.grab{position:absolute;left:50%;top:7px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
+.shtop button{width:44px;height:44px;display:grid;place-items:center;color:var(--sub)}
+.shbody{flex:1;overflow-y:auto;padding:0 20px 34px;overscroll-behavior:contain}
+.hero{position:relative;overflow:hidden;background:var(--c);color:var(--t);border-radius:16px;padding:16px 18px 20px}
+.hero::before{width:90%;top:-50%;right:-35%}
+.hero .big{display:block;font-size:56px;margin:16px 0 10px}
+.hero h2{font-size:26px;line-height:1.12;margin:0}
+.shbody h3{font-size:19px;line-height:1.25;margin:22px 0 6px}
+.shbody p{margin:0;font-size:17px;line-height:1.55}
+.src{margin:0;padding-left:18px;color:var(--sub);font-size:15px}
+.shbtns{display:grid;gap:10px;margin-top:26px}
+
+.toast{position:absolute;left:50%;top:62px;z-index:40;transform:translate(-50%,-8px);background:rgba(28,28,30,.95);color:#fff;font-size:15px;font-weight:600;padding:10px 16px;border-radius:999px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="feed" class="screen" hidden aria-label="Cards">
+    <div class="fhead">
+      <span class="pill" id="pill" aria-live="polite"></span>
+      <button class="gear" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
+    </div>
+    <div class="snap" id="snap" tabindex="0" aria-label="Learning cards"></div>
+    <div id="swipe" hidden>
+      <div class="stack" id="stack"></div>
+      <div class="sbtns">
+        <button data-sb="less"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></span>Less</button>
+        <button data-sb="save"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>Save</button>
+        <button data-sb="like"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>More</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="settings" class="screen ios" hidden aria-labelledby="sett">
+    <div class="nav"><button class="back" data-go="feed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Cards</button></div>
+    <h1 id="sett">Settings</h1>
+    <div class="banner" id="banner" hidden>
+      <p>Rank your topics: drag the one you want to go deep on to the top. Tonight's research follows this order.</p>
+      <button class="primary" data-go="feed" id="start">Start learning</button>
+    </div>
+    <h2 class="sec">Saved</h2>
+    <ul class="group"><li class="rowli"><button class="row" data-go="saved">Saved cards<span class="val" id="scount">0</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></li></ul>
+    <div class="sech"><h2 class="sec">Your topics</h2><button class="link" id="edit">Edit</button></div>
+    <ul class="group" id="tlist"></ul>
+    <ul class="group" style="margin-top:10px"><li class="rowli"><button class="row addrow" data-go="browse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add topics</button></li></ul>
+    <h2 class="sec">Tonight's research</h2>
+    <div class="night">
+      <div class="nh">
+        <span class="moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+        <div><strong>Tonight at 2:00</strong><span>while you sleep</span></div>
+      </div>
+      <p>Keeps 120 cards ready across your topics, with the biggest share for your top topic. Writes up to 60 new cards a night, then stops.</p>
+      <div class="nbar" id="nbar"></div>
+      <div class="nleg" id="nleg"></div>
+    </div>
+    <h2 class="sec">Feed style</h2>
+    <div class="iseg" role="group" aria-label="Feed style">
+      <button id="mScroll" aria-pressed="true">Scroll</button>
+      <button id="mSwipe" aria-pressed="false">Swipe</button>
+    </div>
+    <p class="note">Sample numbers for the mockup. <button class="link" id="redo">Show the first-run setup again</button></p>
+  </section>
+
+  <section id="saved" class="screen ios saved" hidden aria-labelledby="savt">
+    <div class="nav"><button class="back" data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Settings</button></div>
+    <h1 id="savt">Saved</h1>
+    <p class="lead">Cards you kept. They stay until you remove them.</p>
+    <ul class="group" id="slist"></ul>
+    <div class="empty" id="sempty">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      <p>Tap the bookmark on any card to keep it here.</p>
+    </div>
+  </section>
+
+  <section id="browse" class="screen ios" hidden aria-labelledby="brt">
+    <div class="nav" id="bnav"><button class="back" data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Settings</button></div>
+    <h1 id="brt">Add topics</h1>
+    <p class="lead" id="blead">Pick anything below, or search for something specific.</p>
+    <div class="search">
+      <div class="sbox">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3"/></svg>
+        <label for="q" hidden>Search topics</label>
+        <input id="q" type="search" placeholder="Search, or type any subject" autocomplete="off" enterkeyhint="done">
+      </div>
+    </div>
+    <div id="bres"></div>
+    <div class="bfoot" id="bfoot" hidden>
+      <button class="primary" id="obgo" disabled>Pick at least one</button>
+      <button class="link" id="obskip" style="justify-content:center">Use the sample topics</button>
+    </div>
+  </section>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shtitle">
+    <div class="shtop"><span class="grab" aria-hidden="true"></span><button id="shclose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+    <div class="shbody" id="shbody"></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script>
+{
+const CATS=[
+{n:'Business & work',c:'#C2401F',t:'#fff',items:['Negotiation','Business rules','Leadership','Marketing','Sales','Startups','Management','Productivity','Strategy','Public speaking','Persuasion','Branding','Pricing','Hiring','Remote work','Customer psychology','Supply chains','Franchising','Venture capital','Airline pricing','Luxury brands','Family businesses','Game theory in business']},
+{n:'Money & economics',c:'#1F4FD1',t:'#fff',items:['Personal finance','Economics','Investing','Stock market','Real estate','Taxes','Inflation','Central banks','Banking','Crypto','Insurance','Retirement','Behavioral finance','Index funds','Trade and tariffs','History of money','Hyperinflations','Development economics','Auctions','Options basics']},
+{n:'Mind & behavior',c:'#B3245F',t:'#fff',items:['Psychology','Learning how to learn','Cognitive biases','Habits','Memory','Decision making','Mental models','Emotions','Motivation','Sleep science','Stoicism','Happiness research','Attention','Body language','Social influence','Flow states','Placebo effect','Dream research']},
+{n:'Science',c:'#3A3F9E',t:'#fff',items:['Physics','Chemistry','Biology','Astronomy','Space exploration','Evolution','Genetics','Neuroscience','Climate science','Geology','Mathematics','Statistics','Quantum mechanics','Black holes','Particle physics','Materials science','Fungi','Extremophiles','Bioluminescence','Origin of life']},
+{n:'History',c:'#6B4423',t:'#fff',items:['World history','Ancient Rome','Ancient Greece','Ancient Egypt','Middle Ages','Renaissance','World War I','World War II','Cold War','Revolutions','Empires','History of medicine','Ancient China','Aztecs and Incas','Vikings','Byzantine Empire','Silk Road','Mongol Empire','Ottoman Empire','Phoenicians','History of maps','Maritime trade']},
+{n:'Society & politics',c:'#5C3BC2',t:'#fff',items:['Geopolitics','Politics explained','Law basics','Sociology','Anthropology','Religions of the world','Media literacy','Demographics','Urban planning','Diplomacy','Human rights','Voting systems','Game theory','Linguistics','Etymology','Intelligence agencies']},
+{n:'Technology',c:'#24292F',t:'#fff',items:['Artificial intelligence','How the internet works','Cybersecurity','How software works','Inventions','Engineering marvels','Energy and batteries','Robotics','Space technology','Semiconductors','Cryptography','History of computing','Typography']},
+{n:'Health & body',c:'#2F7D32',t:'#fff',items:['Nutrition','Fitness','Longevity','Medicine','Mental health','Immune system','Microbiome','Circadian rhythms','Pharmacology basics','First aid']},
+{n:'Culture & arts',c:'#F2B600',t:'#000',items:['Philosophy','Art history','Architecture','Film','Music theory','Literature','Design','Photography','Mythology','Poetry','Theatre','Food history','Wine','Coffee','Perfume','Fashion history','Calligraphy']},
+{n:'Nature & planet',c:'#0F6E8C',t:'#fff',items:['Animals','Plants','Geography','Oceans','Weather','Ecosystems','Volcanoes','Deep sea','Rivers','Deserts','Insects','Bird migration']}
+];
+const OV={'personal-finance':['#0E7A4F','#fff'],'business-rules':['#F2B600','#000'],'learning-how-to-learn':['#0B6E7A','#fff']};
+const OWN={n:'Your own',c:'#3D3D3D',t:'#fff'};
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const T=[];
+for(const cat of CATS)for(const n of cat.items){const id=slug(n),o=OV[id];T.push({id,n,cat:cat.n,c:o?o[0]:cat.c,t:o?o[1]:cat.t})}
+const TM=Object.fromEntries(T.map(t=>[t.id,t]));
+
+const CARDS=[
+{id:'anchor',tp:'negotiation',big:'1st',min:2,
+h:'The first number sets the playing field',
+s:'Whoever names a figure first pulls the final deal toward it, even when everyone knows the figure is arbitrary.',
+d:[['The idea','Anchoring is the pull an early number has on every judgment after it. In a negotiation, the opening offer becomes the reference point both sides adjust from, and people adjust too little.'],
+['The evidence','In a 1974 study, Tversky and Kahneman spun a wheel rigged to stop at 10 or 65, then asked people what share of UN member countries were African. Median guesses were 25% after seeing 10, and 45% after seeing 65. In 1987, Northcraft and Neale had real estate agents appraise the same house with different listing prices. Their appraisals followed the listing price, though most said they had ignored it.'],
+['Use it','When you know the market, make the first offer: ambitious, with a reason attached. When they anchor first, don\u2019t bargain from their number. Put your own number and your reasoning on the table, so there are two anchors instead of one.']],
+src:['Tversky and Kahneman (1974), Judgment under Uncertainty: Heuristics and Biases, Science','Northcraft and Neale (1987), Organizational Behavior and Human Decision Processes']},
+{id:'batna',tp:'negotiation',big:'BATNA',min:2,
+h:'Your power is your walk-away',
+s:'Your leverage comes from how good your best option is if this deal falls through. Improve it before you sit down.',
+d:[['The idea','BATNA means Best Alternative To a Negotiated Agreement, a term from Roger Fisher and William Ury\u2019s book Getting to Yes (1981). It is what you will do if no deal happens. Refuse any offer worse than it; consider anything better.'],
+['Why it works','A strong alternative lets you say no calmly, and the other side can feel it. A weak one pushes you to accept bad terms out of fear of leaving with nothing.'],
+['Use it','Before a salary talk, get a competing offer, or at least know the market range. Write your walk-away point down beforehand so you don\u2019t move it in the moment. Estimate their BATNA too: if they have no good alternative to you, you have more room than you think.']],
+src:['Fisher, Ury and Patton, Getting to Yes (1981; 3rd edition 2011)']},
+{id:'goodhart',tp:'economics',big:'KPI',min:2,
+h:'When a measure becomes a target, it stops measuring',
+s:'Reward people for hitting a number and they will find ways to hit the number, not the goal behind it.',
+d:[['The idea','Economist Charles Goodhart made the point in 1975 about monetary policy targets. The popular phrasing came later, from anthropologist Marilyn Strathern in 1997.'],
+['Real example','Wells Fargo gave branch staff aggressive cross-selling quotas, and employees opened accounts customers never asked for. The bank later counted up to 3.5 million potentially unauthorized accounts. It paid a $185 million settlement in 2016 and $3 billion more in 2020.'],
+['Use it','Track a few measures together, so gaming one shows up in another. Before you set a target, ask: how could someone hit this number without doing the real work?']],
+src:['Goodhart (1975), Problems of Monetary Management: The U.K. Experience','Strathern (1997), Improving ratings: audit in the British University system','CFPB consent order against Wells Fargo (2016)']},
+{id:'r72',tp:'personal-finance',big:'72',min:2,
+h:'Divide 72 by the rate to see when money doubles',
+s:'At 8% a year, money doubles in about 9 years. At 2%, about 36. It works for debt and inflation too.',
+d:[['How it works','Years to double is about 72 divided by the yearly rate in percent. It is a shortcut for the exact math. 72 is used because it divides cleanly by 2, 3, 4, 6, 8, 9 and 12, and it is most accurate for rates between about 6% and 10%.'],
+['Example','$10,000 growing at 7% a year doubles in about 10 years. After 30 years it is about $76,000, without adding anything.'],
+['The flip side','Credit card debt at 24% doubles in about 3 years if you don\u2019t pay it down. Inflation at 3% halves what your cash can buy in about 24 years.'],
+['Use it','Compare rates in your head, see the true cost of expensive debt, and start early: the number of doublings matters more than the starting amount.']],
+src:['Luca Pacioli, Summa de arithmetica (1494), the earliest known mention']},
+{id:'pareto',tp:'business-rules',big:'80/20',min:2,
+h:'A few causes drive most of the results',
+s:'Often about 20% of customers bring 80% of revenue, or a few bugs cause most crashes. Find your vital few first.',
+d:[['Origin','Economist Vilfredo Pareto showed in the 1890s that wealth was concentrated in a small share of people; the story usually told is that about 80% of Italy\u2019s land belonged to about 20% of its people. Quality expert Joseph Juran later turned it into a general rule: the vital few and the trivial many.'],
+['Careful','It is a pattern, not a law. The split can be 90/10 or 70/30, and the two numbers don\u2019t have to add up to 100.'],
+['Example','In 2002, Microsoft said about 20% of the bugs in its software caused 80% of the errors and crashes users reported.'],
+['Use it','Sort customers, tasks or expenses by impact, and spend your time on the top slice before anything else.']],
+src:['Pareto, Cours d\u2019\u00e9conomie politique (1896)','Juran, Quality Control Handbook (1951)']},
+{id:'sunk',tp:'psychology',big:'Sunk',min:2,
+h:'Money already spent shouldn\u2019t decide what\u2019s next',
+s:'We stick with bad projects because of what we already put in. Only future costs and benefits should count.',
+d:[['The idea','A sunk cost is spent and can\u2019t be recovered. The fallacy is letting it push you to keep going. It is also called the Concorde fallacy, after the supersonic jet Britain and France kept funding long after it was clear it would never pay back.'],
+['The evidence','In a 1985 study, Arkes and Blumer sold season theater tickets at full price or at random discounts. People who paid full price went to more plays in the first half of the season.'],
+['Use it','Ask: if I were starting from zero today, would I choose this? If the answer is no, the money already spent is not a reason to stay.']],
+src:['Arkes and Blumer (1985), The psychology of sunk cost, Organizational Behavior and Human Decision Processes']},
+{id:'spacing',tp:'learning-how-to-learn',big:'1\u00b73\u00b77',min:2,
+h:'Review it later, not again right now',
+s:'Spreading reviews over days beats cramming. A little forgetting between reviews makes the memory stronger.',
+d:[['Origin','Hermann Ebbinghaus tested himself on lists of nonsense syllables and reported in 1885 that spaced repetitions stuck better than repetitions crammed together. It is one of the most replicated findings in learning research.'],
+['The evidence','A 2006 review by Cepeda and colleagues pooled more than 300 experiments and found that spaced practice beat massed practice for long-term recall.'],
+['Use it','Revisit a new idea the next day, then a few days later, then a week later. Short and spaced beats long and once.']],
+src:['Ebbinghaus (1885), \u00dcber das Ged\u00e4chtnis','Cepeda et al. (2006), Distributed practice in verbal recall tasks, Psychological Bulletin']},
+{id:'ricardo',tp:'economics',big:'Trade',min:2,
+h:'Trade pays even when one side is better at everything',
+s:'What matters is not who is best at a task, but who gives up the least to do it.',
+d:[['The idea','David Ricardo\u2019s 1817 example: Portugal could make both wine and cloth with less labor than England. Both countries still gain if Portugal focuses on wine, where its edge is largest, England on cloth, and they trade.'],
+['Everyday version','A lawyer who types faster than their assistant should still hand over the typing. An hour of their time is worth more spent on legal work.'],
+['Use it','Delegate the tasks where your time is worth the most elsewhere, even ones you would do slightly better yourself.']],
+src:['Ricardo (1817), On the Principles of Political Economy and Taxation']},
+{id:'mirror',tp:'negotiation',big:'Echo',min:1,
+h:'Repeat their last three words',
+s:'Echo the last few words someone said, as a question, and they will explain more without you pushing.',
+d:[['The idea','Former FBI hostage negotiator Chris Voss calls this mirroring, in Never Split the Difference (2016). Repeat one to three key words with a curious tone, then stay quiet and let them fill the silence.'],
+['Why it works','People warm to those who mirror them. In a 2003 study, restaurant servers who repeated orders back word for word received noticeably bigger tips than servers who paraphrased.'],
+['Use it','\u201cThe budget is fixed this quarter.\u201d \u201cFixed this quarter?\u201d Then wait. You will often learn what is really behind the position.']],
+src:['Voss, Never Split the Difference (2016)','van Baaren et al. (2003), Mimicry for money, Journal of Experimental Social Psychology']}
+];
+const CM=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const READY={'negotiation':12,'economics':22,'personal-finance':23,'business-rules':8,'psychology':11,'learning-how-to-learn':2};
+const PILE=120,BUDGET=60;
+const DEF=['negotiation','economics','personal-finance','business-rules','psychology','learning-how-to-learn'];
+const KEY={like:'liked',save:'saved',less:'less'};
+const S={view:'browse',bmode:'onb',sel:[],own:[],q:'',banner:false,liked:{},saved:{},less:{},seen:{},mode:'scroll',si:0,edit:false};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={
+heart:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z',
+save:'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z',
+less:'M18 6L6 18M6 6l12 12',
+up:'M18 15l-6-6-6 6',
+moon:'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z',
+grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
+top:'M5 4h14M12 20V9M7 13l5-5 5 5',
+minus:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8 12h8',
+chev:'M9 18l6-6-6-6',
+plus:'M12 5v14M5 12h14',
+check:'M20 6L9 17l-5-5'
+};
+const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+
+const app=$('#app'),snap=$('#snap'),stack=$('#stack'),sheet=$('#sheet'),scrim=$('#scrim'),shbody=$('#shbody'),toastEl=$('#toast'),tlist=$('#tlist'),qIn=$('#q');
+let feedDirty=true,lastTap=0,tapT=0,tt=0;
+
+function addOwnTopic(name){
+  const id='own-'+slug(name);
+  if(!TM[id]){const t={id,n:name,cat:OWN.n,c:OWN.c,t:OWN.t};T.push(t);TM[id]=t}
+  return id;
+}
+
+function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),1900)}
+
+function feedCards(){
+  const ranked=S.sel.filter(id=>CARDS.some(c=>c.tp===id));
+  const order=ranked.length?ranked:DEF;
+  const q=order.map(id=>CARDS.filter(c=>c.tp===id));
+  const out=[];
+  for(let i=0;q.some(a=>a[i]);i++)q.forEach(a=>{if(a[i])out.push(a[i])});
+  return out;
+}
+
+function rb(a,id,icon,label,title){
+  const on=!!S[KEY[a]][id];
+  return `<button data-act="${a}" data-id="${id}" aria-pressed="${on}" aria-label="${label}: ${esc(title)}"><span class="ic">${svg(icon)}</span>${label}</button>`;
+}
+
+function cardHTML(c){
+  const t=TM[c.tp];
+  return `<article class="c" data-id="${c.id}" style="--c:${t.c};--t:${t.t}">
+    <div class="big" aria-hidden="true">${esc(c.big)}</div>
+    <span class="chip">${esc(t.n)} \u00b7 ${c.min} min</span>
+    <h2>${esc(c.h)}</h2>
+    <p>${esc(c.s)}</p>
+    <button class="hint" data-open="${c.id}">${svg('up')}Tap for the deep dive</button>
+    <div class="rail">${rb('like',c.id,'heart','More',c.h)}${rb('save',c.id,'save','Save',c.h)}${rb('less',c.id,'less','Less',c.h)}</div>
+  </article>`;
+}
+
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.target.dataset.id){S.seen[e.target.dataset.id]=1;pill()}},{root:snap,threshold:.6});
+
+function renderScroll(){
+  io.disconnect();
+  snap.innerHTML=feedCards().map(cardHTML).join('')+`<article class="c end" style="--c:#151517;--t:#fff">
+    <div class="big" aria-hidden="true">${svg('moon')}</div>
+    <h2>You\u2019re caught up</h2>
+    <p>Fresh cards arrive tonight. In the real app the feed doesn\u2019t stop here: it keeps going with cards you liked, brought back a few days later so they stick.</p>
+    <small>Sample cards for the mockup.</small>
+  </article>`;
+  snap.scrollTop=0;
+  for(const el of snap.querySelectorAll('.c[data-id]'))io.observe(el);
+}
+
+function scHTML(c,i){
+  const t=TM[c.tp];
+  return `<article class="sc s${i}" data-id="${c.id}" style="--c:${t.c};--t:${t.t}">
+    <span class="stamp yes" aria-hidden="true">More like this</span><span class="stamp no" aria-hidden="true">Less</span>
+    <span class="chip">${esc(t.n)} \u00b7 ${c.min} min</span>
+    <div class="big" aria-hidden="true">${esc(c.big)}</div>
+    <h2>${esc(c.h)}</h2>
+    <p>${esc(c.s)}</p>
+    <span class="hint">${svg('up')}Tap for the deep dive</span>
+  </article>`;
+}
+
+function renderStack(){
+  const cs=feedCards().slice(S.si,S.si+3);
+  stack.innerHTML=cs.length?cs.map((c,i)=>scHTML(c,i)).reverse().join(''):`<div class="sempty">${svg('moon')}<h2>You\u2019re caught up</h2><p>Fresh cards arrive tonight.</p><button class="primary" id="restart">Start over</button></div>`;
+  const top=stack.querySelector('.sc.s0');
+  if(top)drag(top);
+  $('.sbtns').hidden=!cs.length;
+}
+
+function drag(el){
+  let x0=0,y0=0,dx=0,dy=0,on=false;
+  el.addEventListener('pointerdown',e=>{on=true;x0=e.clientX;y0=e.clientY;dx=dy=0;el.setPointerCapture(e.pointerId);el.classList.add('drag')});
+  el.addEventListener('pointermove',e=>{
+    if(!on)return;
+    dx=e.clientX-x0;dy=e.clientY-y0;
+    el.style.transform=`translate(${dx}px,${dy*.25}px) rotate(${dx/18}deg)`;
+    el.style.setProperty('--yes',Math.max(0,Math.min(1,dx/90)));
+    el.style.setProperty('--no',Math.max(0,Math.min(1,-dx/90)));
+  });
+  const end=()=>{
+    if(!on)return;on=false;el.classList.remove('drag');
+    if(Math.abs(dx)<6&&Math.abs(dy)<6){el.style.transform='';openSheet(el.dataset.id);return}
+    if(Math.abs(dx)>90)fly(el,dx>0?1:-1);
+    else{el.style.transform='';el.style.setProperty('--yes',0);el.style.setProperty('--no',0)}
+  };
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
+}
+
+function fly(el,dir){
+  if(el.dataset.gone)return;
+  el.dataset.gone='1';
+  const id=el.dataset.id;
+  el.style.setProperty(dir>0?'--yes':'--no',1);
+  el.style.transform=`translate(${dir*130}%,0) rotate(${dir*22}deg)`;
+  const done=()=>{
+    if(dir>0){S.liked[id]=true;delete S.less[id];toast(`More ${TM[CM[id].tp].n.toLowerCase()} tonight`)}
+    else{S.less[id]=true;delete S.liked[id];toast('Less like this, noted')}
+    S.seen[id]=1;S.si++;sync(id);renderStack();pill();
+  };
+  if(reduce.matches)done();else setTimeout(done,260);
+}
+
+function sbtn(k){
+  const top=stack.querySelector('.sc.s0');
+  if(!top||top.dataset.gone)return;
+  if(k==='save')act('save',top.dataset.id);
+  else fly(top,k==='like'?1:-1);
+}
+
+function pill(){
+  const n=feedCards().filter(c=>!S.seen[c.id]).length;
+  $('#pill').textContent=n?`${n} unread`:'All read';
+}
+
+function setMode(m){
+  S.mode=m;
+  $('#mScroll').setAttribute('aria-pressed',m==='scroll');
+  $('#mSwipe').setAttribute('aria-pressed',m==='swipe');
+  snap.hidden=m!=='scroll';
+  $('#swipe').hidden=m!=='swipe';
+}
+
+function renderFeed(){renderScroll();renderStack();pill();setMode(S.mode);feedDirty=false}
+
+function act(a,id){
+  const t=TM[CM[id].tp];
+  if(a==='like'){S.liked[id]=!S.liked[id];if(S.liked[id]){delete S.less[id];toast(`More ${t.n.toLowerCase()} tonight`)}}
+  else if(a==='save'){S.saved[id]=!S.saved[id];toast(S.saved[id]?'Saved':'Removed from saved')}
+  else if(a==='less'){S.less[id]=!S.less[id];if(S.less[id]){delete S.liked[id];toast('Less like this, noted');nextCard()}}
+  sync(id);
+}
+
+function nextCard(){if(S.mode==='scroll')snap.scrollBy({top:snap.clientHeight,behavior:reduce.matches?'auto':'smooth'})}
+
+function sync(id){
+  for(const b of document.querySelectorAll(`[data-act][data-id="${id}"]`)){
+    const on=!!S[KEY[b.dataset.act]][id];
+    b.setAttribute('aria-pressed',on);
+    if(b.classList.contains('secondary'))b.textContent=on?'Saved':'Save';
+  }
+  if(S.view==='saved')renderSaved();
+}
+
+function dbl(card){
+  const id=card.dataset.id;
+  if(!S.liked[id])act('like',id);
+  if(reduce.matches)return;
+  const b=document.createElement('div');
+  b.className='burst';
+  b.innerHTML=svg('heart');
+  card.appendChild(b);
+  setTimeout(()=>b.remove(),750);
+}
+
+function openSheet(id){
+  const c=CM[id],t=TM[c.tp];
+  shbody.innerHTML=`<div class="hero" style="--c:${t.c};--t:${t.t}">
+      <span class="chip">${esc(t.n)} \u00b7 ${c.min} min</span>
+      <div class="big" aria-hidden="true">${esc(c.big)}</div>
+      <h2 id="shtitle">${esc(c.h)}</h2>
+    </div>
+    ${c.d.map(([h,p])=>`<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}
+    <h3>Sources</h3>
+    <ul class="src">${c.src.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+    <div class="shbtns">
+      <button class="primary" data-deeper="${id}">Research more on this tonight</button>
+      <button class="secondary" data-act="save" data-id="${id}" aria-pressed="${!!S.saved[id]}">${S.saved[id]?'Saved':'Save'}</button>
+    </div>`;
+  shbody.scrollTop=0;
+  scrim.classList.add('on');sheet.classList.add('on');
+  $('#shclose').focus({preventScroll:true});
+}
+function closeSheet(){scrim.classList.remove('on');sheet.classList.remove('on')}
+
+function plan(){
+  const n=S.sel.length,wsum=n*(n+1)/2;
+  let rem=BUDGET;const tgt={},add={};
+  S.sel.forEach((id,i)=>{tgt[id]=Math.max(1,Math.round(PILE*(n-i)/wsum))});
+  for(const id of S.sel){const gap=Math.max(0,tgt[id]-(READY[id]||0));add[id]=Math.min(gap,rem);rem-=add[id]}
+  return {tgt,add,rem};
+}
+
+function renderSettings(){
+  const {tgt,add,rem}=plan();
+  $('#banner').hidden=!S.banner;
+  $('#scount').textContent=Object.values(S.saved).filter(Boolean).length;
+  tlist.classList.toggle('editing',S.edit);
+  $('#edit').textContent=S.edit?'Done':'Edit';
+  tlist.innerHTML=S.sel.map((id,i)=>{
+    const t=TM[id],r=Math.min(READY[id]||0,tgt[id]),g=add[id],gap=tgt[id]-r;
+    const lab=gap<=0?'Full':g>0?`+${g} tonight`:'Waits';
+    const sub=r?`${r} of ${tgt[id]} ready`:`New \u00b7 aims for ${tgt[id]}`;
+    return `<li data-id="${id}">
+      <span class="handle" aria-hidden="true">${svg('grip')}</span>
+      <span class="dot" style="--c:${t.c}"></span>
+      <div class="tm"><div class="tn">${esc(t.n)}</div>
+        <div class="meter"><i style="width:${r/tgt[id]*100}%;background:${t.c}"></i><b style="width:${g/tgt[id]*100}%;background:color-mix(in srgb,${t.c} 35%,transparent)"></b></div>
+        <div class="ts">${sub}</div></div>
+      <span class="tg${g>0?' on':''}">${lab}</span>
+      <button class="totop" data-top="${id}" aria-label="Move ${esc(t.n)} to the top"${i===0?' disabled':''}>${svg('top')}</button>
+      <button class="rm" data-rm="${id}" aria-label="Remove ${esc(t.n)}">${svg('minus')}</button>
+    </li>`;
+  }).join('');
+  const used=S.sel.filter(id=>add[id]>0);
+  $('#nbar').innerHTML=used.map(id=>`<i style="width:${add[id]/BUDGET*100}%;background:${TM[id].c}"></i>`).join('');
+  $('#nleg').innerHTML=used.map(id=>`<span><span class="dot" style="--c:${TM[id].c}"></span>${esc(TM[id].n)} +${add[id]}</span>`).join('')+(rem>0?`<span>${rem} unused tonight: everything is full</span>`:'');
+}
+
+function chip(t){
+  const on=S.sel.includes(t.id);
+  return `<button data-pick="${t.id}" aria-pressed="${on}">${on?svg('check'):`<span class="dot" style="--c:${t.c}"></span>`}${esc(t.n)}</button>`;
+}
+
+function renderResults(){
+  const q=fold(S.q.trim());
+  let html='';
+  if(q){
+    const hits=T.filter(t=>fold(t.n).includes(q)||fold(t.cat).includes(q));
+    const exact=T.some(t=>fold(t.n)===q);
+    if(!exact)html+=`<ul class="group own"><li class="rowli"><button class="row" data-own="1">${svg('plus')}<span>Add \u201c${esc(S.q.trim())}\u201d as your own topic</span></button></li></ul>`;
+    html+=hits.length?`<h2 class="sec">${hits.length} match${hits.length>1?'es':''}</h2><div class="chips">${hits.map(chip).join('')}</div>`:`<p class="noresult">Not in the list. Add it as your own and Claude will research it tonight, however niche.</p>`;
+  }else{
+    const mine=S.sel.map(id=>TM[id]);
+    if(mine.length)html+=`<h2 class="sec">Picked</h2><div class="chips">${mine.map(chip).join('')}</div>`;
+    const own=T.filter(t=>t.cat===OWN.n&&!S.sel.includes(t.id));
+    if(own.length)html+=`<h2 class="sec">${OWN.n}</h2><div class="chips">${own.map(chip).join('')}</div>`;
+    for(const cat of CATS){const ts=T.filter(t=>t.cat===cat.n&&!S.sel.includes(t.id));if(ts.length)html+=`<h2 class="sec">${esc(cat.n)}</h2><div class="chips">${ts.map(chip).join('')}</div>`}
+  }
+  $('#bres').innerHTML=html;
+  const n=S.sel.length;
+  $('#obgo').disabled=!n;
+  $('#obgo').textContent=n?`Continue with ${n} topic${n>1?'s':''}`:'Pick at least one';
+}
+
+function renderBrowse(){
+  const onb=S.bmode==='onb';
+  $('#bnav').style.visibility=onb?'hidden':'visible';
+  $('#brt').textContent=onb?'What do you want to learn?':'Add topics';
+  $('#blead').textContent=onb?'Pick a few, from mainstream to niche, or type any subject. You can rank and change them later.':'Pick anything below, or search for something specific.';
+  $('#bfoot').hidden=!onb;
+  if(qIn.value!==S.q)qIn.value=S.q;
+  renderResults();
+}
+
+function renderSaved(){
+  const ids=Object.keys(S.saved).filter(k=>S.saved[k]);
+  $('#slist').innerHTML=ids.map(id=>{const c=CM[id],t=TM[c.tp];return `<li><button data-open="${id}"><span class="thumb" style="--c:${t.c};--t:${t.t}">${esc(c.big)}</span><span class="sm"><span class="sn">${esc(c.h)}</span><span class="ss">${esc(t.n)}</span></span>${svg('chev')}</button></li>`}).join('');
+  $('#slist').hidden=!ids.length;
+  $('#sempty').hidden=!!ids.length;
+}
+
+function go(view){
+  closeSheet();
+  const prev=S.view;
+  S.view=view;
+  for(const s of document.querySelectorAll('.screen')){
+    s.hidden=s.id!==view;
+    s.classList.toggle('push',s.id===view&&prev!==view&&view!=='feed');
+  }
+  if(view==='feed'&&feedDirty)renderFeed();
+  if(view==='settings')renderSettings();
+  if(view==='saved')renderSaved();
+  if(view==='browse')renderBrowse();
+  const el=$('#'+view);if(prev!==view&&view!=='feed')el.scrollTop=0;
+}
+
+function finishOnb(list){S.sel=list;S.banner=true;S.bmode='add';S.q='';S.si=0;S.seen={};feedDirty=true;go('settings')}
+
+function togglePick(id){
+  const i=S.sel.indexOf(id);
+  if(i<0){S.sel.push(id);if(S.bmode==='add')toast(`${TM[id].n} added, research starts tonight`)}
+  else{if(S.bmode==='add'&&S.sel.length<2){toast('Keep at least one topic');return}S.sel.splice(i,1)}
+  feedDirty=true;S.si=0;renderResults();
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(b){
+    const d=b.dataset;
+    if(d.go){if(b.id==='start')S.banner=false;go(d.go);return}
+    if(d.act){act(d.act,d.id);return}
+    if(d.open){openSheet(d.open);return}
+    if(d.sb){sbtn(d.sb);return}
+    if(d.deeper){toast('Queued: a deeper series on this, tonight');return}
+    if(d.top){S.sel=[d.top,...S.sel.filter(x=>x!==d.top)];feedDirty=true;S.si=0;renderSettings();toast(`${TM[d.top].n} is now first`);return}
+    if(d.rm){if(S.sel.length<2){toast('Keep at least one topic');return}S.sel=S.sel.filter(x=>x!==d.rm);feedDirty=true;S.si=0;renderSettings();return}
+    if(d.pick){togglePick(d.pick);return}
+    if(d.own){const name=S.q.trim();if(!name)return;const id=addOwnTopic(name);if(!S.sel.includes(id))S.sel.push(id);if(!S.own.includes(name))S.own.push(name);S.q='';qIn.value='';feedDirty=true;renderResults();toast(`\u201c${name}\u201d added, research starts tonight`);return}
+    switch(b.id){
+      case 'obgo':finishOnb(S.sel.slice());break;
+      case 'obskip':finishOnb(DEF.slice());break;
+      case 'edit':S.edit=!S.edit;renderSettings();break;
+      case 'redo':S.sel=[];S.q='';S.bmode='onb';go('browse');break;
+      case 'shclose':closeSheet();break;
+      case 'mScroll':setMode('scroll');feedDirty=true;break;
+      case 'mSwipe':setMode('swipe');feedDirty=true;break;
+      case 'restart':S.si=0;renderStack();break;
+    }
+    return;
+  }
+  const card=e.target.closest('#snap .c[data-id]');
+  if(!card)return;
+  const now=Date.now();
+  if(now-lastTap<280){clearTimeout(tapT);lastTap=0;dbl(card)}
+  else{lastTap=now;const id=card.dataset.id;tapT=setTimeout(()=>{lastTap=0;openSheet(id)},280)}
+});
+
+qIn.addEventListener('input',()=>{S.q=qIn.value;renderResults()});
+qIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();qIn.blur()}});
+scrim.addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))closeSheet()});
+
+{
+  const top=$('.shtop');let y0=0,dy=0,on=false;
+  top.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;on=true;y0=e.clientY;dy=0;top.setPointerCapture(e.pointerId);sheet.classList.add('drag')});
+  top.addEventListener('pointermove',e=>{if(!on)return;dy=Math.max(0,e.clientY-y0);sheet.style.transform=`translateY(${dy}px)`});
+  const end=()=>{if(!on)return;on=false;sheet.classList.remove('drag');sheet.style.transform='';if(dy>90)closeSheet()};
+  top.addEventListener('pointerup',end);top.addEventListener('pointercancel',end);
+}
+
+addEventListener('claude:export',e=>e.detail.setRows('#snap',CARDS.map(c=>({Topic:TM[c.tp].n,Card:c.h,Summary:c.s,Saved:S.saved[c.id]?'Yes':''}))));
+
+function boot(){
+  for(const name of S.own)addOwnTopic(name);
+  if(window.Sortable){
+    tlist.classList.add('sortable');
+    window.Sortable.create(tlist,{handle:'.handle',animation:reduce.matches?0:150,onEnd(){S.sel=[...tlist.children].map(li=>li.dataset.id);feedDirty=true;S.si=0;renderSettings()}});
+  }
+  go(S.view);
+}
+
+const H=window.claude?.hot;
+H?.snapshot?.(()=>S);
+const start=d=>{if(d&&Array.isArray(d.sel))Object.assign(S,d);boot()};
+if(H?.ready)H.ready(start);else start(H?.data??{});
+}
+</script>
+</body>
+</html>

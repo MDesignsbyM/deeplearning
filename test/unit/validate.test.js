@@ -8,17 +8,24 @@ const opts = { topicIds: ['negotiation'] };
 
 test('a good card passes', () => assert.deepEqual(validateCard(good, opts), []));
 
+test('a longer deep dive passes: 6 sections, 6 minutes (owner, 2026-12-24: simpler, longer text)', () => {
+  const sections = [...good.sections, ...good.sections];
+  assert.equal(sections.length, 6);
+  assert.deepEqual(validateCard({ ...good, sections, minutes: 6 }, opts), []);
+});
+
 for (const [patch, code] of [
   [{ topicId: 'nope' }, 'topic'],
   [{ big: '123456789' }, 'big-length'],
   [{ big: '' }, 'big-length'],
-  [{ minutes: 9 }, 'minutes'],
+  [{ minutes: 7 }, 'minutes'],
+  [{ minutes: 0 }, 'minutes'],
   [{ minutes: 2.5 }, 'minutes'],
   [{ title: 'x'.repeat(71) }, 'title-length'],
   [{ hook: 'x'.repeat(261) }, 'hook-length'],
   [{ angle: '' }, 'angle'],
   [{ sections: good.sections.slice(0, 1) }, 'sections-count'],
-  [{ sections: [...good.sections, ...good.sections] }, 'sections-count'],
+  [{ sections: [...good.sections, ...good.sections, good.sections[0]] }, 'sections-count'],
   [{ sections: [good.sections[0], { heading: '', body: 'x' }] }, 'section-text'],
   [{ sources: good.sources.slice(0, 1) }, 'sources-count'],
   [{ sources: [good.sources[0], { title: 'x', url: 'http://example.com' }] }, 'source-url'],

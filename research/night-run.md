@@ -65,16 +65,22 @@ The quality rules:
 - No invented quotes, studies or statistics.
 - Sources are pages the run actually opened.
 - The hook states the surprising or useful point plainly: no clickbait, no "you won't believe".
-- Plain adult English.
 - One idea per card.
+
+The writing rules:
+- Write for a curious 14-year-old: everyday words, short sentences, one idea per sentence. An everyday picture helps (a coffee shop line, a school class), as long as it stays true to the facts.
+- Simplify the words, never the facts. Keep every number, year, name and caveat the sources give. If a simple wording would change what is true, keep the exact one and explain it.
+- Use a technical term only when the card needs it, and explain it in plain words the first time it appears, on the card and in the deep dive.
+- Give numbers meaning: "55 out of 100", "more than half", or a comparison the reader knows.
+- When the card uses any technical term, the deep dive's last section has the heading `Words to know`: one line per term, written `Term: what it means.`
 
 The format:
 - No long dashes (U+2014) anywhere. Use a period or a comma instead.
-- `title`: at most 70 characters. `hook`: one or two sentences, at most 260 characters.
+- `title`: at most 70 characters. `hook`: one to three short sentences, at most 260 characters.
 - `big`: a word or number taken from the card, at most 8 characters. It is shown very large.
 - `angle`: a short phrase naming what the card covers, different from every angle and title in ANGLES and from the batch's other cards.
-- `sections`: 2 to 4, each a short heading and a body of plain paragraphs. The whole deep dive is 200 to 900 words.
-- `minutes`: the deep dive's reading time at 200 words a minute, rounded up (1 to 5).
+- `sections`: 2 to 6, each a short heading and a body of plain paragraphs, with a blank line between paragraphs. The whole deep dive is 300 to 1,200 words: take the room to explain, not to pad.
+- `minutes`: the deep dive's reading time at 200 words a minute, rounded up (1 to 6).
 - `sources`: at least 2, each `{title, url}` with an https URL, from at least 2 different sites.
 - Plain text only: no markdown, no HTML.
 

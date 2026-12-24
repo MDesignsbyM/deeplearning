@@ -39,6 +39,17 @@ test('night-run.md stops on check, uses printed bounds, quotes URLs and never re
   assert.match(text, /never retry a delete/i);
 });
 
+test('night-run.md asks for plain words, explained terms and a longer deep dive (owner, 2026-12-24)', () => {
+  const text = md();
+  assert.match(text, /curious 14-year-old/);
+  assert.match(text, /simplify the words, never the facts/i);
+  assert.ok(text.includes('Words to know'), 'the definitions section');
+  assert.match(text, /2 to 6, each a short heading/);
+  assert.match(text, /300 to 1,200 words/);
+  assert.match(text, /\(1 to 6\)/);
+  assert.doesNotMatch(text, /Plain adult English/);
+});
+
 test('night-run.md keeps its required sections in order', () => {
   const heads = [...md().matchAll(/^## (.+)$/gm)].map(m => m[1]);
   const want = ['Setup', 'Read state', 'Per batch', 'Finish', 'Card rules', 'Safety', 'Failure'];

@@ -21,12 +21,12 @@ export function validateCard(card, { topicIds }) {
   const errors = [];
   if (!topicIds.includes(card.topicId)) errors.push('topic');
   if (len(card.big) < 1 || len(card.big) > 8) errors.push('big-length');
-  if (!Number.isInteger(card.minutes) || card.minutes < 1 || card.minutes > 5) errors.push('minutes');
+  if (!Number.isInteger(card.minutes) || card.minutes < 1 || card.minutes > 6) errors.push('minutes');
   if (len(card.title) < 1 || len(card.title) > 70) errors.push('title-length');
   if (len(card.hook) < 1 || len(card.hook) > 260) errors.push('hook-length');
   if (len(card.angle) < 1) errors.push('angle');
   const sections = Array.isArray(card.sections) ? card.sections : [];
-  if (sections.length < 2 || sections.length > 4) errors.push('sections-count');
+  if (sections.length < 2 || sections.length > 6) errors.push('sections-count');
   if (sections.some(s => len(s?.heading) < 1 || len(s?.body) < 1)) errors.push('section-text');
   const sources = Array.isArray(card.sources) ? card.sources : [];
   if (sources.length < 2) errors.push('sources-count');

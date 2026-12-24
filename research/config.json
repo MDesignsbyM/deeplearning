@@ -3,5 +3,8 @@
   "artifactUrl": "https://claude.ai/artifact/WFxsfiQNRNozXA88vwV31X",
   "repoBranch": "claude/practical-lovelace-c22zor",
   "mainTaskId": "trig_01CJigDDQxEoNRvqgwNBZ5wx",
-  "mainTaskUrl": "https://claude.ai/code/routines/trig_01CJigDDQxEoNRvqgwNBZ5wx"
+  "mainTaskUrl": "https://claude.ai/code/routines/trig_01CJigDDQxEoNRvqgwNBZ5wx",
+  "backupTaskId": "trig_014mkhN3V8UufRyKC9x6xQuS",
+  "backupTaskUrl": "https://claude.ai/code/routines/trig_014mkhN3V8UufRyKC9x6xQuS",
+  "timeZone": "Asia/Jerusalem"
 }

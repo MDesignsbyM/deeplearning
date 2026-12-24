@@ -1,0 +1,145 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { openApp, shutdown, fixture } from './helpers.mjs';
+
+after(shutdown);
+const C1 = 'negotiation-20261225010000-00', C2 = 'economics-20261225010100-00', C3 = 'negotiation-20261225010200-00';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ready = page => page.locator('.snap .c[data-id]').first().waitFor({ timeout: 5000 });
+const card = (page, id) => page.locator(`.snap .c[data-id="${id}"]`);
+const topId = page => page.evaluate(() => {
+  const s = document.querySelector('.snap');
+  const idx = Math.round(s.scrollTop / s.clientHeight);
+  return s.children[idx]?.dataset.id ?? null;
+});
+const scrollToIndex = (page, i) => page.evaluate(i => { const s = document.querySelector('.snap'); s.scrollTop = s.clientHeight * i; }, i);
+async function until(fn, ms = 3000) {
+  const end = Date.now() + ms;
+  for (;;) { const v = await fn(); if (v || Date.now() > end) return v; await sleep(50); }
+}
+
+test('cards follow buildFeed order and the pill counts unread', async () => {
+  const { page, errors, close } = await openApp({ seed: fixture('seed-basic') });
+  await ready(page);
+  assert.deepEqual(await page.locator('.snap .c[data-id]').evaluateAll(els => els.map(e => e.dataset.id)), [C1, C2, C3]);
+  assert.equal(await page.locator('.pill').textContent(), '3 unread');
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test('tap opens the deep dive with sections and sources', async () => {
+  const { page, close } = await openApp({ seed: fixture('seed-basic') });
+  await ready(page);
+  await card(page, C1).locator('h2').click();
+  await page.locator('.sheet.on').waitFor({ timeout: 2000 });
+  for (const h of ['What anchoring is', 'The evidence', 'How to use it']) await page.locator('.shbody h3', { hasText: h }).waitFor({ timeout: 2000 });
+  assert.equal(await page.locator('.shbody .src a').count(), 2);
+  for (const name of ['Save', 'Research more on this tonight', 'Less']) assert.equal(await page.locator('.shbody').getByRole('button', { name, exact: true }).count(), 1, name);
+  await close();
+});
+
+test('double tap likes without opening the sheet', async () => {
+  const { page, dump, close } = await openApp({ seed: fixture('seed-basic') });
+  await ready(page);
+  await card(page, C1).locator('h2').dblclick();
+  const db = await until(async () => { const d = await dump(); return d[`requests/req-${C1}`] && d; });
+  assert.equal(db[`cards/${C1}`].reaction, 'like');
+  assert.equal(db[`requests/req-${C1}`].done, false);
+  assert.equal(db[`cards/${C1}`].inReview, true);
+  assert.equal(db['topics/negotiation'].likedAt.length, 1);
+  await sleep(400);
+  assert.equal(await page.locator('.sheet.on').count(), 0);
+  await close();
+});
+
+test('rail Save toggles, Less marks less and moves on', async () => {
+  const { page, dump, close } = await openApp({ seed: fixture('seed-basic') });
+  await ready(page);
+  const save = card(page, C1).locator('[data-act=save]');
+  await save.click();
+  assert.ok(await until(async () => (await dump())[`cards/${C1}`].saved === true));
+  assert.equal(await save.getAttribute('aria-pressed'), 'true');
+  await save.click();
+  assert.ok(await until(async () => (await dump())[`cards/${C1}`].saved === false));
+  await card(page, C1).locator('[data-act=less]').click();
+  assert.ok(await until(async () => (await dump())[`cards/${C1}`].reaction === 'less'));
+  assert.equal(await until(async () => (await topId(page)) === C2 && C2), C2);
+  await close();
+});
+
+test('a card counts as seen after 1.5 s', async () => {
+  const { page, dump, close } = await openApp({ seed: fixture('seed-basic') });
+  await ready(page);
+  await sleep(1700);
+  const db = await dump();
+  assert.equal(db[`cards/${C1}`].seen, true);
+  assert.equal(db[`cards/${C2}`].seen, false);
+  assert.equal(await page.locator('.pill').textContent(), '2 unread');
+  await close();
+});
+
+test('Review Focus 1: snapshots do not move the feed', async () => {
+  const { page, write, close } = await openApp({ seed: fixture('seed-basic') });
+  await ready(page);
+  await scrollToIndex(page, 2);
+  await sleep(300);
+  const before = { id: await topId(page), top: await page.evaluate(() => document.querySelector('.snap').scrollTop) };
+  assert.equal(before.id, C3);
+  const fresh = { ...fixture('seed-basic')[`cards/${C2}`], title: 'A card that arrived while reading', createdAt: '2026-12-25T02:00:00.000Z' };
+  await write('cards/economics-20261225020000-00', fresh);
+  await sleep(500);
+  assert.equal(await topId(page), before.id);
+  assert.equal(await page.evaluate(() => document.querySelector('.snap').scrollTop), before.top);
+  const ids = await page.locator('.snap .c').evaluateAll(els => els.map(e => e.dataset.id || 'end'));
+  assert.deepEqual(ids, [C1, C2, C3, 'economics-20261225020000-00', 'end']);
+  await close();
+});
+
+test('Review Focus 4: hostile content is text, bad links are not links, missing deep doc is handled', async () => {
+  const { page, errors, close } = await openApp({ seed: fixture('seed-hostile') });
+  await ready(page);
+  assert.equal(await page.locator('.snap img, .snap script, .snap b').count(), 0);
+  await card(page, 'negotiation-20261225010000-00').locator('h2').click();
+  await page.locator('.shbody .src li').nth(1).waitFor({ timeout: 2000 });
+  assert.equal(await page.locator('.shbody a').count(), 1);
+  assert.equal(await page.locator('.shbody img').count(), 0);
+  assert.equal(await page.evaluate(() => window.__pwn), undefined);
+  await page.locator('.shclose').click();
+  await scrollToIndex(page, 1);
+  await sleep(300);
+  await card(page, 'negotiation-20261225010100-00').locator('h2').click();
+  await page.getByText("Details aren't available for this card.").waitFor({ timeout: 3000 });
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test('end card offers Research now', async () => {
+  const { page, close } = await openApp({ seed: fixture('seed-basic') });
+  await ready(page);
+  await scrollToIndex(page, 3);
+  await page.getByText("You're all caught up").waitFor({ timeout: 2000 });
+  assert.equal(await page.locator('.c.end a').getAttribute('href'), 'https://claude.ai/code/routines/trig_example');
+  await close();
+});
+
+test('no cards at all: the end card says the first cards arrive tonight', async () => {
+  const seed = Object.fromEntries(Object.entries(fixture('seed-basic')).filter(([p]) => !p.startsWith('cards/')));
+  const { page, close } = await openApp({ seed });
+  await page.getByText('Your first cards arrive tonight.').waitFor({ timeout: 4000 });
+  assert.equal(await page.locator('.pill').textContent(), 'All read');
+  await close();
+});
+
+test('Review Focus 5: removing a topic takes its unread cards out without moving the feed', async () => {
+  const { page, close } = await openApp({ seed: fixture('seed-basic') });
+  await ready(page);
+  await scrollToIndex(page, 2);
+  await sleep(300);
+  assert.equal(await topId(page), C3);
+  await page.evaluate(() => window.__fakeDb.doc('topics/economics').delete());
+  await until(async () => (await card(page, C2).count()) === 0);
+  assert.equal(await card(page, C2).count(), 0);
+  assert.equal(await topId(page), C3);
+  assert.equal(await page.locator('.pill').textContent(), '2 unread');
+  await close();
+});

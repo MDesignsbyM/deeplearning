@@ -42,7 +42,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .rail [aria-pressed=true] .ic{background:var(--t);color:var(--c)}
 .rail [data-act=like][aria-pressed=true] .ic{background:var(--like);color:var(--on-dark)}
 [data-act=like][aria-pressed=true] svg,[data-act=save][aria-pressed=true] svg{fill:currentColor}
-.c.end{cursor:default}
+.c.end{--c:var(--end-bg);--t:var(--on-dark);cursor:default}
 .c.end small{display:block;margin-top:14px;font-size:var(--fs-xs)}
 .c.end a{color:inherit;font-weight:600}
 .burst{position:absolute;left:50%;top:42%;width:130px;height:130px;margin:-65px;color:var(--like);pointer-events:none;animation:pop var(--dur-burst) ease-out forwards}

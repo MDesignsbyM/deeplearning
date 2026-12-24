@@ -1,0 +1,195 @@
+// Scroll mode: one full-screen card per snap point, built once per mount.
+// Snapshots patch cards in place and append new ones; the feed never rebuilds.
+import { cardHTML, endCardHTML, pressed } from './card.js';
+import { openSheet, closeSheet, refreshSheet } from './sheet.js';
+import { svg } from './icons.js';
+import { topicMeta } from '../catalog.js';
+import { buildFeed } from '../logic/feed.js';
+import { likePatch, unlikePatch, savePatch, unsavePatch, lessPatch, shownPatch, topicReactionPatch } from '../logic/actions.js';
+
+const SEEN_MS = 1500, SEEN_RATIO = 0.6, TAP_MS = 250, BURST_MS = 750;
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const quiet = p => Promise.resolve(p).catch(() => {});
+
+export const metaFor = (ctx, card) => topicMeta(ctx.store.state().topics.find(t => t.id === card.topicId) || { id: card.topicId });
+
+// Reactions shared by scroll and swipe modes. onLocal(id, body) sees the optimistic body.
+export function reactions(ctx, { getCard = id => ctx.store.state().cards.get(id), onLocal = () => {} } = {}) {
+  const { store } = ctx;
+  const topicOf = card => store.state().topics.find(t => t.id === card.topicId);
+  const apply = (id, patch) => {
+    const card = getCard(id);
+    onLocal(id, { ...card, ...patch });
+    return quiet(store.updateCard(id, patch));
+  };
+  const react = (card, kind) => { const t = topicOf(card); if (t) quiet(store.updateTopic(t.id, topicReactionPatch(t, kind, ctx.now()))); };
+  return {
+    like(id) {
+      const card = getCard(id); if (!card) return;
+      apply(id, likePatch(card, ctx.now()));
+      react(card, 'like');
+      quiet(store.addRequest({ cardId: id, topicId: card.topicId }));
+      ctx.toast(`More on ${metaFor(ctx, card).name} tonight`);
+    },
+    unlike(id) {
+      const card = getCard(id); if (!card) return;
+      apply(id, unlikePatch(card));
+      quiet(store.cancelRequest(id));
+      ctx.toast('Removed from tonight');
+    },
+    save(id) { const card = getCard(id); if (!card) return; apply(id, savePatch(card, ctx.now())); ctx.toast('Saved'); },
+    unsave(id) { const card = getCard(id); if (!card) return; apply(id, unsavePatch(card)); ctx.toast('Removed from saved'); },
+    less(id) {
+      const card = getCard(id); if (!card) return;
+      if (card.reaction === 'like') quiet(store.cancelRequest(id));
+      apply(id, lessPatch(card, ctx.now()));
+      react(card, 'less');
+      ctx.toast('Less like this, noted');
+    },
+    unless(id) { const card = getCard(id); if (!card) return; apply(id, { reaction: null, reactedAt: null }); ctx.toast('Undone'); },
+  };
+}
+
+export function mountScroll(root, ctx) {
+  const snap = document.createElement('div');
+  snap.className = 'snap';
+  snap.tabIndex = 0;
+  snap.setAttribute('aria-label', 'Learning cards');
+  root.append(snap);
+
+  const els = new Map(), kinds = new Map(), bodies = new Map(), shown = new Set(), timers = new Map();
+  const getCard = id => bodies.get(id) ?? ctx.store.state().cards.get(id);
+  const act = reactions(ctx, { getCard, onLocal: (id, body) => { bodies.set(id, body); sync(id); } });
+  let tap = null, endEl = null;
+
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      const id = e.target.dataset.id;
+      if (!id || shown.has(id)) continue;
+      if (e.intersectionRatio >= SEEN_RATIO) { if (!timers.has(id)) timers.set(id, setTimeout(() => markShown(id), SEEN_MS)); }
+      else { clearTimeout(timers.get(id)); timers.delete(id); }
+    }
+  }, { root: snap, threshold: SEEN_RATIO });
+
+  function markShown(id) {
+    timers.delete(id);
+    if (shown.has(id)) return;
+    shown.add(id);
+    const card = getCard(id); if (!card) return;
+    const patch = shownPatch(card, kinds.get(id), ctx.now());
+    bodies.set(id, { ...card, ...patch });
+    quiet(ctx.store.updateCard(id, patch));
+    root.dispatchEvent(new CustomEvent('feed:counts'));
+  }
+
+  function register(el) { els.set(el.dataset.id, el); io.observe(el); }
+
+  function renderEnd() {
+    const s = ctx.store.state();
+    const html = endCardHTML({ hasAnyCards: s.cards.size > 0 || els.size > 0, taskUrl: s.settings.taskUrl });
+    if (endEl) endEl.outerHTML = html; else snap.insertAdjacentHTML('beforeend', html);
+    endEl = snap.querySelector('.c.end');
+  }
+
+  function sync(id) {
+    const el = els.get(id), card = getCard(id);
+    if (el && card) for (const b of el.querySelectorAll('[data-act]')) b.setAttribute('aria-pressed', pressed(card, b.dataset.act));
+    refreshSheet(id);
+  }
+
+  // Keep the card on screen where it is while cards are added or removed around it.
+  function keepPosition(change) {
+    const at = snap.children[Math.round(snap.scrollTop / (snap.clientHeight || 1))];
+    change();
+    if (at?.isConnected && snap.scrollTop !== at.offsetTop) snap.scrollTop = at.offsetTop;
+  }
+
+  function open(id) {
+    const card = getCard(id); if (!card) return;
+    openSheet({ ...card, id }, metaFor(ctx, card), ctx.store.getDeep(id), {
+      getCard: () => getCard(id),
+      like: () => act.like(id), unlike: () => act.unlike(id),
+      save: () => act.save(id), unsave: () => act.unsave(id),
+      less: () => { act.less(id); next(); },
+    });
+  }
+
+  function next() { snap.scrollBy({ top: snap.clientHeight, behavior: reduceMotion() ? 'auto' : 'smooth' }); }
+
+  function doubleTap(el, id) {
+    if (getCard(id)?.reaction !== 'like') act.like(id);
+    if (reduceMotion()) return;
+    const b = document.createElement('div');
+    b.className = 'burst';
+    b.innerHTML = svg('heart');
+    el.append(b);
+    setTimeout(() => b.remove(), BURST_MS);
+  }
+
+  function onAct(name, id) {
+    const card = getCard(id); if (!card) return;
+    if (name === 'like') card.reaction === 'like' ? act.unlike(id) : act.like(id);
+    if (name === 'save') card.saved ? act.unsave(id) : act.save(id);
+    if (name === 'less') { if (card.reaction === 'less') act.unless(id); else { act.less(id); next(); } }
+  }
+
+  snap.addEventListener('click', e => {
+    const el = e.target.closest('.c[data-id]');
+    const btn = e.target.closest('button');
+    if (btn && el) {
+      if (btn.dataset.act) onAct(btn.dataset.act, el.dataset.id);
+      else if (btn.hasAttribute('data-open')) open(el.dataset.id);
+      return;
+    }
+    if (!el || e.target.closest('a')) return;
+    const id = el.dataset.id;
+    if (tap?.id === id) { clearTimeout(tap.timer); tap = null; doubleTap(el, id); return; }
+    clearTimeout(tap?.timer);
+    tap = { id, timer: setTimeout(() => { tap = null; open(id); }, TAP_MS) };
+  });
+
+  // Build once.
+  const s = ctx.store.state();
+  const items = buildFeed({ now: ctx.now(), topics: s.topics, cards: [...s.cards.values()] });
+  snap.innerHTML = items.map(({ id, kind }) => {
+    const card = s.cards.get(id);
+    bodies.set(id, card); kinds.set(id, kind);
+    return cardHTML(card, metaFor(ctx, card), kind);
+  }).join('');
+  snap.querySelectorAll('.c[data-id]').forEach(register);
+  renderEnd();
+
+  return {
+    patch(id) {
+      const card = ctx.store.state().cards.get(id);
+      if (!card || !els.has(id)) return;
+      bodies.set(id, card);
+      sync(id);
+    },
+    append(ids) {
+      const s = ctx.store.state();
+      const add = ids.filter(id => !els.has(id) && s.cards.get(id))
+        .sort((a, b) => String(s.cards.get(a).createdAt).localeCompare(String(s.cards.get(b).createdAt)));
+      if (!add.length) return;
+      keepPosition(() => {
+        for (const id of add) {
+          const card = s.cards.get(id);
+          bodies.set(id, card); kinds.set(id, 'fresh');
+          endEl.insertAdjacentHTML('beforebegin', cardHTML(card, metaFor(ctx, card), 'fresh'));
+          register(endEl.previousElementSibling);
+        }
+        renderEnd();
+      });
+    },
+    // Review Focus 5: unread and encore cards of a removed topic leave; review cards stay.
+    dropUnlisted() {
+      const listed = new Set(ctx.store.state().topics.map(t => t.id));
+      const gone = [...els.keys()].filter(id => kinds.get(id) !== 'review' && !listed.has(getCard(id)?.topicId));
+      if (!gone.length) return;
+      keepPosition(() => gone.forEach(id => { io.unobserve(els.get(id)); els.get(id).remove(); els.delete(id); }));
+    },
+    has: id => els.has(id),
+    unread: () => [...els.keys()].filter(id => kinds.get(id) === 'fresh' && !getCard(id)?.seen).length,
+    unmount() { io.disconnect(); timers.forEach(clearTimeout); clearTimeout(tap?.timer); closeSheet(); },
+  };
+}

@@ -1,0 +1,35 @@
+// Card markup. Every value from storage goes through esc().
+import { esc, safeUrl } from '../util.js';
+import { svg } from './icons.js';
+
+const KIND_LABEL = { review: 'Review', encore: 'Seen before' };
+
+export const pressed = (card, act) =>
+  act === 'save' ? !!card.saved : act === 'like' ? card.reaction === 'like' : card.reaction === 'less';
+
+function railButton(card, act, icon, label) {
+  return `<button data-act="${act}" aria-pressed="${pressed(card, act)}" aria-label="${label}: ${esc(card.title)}"><span class="ic">${svg(icon)}</span>${label}</button>`;
+}
+
+export const chipText = (card, meta, kind) =>
+  [KIND_LABEL[kind], meta.name, `${Number(card.minutes) || 1} min`].filter(Boolean).join(' \u00b7 ');
+
+export function cardHTML(card, meta, kind = 'fresh') {
+  return `<article class="c" data-id="${esc(card.id)}" data-kind="${esc(kind)}" style="--c:${esc(meta.color)};--t:${esc(meta.ink)}">
+    <div class="big" aria-hidden="true">${esc(card.big)}</div>
+    <span class="chip">${esc(chipText(card, meta, kind))}</span>
+    <h2>${esc(card.title)}</h2>
+    <p>${esc(card.hook)}</p>
+    <button class="hint" data-open>${svg('up')}Tap for the deep dive</button>
+    <div class="rail">${railButton(card, 'like', 'heart', 'More')}${railButton(card, 'save', 'save', 'Save')}${railButton(card, 'less', 'less', 'Less')}</div>
+  </article>`;
+}
+
+export function endCardHTML({ hasAnyCards, taskUrl }) {
+  const url = safeUrl(taskUrl);
+  const link = url ? `<p><a href="${esc(url)}">Research now</a></p>` : '';
+  const body = hasAnyCards
+    ? `<h2>You're all caught up</h2><p>New cards arrive tonight. Want some sooner?</p>${link}`
+    : `<h2>Your first cards arrive tonight.</h2><p>Claude researches your topics while you sleep.</p>${link}`;
+  return `<article class="c end"><div class="big" aria-hidden="true">${svg('moon')}</div>${body}</article>`;
+}

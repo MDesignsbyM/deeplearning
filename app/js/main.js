@@ -2,6 +2,7 @@
 import { createStore } from './store.js';
 import { $ } from './util.js';
 import { screens } from './screens.js';
+import './ui/feed.js';
 import './ui/placeholders.js';
 
 const LOAD_TIMEOUT_MS = globalThis.__FEED_TEST__?.loadTimeoutMs ?? 10000;
@@ -71,6 +72,7 @@ export const app = { show };
 function route() {
   const s = store.state();
   if (routed || !s.loaded.settings || !s.loaded.topics) return;
+  if (s.settings.onboarded && !s.loaded.cards) return;
   routed = true;
   clearTimeout(loadTimer);
   if (s.settings.onboarded) show('feed');

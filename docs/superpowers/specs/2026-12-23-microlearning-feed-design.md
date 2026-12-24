@@ -82,7 +82,8 @@ Subscription credentials are for Anthropic's own apps (Claude, Claude Code). A c
 
 - Cloud sessions and scheduled tasks run in a cloud environment whose outbound traffic is filtered by its network setting. The owner's "Default" environment is Limited: package registries and common development hosts only, no extra hosts.
 - **Web search works** there, because it runs on Anthropic's side. **Opening a page does not**: Claude Code's page fetch and `curl` go through the environment's filter. A request to en.wikipedia.org was refused ("this session's network settings don't allow this host").
-- So in Default, a run sees search results but cannot read the source pages, which the quality rule in section 8.5 requires. Section 10 holds the owner's decision on this.
+- So in Default, a run sees search results but cannot read the source pages, which the quality rule in section 8.5 requires.
+- **Resolved 2026-12-24:** the owner set Default to Full (any host). The same page request then succeeded (HTTP 200). Scheduled tasks fire in Default, so the night run can open pages. This also gives every other session on Default open internet; a separate night-run setup remains possible later.
 - The environment's settings page accepts a wildcard host (`*.example.com`) and a Full level (any host). Claude's own tools can only propose exact host lists.
 
 ### Artifact platform limits
@@ -147,6 +148,9 @@ These were decided with the owner or proven in tests. The builder treats them as
 8. **Topic shares:** each ranked topic's share of the pile is proportional to (n − i) for rank i of n. Rank 1 gets the most cards, the last topic gets at least 1. Each night fills the largest gaps, in rank order, until the cap is used. This is the formula in the mockup (`PILE*(n-i)/sum`).
 9. **Model:** the research runs on Sonnet (the current Sonnet), not Opus, to stretch the subscription limits. Card writing doesn't need the top model. This was my call, not discussed with the owner; it can be revisited if quality falls short.
 10. **Language:** English.
+11. **Network:** the night run fires in the owner's Default cloud environment, set to Full access (owner's decision, 2026-12-24). It reads untrusted web pages, so its instructions treat page text as data, never as instructions, and the scheduled task stores no connectors.
+12. **Weekly ceiling:** research uses at most 15% of the weekly limit in a full week (default proposed 2026-12-23, owner did not object). The nightly cap is set by whichever limit binds first: about 80 to 90% of one 5-hour window per night, or this weekly share.
+13. **Reading volume:** assume about 30 minutes of scrolling a day (default proposed 2026-12-23). Revisit after the first week with real numbers from `seenAt`.
 
 ## 8. The design
 
@@ -282,7 +286,7 @@ This schedule is my call; the owner hasn't discussed the exact days.
   3. the owner notes both again.
   This gives a cost per card.
 - **First week:** the owner notes the weekly percentage at bedtime and in the morning.
-- **The cap:** set so a full night stays at or under the owner's comfort level of about 80 to 90% of one session. A second run only gets more work if one night can't keep up with his reading.
+- **The cap:** set so a full night stays within both limits in section 7.12: about 80 to 90% of one 5-hour window, and no more than 15% of the weekly limit across a full week. If one night can't keep up with his reading, the backup run gets more work, within the same limits.
 
 ### 8.7 Setup the owner does
 
@@ -302,10 +306,10 @@ This schedule is my call; the owner hasn't discussed the exact days.
 
 ## 10. Open questions for the owner
 
-Asked on 2026-12-23, most important first:
+Asked on 2026-12-23:
 
-1. **Night-run network.** May the night run use its own cloud environment with Full network access, so it can open source pages? The alternatives: a list of trusted reference sites only, or no change, with cards citing search results the run never opened.
-2. **iPhone check.** Result of opening the test page from the home screen, against this bar: it opens to the cards in 2 taps or fewer, asks for login no more than about once a month, and scrolling and double-tap work. If it fails, approach B comes back.
-3. **Weekly ceiling.** The largest share of the weekly limit research may use in a full week.
-4. **Daily reading.** Roughly how many minutes a day he scrolls today. This sets the nightly cap and the pile size.
-5. **Time zone,** to set the run times.
+1. **Night-run network:** answered. Default set to Full (section 5).
+2. **iPhone check:** still open. Bar: from the home-screen icon, the cards show in 2 taps or fewer, login is needed no more than about once a month, and scrolling and double-tap work. **This is the first step of the build plan, and nothing else gets built until it passes.** If it fails, approach B comes back and sections 6 to 8 are revised before building.
+3. **Weekly ceiling:** default 15% applied (section 7.12).
+4. **Daily reading:** default 30 minutes applied (section 7.13).
+5. **Time zone:** still open. Needed before the schedule goes live, not before building.

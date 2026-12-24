@@ -14,10 +14,10 @@ function open(seed, opts = {}) {
 }
 const card = x => ({ topicId: 'a', seen: false, saved: false, inReview: false, reaction: null, review: null, createdAt: '2026-12-25T01:00:00.000Z', ...x });
 
-test('opens exactly the eight subscriptions and loads state', async () => {
+test('opens exactly the nine subscriptions and loads state', async () => {
   const { store } = open({ 'topics/b': { rank: 2 }, 'topics/a': { rank: 1 }, 'cards/c1': card(), 'runs/r1': { startedAt: '2026-12-25T01:07:00.000Z' },
     'requests/req-c1': { cardId: 'c1', topicId: 'a', done: false } });
-  assert.equal(store.subscriptionCount(), 8);
+  assert.equal(store.subscriptionCount(), 9);
   await settle();
   const s = store.state();
   assert.deepEqual(s.loaded, { topics: true, settings: true, cards: true });
@@ -159,4 +159,14 @@ test("a card's newest body survives deliveries from other queries", async () => 
   db._write('cards/c3', card({ inReview: true }));
   await settle();
   assert.equal(store.state().cards.get('c1').title, 'new');
+});
+
+test('cards read recently load even past the 80 oldest seen cards', async () => {
+  const seed = {};
+  for (let i = 0; i < 80; i++) seed[`cards/old${i}`] = card({ seen: true, seenAt: '2026-12-01T00:00:00.000Z', lastShownAt: `2026-12-01T00:${String(i % 60).padStart(2, '0')}:00.000Z` });
+  seed['cards/new'] = card({ seen: true, seenAt: '2026-12-24T12:00:00.000Z', lastShownAt: '2026-12-24T12:00:00.000Z' });
+  const { store } = open(seed);
+  await settle();
+  assert.ok(store.state().cards.has('new'));
+  assert.equal(store.state().loaded.cards, true);
 });

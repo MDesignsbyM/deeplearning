@@ -62,7 +62,7 @@ test('ops refuses an invalid batch', () => {
 
 test('prune prints delete calls with versions', () => {
   const d = tmp(), c = join(d, 'cards.jsonl');
-  writeFileSync(c, JSON.stringify({ notice: 'n', id: 'old1', data: { seen: true, lastShownAt: '2026-10-01T00:00:00.000Z' }, version: 4 }) + '\n');
+  writeFileSync(c, JSON.stringify({ notice: 'n', id: 'old1', data: { seen: true, seenAt: '2026-10-01T00:00:00.000Z' }, version: 4 }) + '\n');
   const r = JSON.parse(run(['prune', '--cards', c, '--now', '2026-12-25T01:30:00Z']));
   assert.deepEqual(r.calls, [[{ op: 'delete', path: 'cards/old1', ifVersion: 4 }, { op: 'delete', path: 'deep/old1', ifVersion: 1 }]]);
   assert.deepEqual(r.counts, { cards: 1, runs: 0, requests: 0 });

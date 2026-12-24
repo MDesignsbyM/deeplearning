@@ -17,13 +17,13 @@ test('buildWriteOps writes card, deep and angles', () => {
   assert.equal(ops[0].data.seen, false); assert.equal(ops[0].data.runId, runId); assert.equal(ops[0].data.createdAt, '2026-12-25T01:20:05.000Z');
   assert.deepEqual(ops[1], { op: 'set', path: `deep/${ID}`, data: { sections: good.sections, sources: good.sources } });
   assert.deepEqual(ops[2], { op: 'update', path: 'angles/negotiation', ifVersion: 3,
-    data: { items: [{ id: 'old', angle: 'x', createdAt: 'y' }, { id: ID, angle: good.angle, createdAt: '2026-12-25T01:20:05.000Z' }] } });
+    data: { items: [{ id: 'old', angle: 'x', createdAt: 'y' }, { id: ID, angle: good.angle, title: good.title, createdAt: '2026-12-25T01:20:05.000Z' }] } });
   assert.equal(ops.length, 3);
 });
 
 test('a topic without an angles doc gets set; items keep the last 300', () => {
   const fresh = buildWriteOps({ runId, now, cards: [good], angles: {} }).ops[2];
-  assert.deepEqual(fresh, { op: 'set', path: 'angles/negotiation', data: { topicId: 'negotiation', items: [{ id: ID, angle: good.angle, createdAt: '2026-12-25T01:20:05.000Z' }] } });
+  assert.deepEqual(fresh, { op: 'set', path: 'angles/negotiation', data: { topicId: 'negotiation', items: [{ id: ID, angle: good.angle, title: good.title, createdAt: '2026-12-25T01:20:05.000Z' }] } });
   const items = Array.from({ length: 300 }, (_, i) => ({ id: 'o' + i, angle: 'a', createdAt: 'c' }));
   const full = buildWriteOps({ runId, now, cards: [good], angles: { negotiation: { version: 9, items } } }).ops[2];
   assert.equal(full.data.items.length, 300); assert.equal(full.data.items[0].id, 'o1'); assert.equal(full.data.items[299].id, ID);

@@ -143,3 +143,35 @@ test('Review Focus 5: removing a topic takes its unread cards out without moving
   assert.equal(await page.locator('.pill').textContent(), '2 unread');
   await close();
 });
+
+// Owner request 2026-12-24: cards read in the last 48 hours stay in the feed, above the unread ones.
+function historySeed() {
+  const s = fixture('seed-basic'), ago = h => new Date(Date.now() - h * 3600e3).toISOString();
+  Object.assign(s[`cards/${C2}`], { seen: true, seenAt: ago(2), lastShownAt: ago(2) });
+  Object.assign(s[`cards/${C3}`], { seen: true, seenAt: ago(1), lastShownAt: ago(1), reaction: 'less' });
+  return s;
+}
+
+test('read cards stay above, the feed opens at the first unread, Less cards stay out', async () => {
+  const { page, errors, close } = await openApp({ seed: historySeed() });
+  await ready(page);
+  assert.deepEqual(await page.locator('.snap .c[data-id]').evaluateAll(els => els.map(e => [e.dataset.id, e.dataset.kind])), [[C2, 'read'], [C1, 'fresh']]);
+  assert.equal(await until(async () => (await topId(page)) === C1 && C1), C1);
+  assert.match(await card(page, C2).locator('.chip').textContent(), /^Read · /);
+  assert.equal(await page.locator('.pill').textContent(), '1 unread');
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test('a card read, then a trip to settings, is still there above the next card', async () => {
+  const { page, close } = await openApp({ seed: fixture('seed-basic') });
+  await ready(page);
+  await sleep(1800);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.locator('#sett').waitFor({ timeout: 2000 });
+  await page.getByRole('button', { name: 'Cards', exact: true }).click();
+  await ready(page);
+  assert.deepEqual(await page.locator('.snap .c[data-id]').evaluateAll(els => els.map(e => [e.dataset.id, e.dataset.kind])), [[C1, 'read'], [C3, 'fresh'], [C2, 'fresh']]);
+  assert.equal(await until(async () => (await topId(page)) === C3 && C3), C3);
+  await close();
+});

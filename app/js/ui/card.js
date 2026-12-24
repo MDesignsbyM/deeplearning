@@ -2,7 +2,7 @@
 import { esc, safeUrl } from '../util.js';
 import { svg } from './icons.js';
 
-const KIND_LABEL = { review: 'Review', encore: 'Seen before' };
+const KIND_LABEL = { read: 'Read', review: 'Review', encore: 'Seen before' };
 
 export const pressed = (card, act) =>
   act === 'save' ? !!card.saved : act === 'like' ? card.reaction === 'like' : card.reaction === 'less';

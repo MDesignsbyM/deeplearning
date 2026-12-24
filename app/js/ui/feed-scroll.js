@@ -1,4 +1,5 @@
 // Scroll mode: one full-screen card per snap point, built once per mount.
+// Cards read in the last 48 hours sit above the first unread card, where the feed opens.
 // Snapshots patch cards in place and append new ones; the feed never rebuilds.
 import { cardHTML, endCardHTML, pressed } from './card.js';
 import { openSheet, closeSheet, refreshSheet } from './sheet.js';
@@ -75,7 +76,7 @@ export function mountScroll(root, ctx) {
     timers.delete(id);
     if (shown.has(id)) return;
     shown.add(id);
-    const card = getCard(id); if (!card) return;
+    const card = getCard(id); if (!card || kinds.get(id) === 'read') return;
     const patch = shownPatch(card, kinds.get(id), ctx.now());
     bodies.set(id, { ...card, ...patch });
     quiet(ctx.store.updateCard(id, patch));
@@ -158,6 +159,10 @@ export function mountScroll(root, ctx) {
   }).join('');
   snap.querySelectorAll('.c[data-id]').forEach(register);
   renderEnd();
+  // Open at the first card not read yet (the end card when all are read); read cards sit above.
+  const jump = () => { const el = snap.querySelector('.c:not([data-kind=read])'); if (el && snap.scrollTop !== el.offsetTop) snap.scrollTop = el.offsetTop; };
+  jump();
+  requestAnimationFrame(jump);
 
   return {
     patch(id) {

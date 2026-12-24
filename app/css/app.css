@@ -69,6 +69,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .sbtns [data-sb=like] .ic{background:var(--like)}
 .sbtns [aria-pressed=true] .ic{background:var(--on-dark);color:var(--feed-bg)}
 .sbtns [aria-pressed=true] svg{fill:currentColor}
+.sbtns button:disabled{opacity:.35}
 .sempty .primary{width:auto}
 .sempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:24px;color:var(--on-dark)}
 .sempty svg{width:64px;height:64px;stroke-width:1.4}

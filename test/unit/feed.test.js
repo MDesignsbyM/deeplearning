@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ENCORE_MIN_AGE_MS, topicWeights, buildFeed, lessPrompt } from '../../app/js/logic/feed.js';
+import { ENCORE_MIN_AGE_MS, HISTORY_MS, topicWeights, buildFeed, lessPrompt } from '../../app/js/logic/feed.js';
 
 const now = Date.parse('2026-12-25T08:00:00Z'), DAY = 864e5, iso = ms => new Date(ms).toISOString();
 const topics = [{ id: 'a', rank: 1 }, { id: 'b', rank: 2 }];
@@ -67,4 +67,23 @@ test('lessPrompt', () => {
 test('a card waiting for its next review stays out of encore', () => {
   const cards = [{ id: 'w1', topicId: 'a', seen: true, reaction: 'like', inReview: true, review: { step: 2, due: iso(now + 3 * DAY) }, lastShownAt: iso(now - 4 * DAY) }];
   assert.deepEqual(buildFeed({ now, topics, cards }), []);
+});
+
+test('history keeps read cards for 48 hours', () => assert.equal(HISTORY_MS, 2 * DAY));
+
+test('cards read in the last 48 hours come first, oldest read first, as read', () => {
+  const read = (id, h, x = {}) => ({ id, topicId: 'a', seen: true, seenAt: iso(now - h * 3600e3), lastShownAt: iso(now - h * 3600e3), ...x });
+  const cards = [read('r1', 1), read('r47', 47), read('r49', 49), fresh('f1', 'a')];
+  assert.deepEqual(buildFeed({ now, topics, cards }), [{ id: 'r47', kind: 'read' }, { id: 'r1', kind: 'read' }, { id: 'f1', kind: 'fresh' }]);
+});
+
+test('history leaves out Less cards, due reviews and unlisted topics', () => {
+  const read = (id, h, x = {}) => ({ id, topicId: 'a', seen: true, seenAt: iso(now - h * 3600e3), lastShownAt: iso(now - h * 3600e3), ...x });
+  const cards = [
+    read('less', 1, { reaction: 'less' }),
+    read('due', 30, { reaction: 'like', inReview: true, review: { step: 0, due: iso(now - 3600e3) } }),
+    read('gone', 2, { topicId: 'zz' }),
+    read('kept', 3, { saved: true, inReview: true, review: { step: 0, due: iso(now + DAY) } }),
+  ];
+  assert.deepEqual(buildFeed({ now, topics, cards }), [{ id: 'kept', kind: 'read' }, { id: 'due', kind: 'review' }]);
 });

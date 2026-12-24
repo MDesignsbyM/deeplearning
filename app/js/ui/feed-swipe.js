@@ -1,4 +1,5 @@
 // Swipe mode: a stack of three cards. Right is More, left is Less, a tap opens the deep dive.
+// Back steps to the previous card: one swiped here, or one read in the last 48 hours.
 import { swipeCardHTML } from './card.js';
 import { openSheet, closeSheet, refreshSheet } from './sheet.js';
 import { reactions, metaFor } from './feed-scroll.js';
@@ -16,12 +17,14 @@ export function mountSwipe(root, ctx) {
   box.className = 'swipe';
   box.innerHTML = `<div class="stack"></div>
     <div class="sbtns">
+      <button data-sb="back"><span class="ic">${svg('back')}</span>Back</button>
       <button data-sb="less"><span class="ic">${svg('less')}</span>Less</button>
       <button data-sb="save" aria-pressed="false"><span class="ic">${svg('save')}</span>Save</button>
       <button data-sb="like"><span class="ic">${svg('heart')}</span>More</button>
     </div>`;
   root.append(box);
-  const stack = box.querySelector('.stack'), btns = box.querySelector('.sbtns'), saveBtn = btns.querySelector('[data-sb=save]');
+  const stack = box.querySelector('.stack'), btns = box.querySelector('.sbtns'), saveBtn = btns.querySelector('[data-sb=save]'), backBtn = btns.querySelector('[data-sb=back]');
+  const deciders = [...btns.querySelectorAll('[data-sb=less],[data-sb=save],[data-sb=like]')];
 
   const bodies = new Map(), shown = new Set();
   const getCard = id => bodies.get(id) ?? ctx.store.state().cards.get(id);
@@ -38,7 +41,7 @@ export function mountSwipe(root, ctx) {
   function markShown(id) {
     if (!id || shown.has(id)) return;
     shown.add(id);
-    const card = getCard(id); if (!card) return;
+    const card = getCard(id); if (!card || queue[at].kind === 'read') return;
     const patch = shownPatch(card, queue[at].kind, ctx.now());
     bodies.set(id, { ...card, ...patch });
     quiet(ctx.store.updateCard(id, patch));
@@ -47,11 +50,13 @@ export function mountSwipe(root, ctx) {
 
   function render() {
     const visible = queue.slice(at, at + 3);
+    backBtn.disabled = at === 0;
+    deciders.forEach(b => { b.hidden = !visible.length; });
     if (!visible.length) {
       const s = ctx.store.state(), url = safeUrl(s.settings.taskUrl);
       const title = s.cards.size ? "You're all caught up" : 'Your first cards arrive tonight.';
       stack.innerHTML = `<div class="sempty">${svg('moon')}<h2>${title}</h2><p>New cards arrive tonight.</p>${url ? `<a class="primary" href="${esc(url)}" target="_blank" rel="noopener">Research now</a>` : ''}</div>`;
-      btns.hidden = true;
+      btns.hidden = at === 0;
       return;
     }
     btns.hidden = false;
@@ -118,6 +123,7 @@ export function mountSwipe(root, ctx) {
   btns.addEventListener('click', e => {
     const b = e.target.closest('button[data-sb]');
     const el = stack.querySelector('.sc.s0');
+    if (b?.dataset.sb === 'back') { if (at > 0 && !flying) { at--; render(); root.dispatchEvent(new CustomEvent('feed:counts')); } return; }
     if (!b || !el || flying) return;
     const id = el.dataset.id;
     if (b.dataset.sb === 'save') { getCard(id)?.saved ? act.unsave(id) : act.save(id); return; }
@@ -128,6 +134,8 @@ export function mountSwipe(root, ctx) {
   const s = ctx.store.state();
   queue = buildFeed({ now: ctx.now(), topics: s.topics, cards: [...s.cards.values()] });
   for (const { id } of queue) bodies.set(id, s.cards.get(id));
+  at = queue.findIndex(q => q.kind !== 'read');
+  if (at < 0) at = queue.length;
   render();
 
   return {

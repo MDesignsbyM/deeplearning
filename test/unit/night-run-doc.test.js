@@ -21,6 +21,12 @@ test('night-run.md takes every time from the clock and runs batches one at a tim
   assert.match(text, /one batch at a time/i);
 });
 
+test('night-run.md prunes cards read over 2 days ago, newest first, and reads covered titles (owner, 2026-12-24)', () => {
+  const text = md();
+  assert.ok(text.includes('{field: "seenAt", op: "<", value: <2 days ago>}], orderBy: "-seenAt", limit: 200'), 'OLD_CARDS query');
+  assert.match(text, /items\[\]\.title/);
+});
+
 test('night-run.md keeps its required sections in order', () => {
   const heads = [...md().matchAll(/^## (.+)$/gm)].map(m => m[1]);
   const want = ['Setup', 'Read state', 'Per batch', 'Finish', 'Card rules', 'Safety', 'Failure'];

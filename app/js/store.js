@@ -2,7 +2,7 @@
 // and writes serialized per document. Never writes on load.
 import { DEFAULTS, withDefaults } from './logic/settings.js';
 
-const CARD_QUERIES = ['unseen', 'saved', 'review', 'seen'];
+const CARD_QUERIES = ['unseen', 'saved', 'review', 'seen', 'recent'];
 const iso = ms => new Date(ms).toISOString();
 const randomDelay = () => 300 + Math.random() * 600;
 const toError = e => ({ code: e?.code || 'unavailable', message: e?.message || String(e) });
@@ -65,6 +65,7 @@ export function createStore(db, { onChange = () => {}, onError = () => {}, retry
     watch(cards.where('saved', '==', true), s => onCards('saved', s));
     watch(cards.where('inReview', '==', true), s => onCards('review', s));
     watch(cards.where('seen', '==', true).orderBy('lastShownAt', 'asc').limit(80), s => onCards('seen', s));
+    watch(cards.where('seen', '==', true).orderBy('seenAt', 'desc').limit(200), s => onCards('recent', s));
     watch(db.collection('runs').orderBy('startedAt', 'desc').limit(5), snap => { st.runs = rows(snap); onChange('runs'); });
     watch(db.collection('requests').where('done', '==', false), snap => { st.openRequests = rows(snap); onChange('requests'); });
   }

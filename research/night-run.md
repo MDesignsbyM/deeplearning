@@ -39,7 +39,7 @@ You may open TOPICS to learn each topic's `name` and `category`. Do not open UNR
 Work one batch at a time: do steps 1 to 6 for a batch, then start the next. Do not research a later batch before the earlier one is sent and the pause is checked.
 
 1. **Context.**
-   - ANGLES: `db_get {slug, path: "angles/<topicId>", as_file: true}`. If the document does not exist, there is no ANGLES for this topic. Otherwise open it: the `items[].angle` values are angles already covered.
+   - ANGLES: `db_get {slug, path: "angles/<topicId>", as_file: true}`. If the document does not exist, there is no ANGLES for this topic. Otherwise open it: the `items[].angle` and `items[].title` values are subjects already covered, kept after their cards are deleted. Never repeat one.
    - BATCH_REQUESTS: the REQUESTS query again, now, so the versions are fresh.
    - For each id in `requestIds` (it reads `req-<cardId>`): `db_get {slug, path: "cards/<cardId>"}` and note its `title` and `angle`. The owner asked for more on exactly this.
 2. **Research.** One research pass on the topic gives `count` cards on different angles. Use WebSearch, then open the pages with WebFetch. WebFetch will not quote more than about 125 characters, so ask it focused questions: the claim, the number, the year, the author. Every card needs at least 2 sources from different sites, pages you actually opened, reputable and preferably primary. `curl -s -o /dev/null -w "%{http_code}" -L <url>` must print 200 for each source. Each id in `requestIds` gets one card that goes deeper on that card's subject and carries `"requestId": "<that id>"`.
@@ -51,10 +51,10 @@ Work one batch at a time: do steps 1 to 6 for a batch, then start the next. Do n
 ## Finish
 
 1. Prune reads, each with `as_file: true`:
-   - OLD_CARDS: `db_query {slug, collection: "cards", where: [{field: "lastShownAt", op: "<", value: <30 days ago>}], orderBy: "lastShownAt", limit: 50}`
+   - OLD_CARDS: `db_query {slug, collection: "cards", where: [{field: "seenAt", op: "<", value: <2 days ago>}], orderBy: "-seenAt", limit: 200}`
    - OLD_RUNS: `db_query {slug, collection: "runs", where: [{field: "startedAt", op: "<", value: <90 days ago>}], orderBy: "startedAt", limit: 50}`
    - OLD_REQUESTS: `db_query {slug, collection: "requests", where: [{field: "doneAt", op: "<", value: <30 days ago>}], orderBy: "doneAt", limit: 50}`
-2. `node research/cli.mjs prune --cards OLD_CARDS --runs OLD_RUNS --requests OLD_REQUESTS` prints `{calls, counts}`. Send each entry of `calls` as one `db_write {slug, ops}` call, in order. The deletes carry `ifVersion` (a `deep/` document is always version 1). Saved and liked cards are never listed. If a call is refused, skip it: the next run tries again.
+2. `node research/cli.mjs prune --cards OLD_CARDS --runs OLD_RUNS --requests OLD_REQUESTS` prints `{calls, counts}`. Send each entry of `calls` as one `db_write {slug, ops}` call, in order. The deletes carry `ifVersion` (a `deep/` document is always version 1). Saved and liked cards are never listed; other read cards go 2 days after they were read. If a call is refused, skip it: the next run tries again.
 3. Final record: `db_write {slug, ops: [{op: "update", path: "runs/<runId>", ifVersion, data: {status, finishedAt: <current time from the clock>, cardsWritten, byTopic, note}}]}`. Status `done` unless a step above set another one.
 
 ## Card rules
@@ -72,7 +72,7 @@ The format:
 - No long dashes (U+2014) anywhere. Use a period or a comma instead.
 - `title`: at most 70 characters. `hook`: one or two sentences, at most 260 characters.
 - `big`: a word or number taken from the card, at most 8 characters. It is shown very large.
-- `angle`: a short phrase naming what the card covers, different from every angle in ANGLES and from the batch's other cards.
+- `angle`: a short phrase naming what the card covers, different from every angle and title in ANGLES and from the batch's other cards.
 - `sections`: 2 to 4, each a short heading and a body of plain paragraphs. The whole deep dive is 200 to 900 words.
 - `minutes`: the deep dive's reading time at 200 words a minute, rounded up (1 to 5).
 - `sources`: at least 2, each `{title, url}` with an https URL, from at least 2 different sites.

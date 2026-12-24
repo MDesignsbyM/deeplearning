@@ -1,5 +1,6 @@
 // Turns a validated batch of cards into storage writes: one card document,
-// one deep-dive document per card, the topic's angle list (for dedupe), and
+// one deep-dive document per card, the topic's list of covered angles and
+// titles (kept after the cards are deleted, for dedupe), and
 // the requests the batch served. The op shape is db_write's.
 const MAX_ANGLES = 300;
 const iso = ms => new Date(ms).toISOString();
@@ -16,7 +17,7 @@ export function buildWriteOps({ runId, now, cards, angles = {}, requests = {} })
       seen: false, saved: false, inReview: false, reaction: null, review: null,
     } });
     ops.push({ op: 'set', path: `deep/${id}`, data: { sections: c.sections, sources: c.sources } });
-    (newAngles[c.topicId] ||= []).push({ id, angle: c.angle, createdAt });
+    (newAngles[c.topicId] ||= []).push({ id, angle: c.angle, title: c.title, createdAt });
     if (c.requestId) served.push(c.requestId);
   });
   for (const [topicId, added] of Object.entries(newAngles)) {

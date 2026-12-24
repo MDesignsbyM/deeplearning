@@ -88,3 +88,37 @@ test('the top card counts as shown when it reaches the top', async () => {
   assert.equal(await page.locator('.pill').textContent(), '2 unread');
   await close();
 });
+
+// Owner request 2026-12-24: Back brings back the previous card, including cards read in the last 48 hours.
+const back = page => page.locator('.sbtns [data-sb=back]');
+
+test('Back brings back the card just swiped, and is off at the start', async () => {
+  const { page, close } = await open();
+  assert.equal(await back(page).isDisabled(), true);
+  await drag(page, 120);
+  assert.equal(await until(async () => (await top(page)) === C2 && C2), C2);
+  await back(page).click();
+  assert.equal(await until(async () => (await top(page)) === C1 && C1), C1);
+  assert.equal(await back(page).isDisabled(), true);
+  await close();
+});
+
+test('cards read in the last 48 hours sit behind the stack, Back reaches them, and Back stays after the last card', async () => {
+  const s = swipeSeed(), ago = h => new Date(Date.now() - h * 3600e3).toISOString();
+  Object.assign(s[`cards/${C2}`], { seen: true, seenAt: ago(2), lastShownAt: ago(2) });
+  delete s['cards/negotiation-20261225010200-00'];
+  const { page, dump, close } = await openApp({ seed: s });
+  await page.locator('.stack .sc.s0').waitFor({ timeout: 5000 });
+  assert.equal(await top(page), C1);
+  await page.locator('.sbtns [data-sb=save]').click();
+  await drag(page, -120);
+  await page.locator('.sempty').waitFor({ timeout: 2000 });
+  assert.equal(await back(page).isVisible(), true);
+  await back(page).click();
+  assert.equal(await until(async () => (await top(page)) === C1 && C1), C1);
+  await back(page).click();
+  assert.equal(await until(async () => (await top(page)) === C2 && C2), C2);
+  await sleep(300);
+  assert.equal((await dump())[`cards/${C2}`].lastShownAt, s[`cards/${C2}`].lastShownAt, 'a read card shown again writes nothing');
+  await close();
+});

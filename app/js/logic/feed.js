@@ -1,8 +1,10 @@
-// The order of the feed: fresh cards mixed by topic weight, then due
-// reviews, then Encore (older seen cards), each card once.
+// The order of the feed: cards read in the last 48 hours (oldest read first),
+// fresh cards mixed by topic weight, due reviews, then Encore (older seen
+// cards), each card once.
 import { isDue } from './review.js';
 
 export const ENCORE_MIN_AGE_MS = 3 * 864e5;
+export const HISTORY_MS = 2 * 864e5;
 const WEEK_MS = 7 * 864e5;
 const LESS_PROMPT_AT = 3;
 
@@ -47,7 +49,12 @@ export function buildFeed({ now, topics, cards }) {
   for (const q of Object.values(queues)) {
     q.sort((a, b) => (b.requestId ? 1 : 0) - (a.requestId ? 1 : 0) || (ms(a.createdAt) ?? 0) - (ms(b.createdAt) ?? 0));
   }
-  const feed = interleave(queues, sorted.map(t => t.id), weights).map(c => ({ id: c.id, kind: 'fresh' }));
+  const history = cards
+    .filter(c => c.seen && c.reaction !== 'less' && listed.has(c.topicId) && now - (ms(c.seenAt) ?? -Infinity) < HISTORY_MS
+      && !(c.inReview && isDue(c.review, now)))
+    .sort((a, b) => ms(a.seenAt) - ms(b.seenAt))
+    .map(c => ({ id: c.id, kind: 'read' }));
+  const feed = [...history, ...interleave(queues, sorted.map(t => t.id), weights).map(c => ({ id: c.id, kind: 'fresh' }))];
   const used = new Set(feed.map(x => x.id));
 
   const reviews = cards

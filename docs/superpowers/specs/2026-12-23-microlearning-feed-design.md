@@ -35,6 +35,7 @@ All of these were discussed and deliberately deferred until the owner has used t
 - Reading levels for different ages and backgrounds.
 - Languages other than English.
 - Images and video in cards.
+- The final look. The mockup's style is a starting point; the aesthetic gets its own pass after the product works.
 - Hosting outside Claude (Cloudflare, see section 6). A native app or the App Store.
 - Generating text live in the app during the day (for example a "tell me more" button that writes on tap). It would spend daytime usage.
 - Automatic daytime research when the owner seems idle. A run cannot see whether he is using Claude (verified, section 5), and a run started while he is away shares the 5-hour window he returns to.
@@ -297,7 +298,7 @@ This schedule is my call; the owner hasn't discussed the exact days.
 ## 9. Left to the builder
 
 - **Code:** structure, and how the page is split into files (the published artifact may be several files).
-- **Visual polish:** within the mockup's look. Light and dark themes. Reduced motion respected.
+- **Visual polish:** within the mockup's look. Light and dark themes. Reduced motion respected. The look is provisional: the owner will restyle it once the product works the way he wants. So keep colors, fonts, sizes, corner radii and motion in one set of theme variables, and keep them out of the logic, so a restyle changes only that set and the markup.
 - **Interaction:** exact animation timings and the seen threshold. The drag library: Sortable is used in the mockup, from cdnjs.
 - **Storage and dedupe:** storage rules, as long as the page stays private to the owner. How dedupe compares angles.
 - **Night run:** the wording of its instructions, within the rules in 8.5.

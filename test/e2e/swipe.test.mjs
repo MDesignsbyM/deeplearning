@@ -1,0 +1,90 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { openApp, shutdown, fixture } from './helpers.mjs';
+
+after(shutdown);
+const C1 = 'negotiation-20261225010000-00', C2 = 'economics-20261225010100-00';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function swipeSeed() { const s = fixture('seed-basic'); s['settings/main'].feedMode = 'swipe'; return s; }
+async function until(fn, ms = 3000) {
+  const end = Date.now() + ms;
+  for (;;) { const v = await fn(); if (v || Date.now() > end) return v; await sleep(50); }
+}
+const top = page => page.locator('.stack .sc.s0').getAttribute('data-id');
+async function open() {
+  const app = await openApp({ seed: swipeSeed() });
+  await app.page.locator('.stack .sc.s0').waitFor({ timeout: 5000 });
+  return app;
+}
+async function press(page, dx) {
+  const box = await page.locator('.stack .sc.s0').boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down();
+  await page.mouse.move(x + dx, y, { steps: 8 });
+  return { release: () => page.mouse.up() };
+}
+const drag = async (page, dx) => (await press(page, dx)).release();
+
+test('drag right past 90 px likes and shows the next card', async () => {
+  const { page, dump, close } = await open();
+  assert.equal(await top(page), C1);
+  await drag(page, 120);
+  const db = await until(async () => { const d = await dump(); return d[`requests/req-${C1}`] && d; });
+  assert.equal(db[`cards/${C1}`].reaction, 'like');
+  assert.equal(await until(async () => (await top(page)) === C2 && C2), C2);
+  await close();
+});
+
+test('drag left past 90 px marks less', async () => {
+  const { page, dump, close } = await open();
+  await drag(page, -120);
+  assert.ok(await until(async () => (await dump())[`cards/${C1}`].reaction === 'less'));
+  assert.equal(await until(async () => (await top(page)) === C2 && C2), C2);
+  await close();
+});
+
+test('a short drag snaps back and writes nothing', async () => {
+  const { page, dump, close } = await open();
+  await sleep(400);
+  const before = await dump();
+  await drag(page, 50);
+  await sleep(500);
+  assert.deepEqual(await dump(), before);
+  assert.equal(await top(page), C1);
+  assert.equal(await page.locator('.sheet.on').count(), 0);
+  await close();
+});
+
+test('stamps show while dragging', async () => {
+  const { page, close } = await open();
+  const held = await press(page, 100);
+  const opacity = await page.locator('.stack .sc.s0 .stamp.yes').evaluate(el => Number(getComputedStyle(el).opacity));
+  assert.ok(opacity > 0.9, `opacity ${opacity}`);
+  assert.equal(await page.locator('.stack .sc.s0 .stamp.no').evaluate(el => Number(getComputedStyle(el).opacity)), 0);
+  await held.release();
+  await close();
+});
+
+test('Less, Save and More buttons work; tap opens the sheet', async () => {
+  const { page, dump, close } = await open();
+  await page.locator('.sbtns [data-sb=save]').click();
+  assert.ok(await until(async () => (await dump())[`cards/${C1}`].saved === true));
+  assert.equal(await top(page), C1);
+  await page.locator('.sbtns [data-sb=less]').click();
+  assert.ok(await until(async () => (await dump())[`cards/${C1}`].reaction === 'less'));
+  assert.equal(await until(async () => (await top(page)) === C2 && C2), C2);
+  await page.locator('.sbtns [data-sb=like]').click();
+  assert.ok(await until(async () => (await dump())[`cards/${C2}`].reaction === 'like'));
+  await until(async () => (await top(page)) !== C2);
+  await page.locator('.stack .sc.s0 h2').click();
+  await page.locator('.sheet.on').waitFor({ timeout: 2000 });
+  await close();
+});
+
+test('the top card counts as shown when it reaches the top', async () => {
+  const { page, dump, close } = await open();
+  assert.ok(await until(async () => (await dump())[`cards/${C1}`].seen === true, 1000));
+  assert.equal((await dump())[`cards/${C2}`].seen, false);
+  assert.equal(await page.locator('.pill').textContent(), '2 unread');
+  await close();
+});

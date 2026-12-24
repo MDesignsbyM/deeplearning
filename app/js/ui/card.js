@@ -33,3 +33,15 @@ export function endCardHTML({ hasAnyCards, taskUrl }) {
     : `<h2>Your first cards arrive tonight.</h2><p>Claude researches your topics while you sleep.</p>${link}`;
   return `<article class="c end"><div class="big" aria-hidden="true">${svg('moon')}</div>${body}</article>`;
 }
+
+// Swipe-stack card: stamps instead of the rail. depth 0 is the top card.
+export function swipeCardHTML(card, meta, kind, depth) {
+  return `<article class="sc s${depth}" data-id="${esc(card.id)}" style="--c:${esc(meta.color)};--t:${esc(meta.ink)}">
+    <span class="stamp yes" aria-hidden="true">More like this</span><span class="stamp no" aria-hidden="true">Less</span>
+    <span class="chip">${esc(chipText(card, meta, kind))}</span>
+    <div class="big" aria-hidden="true">${esc(card.big)}</div>
+    <h2>${esc(card.title)}</h2>
+    <p>${esc(card.hook)}</p>
+    <span class="hint">${svg('up')}Tap for the deep dive</span>
+  </article>`;
+}

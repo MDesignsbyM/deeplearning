@@ -67,6 +67,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .sbtns button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:600;color:var(--on-dark);width:72px}
 .sbtns .ic{--t:var(--on-dark);width:58px;height:58px;background:var(--swipe-btn)}
 .sbtns [data-sb=like] .ic{background:var(--like)}
+.sbtns [aria-pressed=true] .ic{background:var(--on-dark);color:var(--feed-bg)}
+.sbtns [aria-pressed=true] svg{fill:currentColor}
+.sempty .primary{width:auto}
 .sempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:24px;color:var(--on-dark)}
 .sempty svg{width:64px;height:64px;stroke-width:1.4}
 .sempty h2{margin:8px 0 0;font-size:var(--fs-h2)}

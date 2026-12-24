@@ -1,0 +1,104 @@
+// The ranked topic list in Settings: drag handles (with Sortable), move to top,
+// and an Edit mode for removing topics. Each row shows its share of the pile.
+import { esc } from '../util.js';
+import { svg } from './icons.js';
+import { topicMeta } from '../catalog.js';
+import { shares, planRun, RECENT_WINDOW_MS } from '../logic/allocation.js';
+import { withDefaults } from '../logic/settings.js';
+
+const byRank = topics => [...topics].sort((a, b) => a.rank - b.rank);
+const quiet = p => Promise.resolve(p).catch(() => {});
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function numbers(state, now) {
+  const listed = byRank(state.topics), settings = withDefaults(state.settings);
+  const cards = [...state.cards.values()];
+  const target = shares(listed, settings.pileTarget);
+  const ready = {}, add = {};
+  for (const c of cards) if (!c.seen) ready[c.topicId] = (ready[c.topicId] || 0) + 1;
+  const plan = planRun({
+    now, settings, topics: listed,
+    unreadCards: cards.filter(c => !c.seen),
+    recentCards: cards.filter(c => now - Date.parse(c.createdAt) < RECENT_WINDOW_MS),
+    openRequests: state.openRequests,
+  });
+  if (plan.action === 'research') for (const b of plan.batches) add[b.topicId] = (add[b.topicId] || 0) + b.count;
+  return { listed, target, ready, add };
+}
+
+function rowHTML(t, i, { target, ready, add }) {
+  const m = topicMeta(t), goal = target[t.id] || 1, r = Math.min(ready[t.id] || 0, goal), g = add[t.id] || 0;
+  const label = goal - r <= 0 ? 'Full' : g > 0 ? `+${g} tonight` : 'Waits';
+  const sub = r ? `${r} of ${goal} ready` : `New \u00b7 aims for ${goal}`;
+  const c = esc(m.color);
+  return `<li data-id="${esc(t.id)}">
+    <span class="handle" aria-hidden="true">${svg('grip')}</span>
+    <span class="dot" style="--c:${c}"></span>
+    <div class="tm"><div class="tn">${esc(m.name)}</div>
+      <div class="meter"><i style="width:${(r / goal) * 100}%;background:${c}"></i><b style="width:${(Math.min(g, goal - r) / goal) * 100}%;background:color-mix(in srgb, ${c} 35%, transparent)"></b></div>
+      <div class="ts">${sub}</div></div>
+    <span class="tg${g > 0 ? ' on' : ''}">${label}</span>
+    <button class="totop" data-top aria-label="Move ${esc(m.name)} to the top"${i === 0 ? ' disabled' : ''}>${svg('top')}</button>
+    <button class="rm" data-rm aria-label="Remove ${esc(m.name)}">${svg('minus')}</button>
+  </li>`;
+}
+
+export function mountTopics(root, ctx, { header } = {}) {
+  const { store } = ctx;
+  root.innerHTML = `<ul class="group tlist"></ul><p class="note tempty" hidden>No topics yet. Add some below.</p>`;
+  const list = root.querySelector('.tlist'), empty = root.querySelector('.tempty');
+  let editing = false, dragging = false, dirty = false, sortable = null;
+  const editBtn = header ? (header.innerHTML = '<button class="link tedit">Edit</button>', header.querySelector('.tedit')) : null;
+
+  function draw() {
+    if (dragging) { dirty = true; return; }
+    const n = numbers(store.state(), ctx.now());
+    list.innerHTML = n.listed.map((t, i) => rowHTML(t, i, n)).join('');
+    list.hidden = !n.listed.length;
+    empty.hidden = !!n.listed.length;
+    if (editBtn) editBtn.hidden = !n.listed.length;
+  }
+
+  const nameOf = id => topicMeta(store.state().topics.find(t => t.id === id) || { id }).name;
+  const order = () => [...list.children].map(li => li.dataset.id);
+
+  editBtn?.addEventListener('click', () => {
+    editing = !editing;
+    list.classList.toggle('editing', editing);
+    editBtn.textContent = editing ? 'Done' : 'Edit';
+  });
+
+  list.addEventListener('click', e => {
+    const b = e.target.closest('button'), li = e.target.closest('li[data-id]');
+    if (!b || !li) return;
+    const id = li.dataset.id;
+    if (b.hasAttribute('data-top')) {
+      list.prepend(li);
+      quiet(store.saveTopicOrder(order()));
+      ctx.toast(`${nameOf(id)} is now first`);
+    }
+    if (b.hasAttribute('data-rm')) {
+      if (list.children.length < 2) { ctx.toast('Keep at least one topic'); return; }
+      const name = nameOf(id);
+      li.remove();
+      quiet(store.removeTopic(id));
+      ctx.toast(`${name} removed`);
+    }
+  });
+
+  if (window.Sortable) {
+    list.classList.add('sortable');
+    sortable = window.Sortable.create(list, {
+      handle: '.handle', animation: reduceMotion() ? 0 : 150, forceFallback: true,
+      onStart() { dragging = true; },
+      onEnd() {
+        dragging = false;
+        quiet(store.saveTopicOrder(order()));
+        if (dirty) { dirty = false; draw(); }
+      },
+    });
+  }
+
+  draw();
+  return { update: draw, unmount() { sortable?.destroy(); } };
+}

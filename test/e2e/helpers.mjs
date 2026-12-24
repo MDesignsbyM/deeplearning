@@ -4,22 +4,29 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { serve } from '../../dev/serve.mjs';
 
+export const SORTABLE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js';
+const SORTABLE_JS = readFileSync(new URL('../vendor/Sortable.min.js', import.meta.url));
+
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 let server = null, browser = null;
 
 export const startServer = () => serve({ port: 0 });
 export const fixture = name => JSON.parse(readFileSync(new URL(`../fixtures/${name}.json`, import.meta.url), 'utf8'));
 
-export async function openApp({ seed = null, nodb = false, delayMs = 0, testHooks = {} } = {}) {
+export async function openApp({ seed = null, nodb = false, delayMs = 0, testHooks = {}, sortable = true } = {}) {
   server ||= await startServer();
   browser ||= await chromium.launch();
   const { defaultBrowserType, ...iphone } = devices['iPhone 13'];
   const context = await browser.newContext({ ...iphone, deviceScaleFactor: 1 });
   const origin = new URL(server.url).origin;
-  // Outside hosts (Google Fonts, cdnjs) answer empty, so tests run offline and quietly.
-  await context.route(u => u.origin !== origin, route => route.fulfill({
-    status: 200, body: '', contentType: route.request().resourceType() === 'stylesheet' ? 'text/css' : 'text/javascript',
-  }));
+  // Outside hosts answer empty, so tests run offline and quietly; Sortable is served
+  // from a byte-identical copy (its integrity hash must match) unless sortable is false.
+  await context.route(u => u.origin !== origin, route => {
+    if (sortable && route.request().url() === SORTABLE_URL) {
+      return route.fulfill({ status: 200, body: SORTABLE_JS, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
+    }
+    return route.fulfill({ status: 200, body: '', contentType: route.request().resourceType() === 'stylesheet' ? 'text/css' : 'text/javascript' });
+  });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));

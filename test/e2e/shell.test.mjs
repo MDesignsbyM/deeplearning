@@ -35,6 +35,6 @@ test('Review Focus 3: the cards replace the message once the db answers', async 
 
 test('Review Focus 3: an empty db opens onboarding', async () => {
   const { page, close } = await openApp({});
-  await page.getByRole('heading', { name: 'Pick your topics' }).waitFor({ timeout: 4000 });
+  await page.getByRole('heading', { name: 'What do you want to learn?' }).waitFor({ timeout: 4000 });
   await close();
 });

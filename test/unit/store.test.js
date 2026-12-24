@@ -110,6 +110,14 @@ test('addTopic goes last; removeTopic deletes', async () => {
   assert.equal(db._dump()['topics/a'], undefined);
 });
 
+test('addTopic takes an explicit rank, so quick picks before a snapshot keep their order', async () => {
+  const { db, store } = open({});
+  await settle();
+  await Promise.all(['a', 'b', 'c'].map((id, i) => store.addTopic({ id, name: id.toUpperCase(), category: null, rank: i + 1 })));
+  const d = db._dump();
+  assert.deepEqual(['a', 'b', 'c'].map(id => d[`topics/${id}`].rank), [1, 2, 3]);
+});
+
 test('requests: add, then cancel marks done and cancelled', async () => {
   const { db, store } = open({});
   await settle();

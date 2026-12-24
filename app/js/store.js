@@ -111,9 +111,10 @@ export function createStore(db, { onChange = () => {}, onError = () => {}, retry
       });
     },
 
-    addTopic({ id, name, category, custom = false }) {
+    // rank defaults to last; pass it when adding several before the snapshot arrives.
+    addTopic({ id, name, category, custom = false, rank: given }) {
       if (st.topics.some(t => t.id === id)) return Promise.resolve();
-      const rank = st.topics.reduce((m, t) => Math.max(m, t.rank || 0), 0) + 1;
+      const rank = given ?? st.topics.reduce((m, t) => Math.max(m, t.rank || 0), 0) + 1;
       return write(`topics/${id}`, () => db.doc(`topics/${id}`).set({ name, category: category ?? null, rank, custom: !!custom, addedAt: iso(Date.now()), likedAt: [], lessAt: [] }));
     },
     removeTopic: id => write(`topics/${id}`, () => db.doc(`topics/${id}`).delete()),

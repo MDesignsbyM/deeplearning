@@ -7,20 +7,11 @@ import { formatRun } from '../logic/runs.js';
 import { planRun, RECENT_WINDOW_MS } from '../logic/allocation.js';
 import { isPaused, pauseFor24h, remainingMs, formatRemaining } from '../logic/settings.js';
 import { lessPrompt } from '../logic/feed.js';
+import { mountTopics } from './topics.js';
 
 const COUNTDOWN_MS = 30e3;
 const quiet = p => Promise.resolve(p).catch(() => {});
 const byRank = topics => [...topics].sort((a, b) => a.rank - b.rank);
-
-// Topics slot filler. Task 13 replaces this with the editable list.
-export const topicsSlot = { mount(slot, ctx) {
-  const draw = () => {
-    const topics = byRank(ctx.store.state().topics);
-    slot.innerHTML = `<ul class="group">${topics.map(t => `<li class="rowli"><span class="row"><span class="dot" style="--c:${esc(topicMeta(t).color)}"></span>${esc(topicMeta(t).name)}</span></li>`).join('')}</ul>`;
-  };
-  draw();
-  return { update: draw, unmount() {} };
-} };
 
 // Lesses since the topic last asked count toward the prompt.
 function promptTopics(topics, now) {
@@ -114,7 +105,7 @@ registerScreen('settings', {
       root.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
     }
 
-    const slot = topicsSlot.mount($('#topics-slot'), ctx, { header: $('.sechx') });
+    const slot = mountTopics($('#topics-slot'), ctx, { header: $('.sechx') });
 
     root.addEventListener('click', e => {
       const b = e.target.closest('button');

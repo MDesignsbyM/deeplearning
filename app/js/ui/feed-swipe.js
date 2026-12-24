@@ -50,7 +50,7 @@ export function mountSwipe(root, ctx) {
     if (!visible.length) {
       const s = ctx.store.state(), url = safeUrl(s.settings.taskUrl);
       const title = s.cards.size ? "You're all caught up" : 'Your first cards arrive tonight.';
-      stack.innerHTML = `<div class="sempty">${svg('moon')}<h2>${title}</h2><p>New cards arrive tonight.</p>${url ? `<a class="primary" href="${esc(url)}">Research now</a>` : ''}</div>`;
+      stack.innerHTML = `<div class="sempty">${svg('moon')}<h2>${title}</h2><p>New cards arrive tonight.</p>${url ? `<a class="primary" href="${esc(url)}" target="_blank" rel="noopener">Research now</a>` : ''}</div>`;
       btns.hidden = true;
       return;
     }

@@ -3,6 +3,8 @@ import { createStore } from './store.js';
 import { $ } from './util.js';
 import { screens } from './screens.js';
 import './ui/feed.js';
+import './ui/settings.js';
+import './ui/saved.js';
 import './ui/placeholders.js';
 
 const LOAD_TIMEOUT_MS = globalThis.__FEED_TEST__?.loadTimeoutMs ?? 10000;

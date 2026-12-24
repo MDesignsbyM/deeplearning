@@ -52,7 +52,7 @@ function deepHTML(deep) {
   const sections = deep.sections.map(s => `<h3>${esc(s?.heading)}</h3><p>${esc(s?.body)}</p>`).join('');
   const sources = (Array.isArray(deep.sources) ? deep.sources : []).map(s => {
     const url = safeUrl(s?.url);
-    return `<li>${url ? `<a href="${esc(url)}">${esc(s.title || url)}</a>` : esc(s?.title || 'Source')}</li>`;
+    return `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(s.title || url)}</a>` : esc(s?.title || 'Source')}</li>`;
   }).join('');
   return sections + (sources ? `<h3>Sources</h3><ul class="src">${sources}</ul>` : '');
 }

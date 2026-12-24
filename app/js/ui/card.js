@@ -27,7 +27,7 @@ export function cardHTML(card, meta, kind = 'fresh') {
 
 export function endCardHTML({ hasAnyCards, taskUrl }) {
   const url = safeUrl(taskUrl);
-  const link = url ? `<p><a href="${esc(url)}">Research now</a></p>` : '';
+  const link = url ? `<p><a href="${esc(url)}" target="_blank" rel="noopener">Research now</a></p>` : '';
   const body = hasAnyCards
     ? `<h2>You're all caught up</h2><p>New cards arrive tonight. Want some sooner?</p>${link}`
     : `<h2>Your first cards arrive tonight.</h2><p>Claude researches your topics while you sleep.</p>${link}`;

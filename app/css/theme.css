@@ -24,6 +24,9 @@
   --glass: rgba(0, 0, 0, .5);
   --shade: #000;
   --like: #ff3b5c;
+  --switch-on: #248a3d;
+  --switch-knob: #fff;
+  --shadow-knob: 0 2px 4px rgba(0, 0, 0, .25);
   --swipe-btn: #1c1c1e;
   --moon: #1F4FD1;
   --scrim: rgba(0, 0, 0, .5);

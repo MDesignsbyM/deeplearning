@@ -14,6 +14,13 @@ test('night-run.md uses only CLI commands that exist and names every guard', () 
   assert.doesNotMatch(text + prompt(), /\u2014/);
 });
 
+test('night-run.md takes every time from the clock and runs batches one at a time (smoke run 1)', () => {
+  const text = md();
+  assert.ok(text.includes('new Date().toISOString()'), 'the clock command');
+  assert.match(text, /never estimate or round a time/i);
+  assert.match(text, /one batch at a time/i);
+});
+
 test('night-run.md keeps its required sections in order', () => {
   const heads = [...md().matchAll(/^## (.+)$/gm)].map(m => m[1]);
   const want = ['Setup', 'Read state', 'Per batch', 'Finish', 'Card rules', 'Safety', 'Failure'];

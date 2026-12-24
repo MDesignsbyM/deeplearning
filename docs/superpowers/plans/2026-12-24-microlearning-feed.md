@@ -570,6 +570,7 @@ git commit -m "Add the db store with serialized writes and a fake db for tests"
 - `CATEGORIES: {id, name, color, ink}[]`
 - `TOPICS: {id, name, cat}[]`
 - `SAMPLE_TOPIC_IDS = ['negotiation', 'economics', 'personal-finance', 'business-rules', 'psychology', 'learning-how-to-learn']`
+- `POPULAR_IDS = ['negotiation', 'psychology', 'personal-finance', 'economics', 'history', 'geography', 'general-culture', 'management', 'leadership', 'business-operations', 'productivity', 'marketing', 'investing', 'communication', 'science', 'health', 'philosophy', 'artificial-intelligence', 'decision-making', 'habits']`: the "Popular" group, shown first in Browse (owner request, 2026-12-24). Each topic also stays in its own category.
 - `topicMeta(topic: {id, name, custom, category}) -> {name, color, ink, categoryName}` (custom: color `#3D3D3D`, ink `#fff`)
 - `slug(name) -> string`
 
@@ -581,6 +582,11 @@ test('size and shape', () => {
   assert.equal(new Set(TOPICS.map(t => t.id)).size, TOPICS.length);
   for (const t of TOPICS) { assert.match(t.id, /^[a-z0-9-]{2,40}$/); assert.ok(CATEGORIES.some(c => c.id === t.cat)); }
   for (const id of SAMPLE_TOPIC_IDS) assert.ok(TOPICS.some(t => t.id === id), id);
+});
+test('popular group: 20 known topics from at least 6 categories', () => {
+  assert.equal(POPULAR_IDS.length, 20); assert.equal(new Set(POPULAR_IDS).size, 20);
+  for (const id of POPULAR_IDS) assert.ok(TOPICS.some(t => t.id === id), id);
+  assert.ok(new Set(POPULAR_IDS.map(id => TOPICS.find(t => t.id === id).cat)).size >= 6);
 });
 test('every category passes WCAG AA with its ink', () => {
   for (const c of CATEGORIES) { assert.match(c.color, /^#[0-9A-F]{6}$/i); assert.ok(['#fff', '#000'].includes(c.ink)); assert.ok(contrast(c.color, c.ink) >= 4.5, c.name); }
@@ -823,13 +829,14 @@ test('onboarding: search, pick, custom topic, continue', async () => {
      dump: topics/negotiation rank 1, topics/mycology rank 2, topics/custom-quantum-gardening {custom:true, rank:3}; settings/main.onboarded true */
 });
 test('Review Focus 3: topics but no cards yet', async () => { /* after Continue: "Your first cards arrive tonight." */ });
+test('Popular comes first with its 20 topics, each in its category color', async () => { /* first group heading "Popular", 20 chips, Negotiation's dot uses the Business & work color */ });
 test('Use sample topics picks the six samples', async () => {});
 test('move to top and remove', async () => { /* settings: Move to top on rank 3 gives ranks [3->1, 1->2, 2->3]; Edit, remove deletes topics/<id> */ });
 test('Add topics shows current topics as picked and adds new ones at the bottom', async () => {});
 ```
 
 - [ ] **Step 2: Run to see them fail.** Run: `npm run e2e`. Expected: FAIL.
-- [ ] **Step 3: Implement** by porting the mockup's Browse (sticky search, category chip groups) and the topic list (drag handle, move-to-top, Edit mode). The onboarding `saveSettings({onboarded: true})` runs only after settings have loaded.
+- [ ] **Step 3: Implement** by porting the mockup's Browse (sticky search, a "Popular" group from `POPULAR_IDS` first, then the category chip groups) and the topic list (drag handle, move-to-top, Edit mode). The onboarding `saveSettings({onboarded: true})` runs only after settings have loaded.
 - [ ] **Step 4: Run the tests.** Run: `npm test && npm run e2e`. Expected: PASS.
 - [ ] **Step 5: Republish and check.**
   - `publish_files` with all `app/` files, using `base_version` from the last publish (patch mode).

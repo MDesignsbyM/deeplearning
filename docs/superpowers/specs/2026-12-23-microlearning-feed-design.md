@@ -200,7 +200,8 @@ The mockup is the reference for all of these.
 
 **Browse** (onboarding at first launch, "Add topics" afterwards):
 - A sticky search bar.
-- Topics grouped by category as chips.
+- A "Popular" group first: about 20 common, mainstream topics from across the categories (negotiation, history, geography, economics, management, business operations and similar), the kind he'd pick on sight. Owner request, 2026-12-24.
+- Then topics grouped by category as chips.
 - When a search has no exact match: "Add 'query' as your own topic".
 - Onboarding ends with Continue, or "Use sample topics".
 
@@ -213,6 +214,7 @@ The mockup is the reference for all of these.
   - The mockup's 10 categories and about 170 topics are the starting point.
   - Its category colors carry over. They were contrast-checked with white text, except Culture & arts and Business rules, which use black text.
 - Custom topics get a neutral color (#3D3D3D).
+- The "Popular" group lists 20 of the catalog's topics; each keeps its category and color.
 
 ### 8.3 Data model (artifact storage)
 

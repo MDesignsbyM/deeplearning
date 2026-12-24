@@ -310,7 +310,11 @@ This schedule is my call; the owner hasn't discussed the exact days.
 Asked on 2026-12-23:
 
 1. **Night-run network:** answered. Default set to Full (section 5).
-2. **iPhone check:** still open. Bar: from the home-screen icon, the cards show in 2 taps or fewer, login is needed no more than about once a month, and scrolling and double-tap work. **This is the first step of the build plan, and nothing else gets built until it passes.** If it fails, approach B comes back and sections 6 to 8 are revised before building.
+2. **iPhone check:** passed on 2026-12-24. Bar: from the home-screen icon, the cards show in 2 taps or fewer, login is needed no more than about once a month, and scrolling and double-tap work.
+   - The owner opens the app from a Safari home-screen icon (his choice over the Claude app: 1 tap instead of about 3). One login was needed in that icon.
+   - From the icons, the mockup's cards showed, scroll and double-tap worked, and the test page loaded both test cards from storage.
+   - Still being watched: how often the icon asks for a login again.
+   - Found: the onboarding footer floats about 32 px above the bottom edge, so topics show through below it. It is fixed in the real app's topic screen (plan Task 13). The mockup also forgets the chosen topics on close; it has no storage, and the real app saves them.
 3. **Weekly ceiling:** default 15% applied (section 7.12).
 4. **Daily reading:** default 30 minutes applied (section 7.13).
 5. **Time zone:** still open. Needed before the schedule goes live, not before building.

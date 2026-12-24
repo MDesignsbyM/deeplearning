@@ -27,6 +27,7 @@ export function formatRun(run, now) {
   const body = {
     'done': cards,
     'cap-reached': `${cards}, stopped: cap reached`,
+    'time-up': `${cards}, stopped: time limit`,
     'pile-full': n > 0 ? `${cards}, pile now full` : 'pile was full',
     'paused': n > 0 ? `${cards}, then paused` : 'paused',
     'failed': n > 0 ? `${cards}, then failed` : 'failed',

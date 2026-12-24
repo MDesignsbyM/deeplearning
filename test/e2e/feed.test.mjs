@@ -152,10 +152,10 @@ function historySeed() {
   return s;
 }
 
-test('read cards stay above, the feed opens at the first unread, Less cards stay out', async () => {
+test('read cards stay above, Less ones included, and the feed opens at the first unread', async () => {
   const { page, errors, close } = await openApp({ seed: historySeed() });
   await ready(page);
-  assert.deepEqual(await page.locator('.snap .c[data-id]').evaluateAll(els => els.map(e => [e.dataset.id, e.dataset.kind])), [[C2, 'read'], [C1, 'fresh']]);
+  assert.deepEqual(await page.locator('.snap .c[data-id]').evaluateAll(els => els.map(e => [e.dataset.id, e.dataset.kind])), [[C2, 'read'], [C3, 'read'], [C1, 'fresh']]);
   assert.equal(await until(async () => (await topId(page)) === C1 && C1), C1);
   assert.match(await card(page, C2).locator('.chip').textContent(), /^Read · /);
   assert.equal(await page.locator('.pill').textContent(), '1 unread');
@@ -172,6 +172,44 @@ test('a card read, then a trip to settings, is still there above the next card',
   await page.getByRole('button', { name: 'Cards', exact: true }).click();
   await ready(page);
   assert.deepEqual(await page.locator('.snap .c[data-id]').evaluateAll(els => els.map(e => [e.dataset.id, e.dataset.kind])), [[C1, 'read'], [C3, 'fresh'], [C2, 'fresh']]);
+  assert.equal(await until(async () => (await topId(page)) === C3 && C3), C3);
+  await close();
+});
+
+test('a deep-dive section with paragraphs shows each as its own paragraph (final review)', async () => {
+  const s = fixture('seed-basic');
+  s[`deep/${C1}`].sections[0].body = 'First paragraph.\n\nSecond paragraph.\nThird line, own paragraph.';
+  const { page, close } = await openApp({ seed: s });
+  await ready(page);
+  await card(page, C1).locator('h2').click();
+  await page.locator('.shbody h3', { hasText: 'What anchoring is' }).waitFor({ timeout: 2000 });
+  const paras = await page.locator('.shbody h3', { hasText: 'What anchoring is' }).evaluate(h => {
+    const out = []; for (let el = h.nextElementSibling; el && el.tagName === 'P'; el = el.nextElementSibling) out.push(el.textContent);
+    return out;
+  });
+  assert.deepEqual(paras, ['First paragraph.', 'Second paragraph.', 'Third line, own paragraph.']);
+  await close();
+});
+
+// Final review: cards that arrive while the page sits in the background append topic by topic.
+test('coming back after a long absence rebuilds the feed: read cards above, new cards mixed by topic', async () => {
+  const { page, write, close } = await openApp({ seed: fixture('seed-basic'), testHooks: { awayMs: 0 } });
+  await ready(page);
+  await sleep(1800);
+  const setVis = v => page.evaluate(v => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, v);
+  await setVis('hidden');
+  const base = fixture('seed-basic')[`cards/${C2}`];
+  const n1 = 'negotiation-20261225020000-00', n2 = 'negotiation-20261225020001-00';
+  await write(`cards/${n1}`, { ...base, topicId: 'negotiation', title: 'New one', createdAt: '2026-12-25T02:00:00.000Z' });
+  await write(`cards/${n2}`, { ...base, topicId: 'negotiation', title: 'New two', createdAt: '2026-12-25T02:00:01.000Z' });
+  await until(async () => (await card(page, n2).count()) === 1);
+  await setVis('visible');
+  const ids = () => page.locator('.snap .c[data-id]').evaluateAll(els => els.map(e => [e.dataset.id, e.dataset.kind]));
+  const order = await until(async () => { const r = await ids(); return r[0]?.[1] === 'read' && r; });
+  assert.deepEqual(order, [[C1, 'read'], [C3, 'fresh'], [C2, 'fresh'], [n1, 'fresh'], [n2, 'fresh']]);
   assert.equal(await until(async () => (await topId(page)) === C3 && C3), C3);
   await close();
 });

@@ -4,7 +4,9 @@ import { mountScroll } from './feed-scroll.js';
 import { mountSwipe } from './feed-swipe.js';
 import { svg } from './icons.js';
 
-let view = null;
+let view = null, onVisibility = null;
+// Back after this long in the background, the feed is rebuilt: what arrived meanwhile gets mixed by topic.
+const AWAY_MS = globalThis.__FEED_TEST__?.awayMs ?? 30 * 60e3;
 
 registerScreen('feed', {
   mount(root, ctx) {
@@ -24,6 +26,13 @@ registerScreen('feed', {
     const counts = () => { const n = view.unread(); pill.textContent = n ? `${n} unread` : 'All read'; };
     root.addEventListener('feed:counts', counts);
     counts();
+    let hiddenAt = null;
+    onVisibility = () => {
+      if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+      if (hiddenAt !== null && Date.now() - hiddenAt >= AWAY_MS) { mountMode(); counts(); }
+      hiddenAt = null;
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     ctx.listen((kind, detail) => {
       if (kind === 'cards') {
         detail.changed.forEach(id => view.patch(id));
@@ -35,5 +44,9 @@ registerScreen('feed', {
       if (kind === 'settings' && (ctx.store.state().settings.feedMode === 'swipe' ? 'swipe' : 'scroll') !== mode) { mountMode(); counts(); }
     });
   },
-  unmount() { view?.unmount(); view = null; },
+  unmount() {
+    if (onVisibility) document.removeEventListener('visibilitychange', onVisibility);
+    onVisibility = null;
+    view?.unmount(); view = null;
+  },
 });

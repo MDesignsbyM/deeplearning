@@ -105,7 +105,7 @@ test('Back brings back the card just swiped, and is off at the start', async () 
 
 test('cards read in the last 48 hours sit behind the stack, Back reaches them, and Back stays after the last card', async () => {
   const s = swipeSeed(), ago = h => new Date(Date.now() - h * 3600e3).toISOString();
-  Object.assign(s[`cards/${C2}`], { seen: true, seenAt: ago(2), lastShownAt: ago(2) });
+  Object.assign(s[`cards/${C2}`], { seen: true, seenAt: ago(2), lastShownAt: ago(2), reaction: 'less' });
   delete s['cards/negotiation-20261225010200-00'];
   const { page, dump, close } = await openApp({ seed: s });
   await page.locator('.stack .sc.s0').waitFor({ timeout: 5000 });
@@ -120,5 +120,20 @@ test('cards read in the last 48 hours sit behind the stack, Back reaches them, a
   assert.equal(await until(async () => (await top(page)) === C2 && C2), C2);
   await sleep(300);
   assert.equal((await dump())[`cards/${C2}`].lastShownAt, s[`cards/${C2}`].lastShownAt, 'a read card shown again writes nothing');
+  await close();
+});
+
+test('a card swiped left is still reachable with Back after a trip to settings (final review)', async () => {
+  const { page, close } = await open();
+  await drag(page, -120);
+  assert.equal(await until(async () => (await top(page)) === C2 && C2), C2);
+  await page.waitForTimeout(300);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.locator('#sett').waitFor({ timeout: 2000 });
+  await page.getByRole('button', { name: 'Cards', exact: true }).click();
+  await page.locator('.stack .sc.s0').waitFor({ timeout: 5000 });
+  assert.equal(await top(page), C2, 'the card left on top without a swipe comes back on top');
+  await back(page).click();
+  assert.equal(await until(async () => (await top(page)) === C1 && C1), C1);
   await close();
 });

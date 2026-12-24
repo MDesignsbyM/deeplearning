@@ -9,7 +9,7 @@ test('night-run.md uses only CLI commands that exist and names every guard', () 
   const text = md();
   const cmds = [...text.matchAll(/node research\/cli\.mjs (\w+)/g)].map(m => m[1]);
   assert.ok(cmds.length >= 5, 'uses the CLI');
-  for (const cmd of cmds) assert.ok(['start', 'plan', 'validate', 'ops', 'prune'].includes(cmd), cmd);
+  for (const cmd of cmds) assert.ok(['start', 'check', 'plan', 'validate', 'ops', 'prune'].includes(cmd), cmd);
   for (const must of ['pausedUntil', 'untrusted', 'PushNotification', 'ifVersion', 'runs/', 'deep/', 'angles/']) assert.ok(text.includes(must), must);
   assert.doesNotMatch(text + prompt(), /\u2014/);
 });
@@ -23,8 +23,20 @@ test('night-run.md takes every time from the clock and runs batches one at a tim
 
 test('night-run.md prunes cards read over 2 days ago, newest first, and reads covered titles (owner, 2026-12-24)', () => {
   const text = md();
-  assert.ok(text.includes('{field: "seenAt", op: "<", value: <2 days ago>}], orderBy: "-seenAt", limit: 200'), 'OLD_CARDS query');
+  assert.ok(text.includes('{field: "seenAt", op: "<", value: <bounds.oldCards>}], orderBy: "-seenAt", limit: 200'), 'OLD_CARDS query');
   assert.match(text, /items\[\]\.title/);
+});
+
+test('night-run.md stops on check, uses printed bounds, quotes URLs and never retries a delete (final review)', () => {
+  const text = md();
+  assert.ok(!/cli\.mjs plan --settings SETTINGS`/.test(text), 'no bare plan as a pause check');
+  assert.equal((text.match(/cli\.mjs check --settings SETTINGS --started <startedAt>/g) || []).length, 2, 'check at setup and after each batch');
+  assert.match(text, /time-up/);
+  for (const b of ['bounds.recent', 'bounds.oldCards', 'bounds.oldRuns', 'bounds.oldRequests']) assert.ok(text.includes(`<${b}>`), b);
+  assert.ok(!/<\d+ (hours|days) ago>/.test(text), 'no bound computed by the model');
+  assert.ok(text.includes(`-L '<url>'`), 'quoted URL');
+  assert.match(text, /at most 3 attempts/i);
+  assert.match(text, /never retry a delete/i);
 });
 
 test('night-run.md keeps its required sections in order', () => {

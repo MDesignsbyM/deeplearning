@@ -15,7 +15,8 @@ const tmp = () => mkdtempSync(join(tmpdir(), 'cli-'));
 
 test('start prints a run id and kind', () => {
   const r = JSON.parse(run(['start', '--kind', 'night', '--tz', 'Europe/Paris', '--now', '2026-12-25T00:07:00Z']));
-  assert.deepEqual(r, { runId: 'run-20261225-0007', startedAt: '2026-12-25T00:07:00.000Z', kind: 'night' });
+  assert.deepEqual(r, { runId: 'run-20261225-0007', startedAt: '2026-12-25T00:07:00.000Z', kind: 'night', bounds: {
+    recent: '2026-12-24T18:07:00.000Z', oldCards: '2026-12-23T00:07:00.000Z', oldRuns: '2026-09-26T00:07:00.000Z', oldRequests: '2026-11-25T00:07:00.000Z' } });
   assert.match(JSON.parse(run(['start', '--kind', 'backup'])).runId, /^run-\d{8}-\d{4}$/);
 });
 
@@ -66,4 +67,26 @@ test('prune prints delete calls with versions', () => {
   const r = JSON.parse(run(['prune', '--cards', c, '--now', '2026-12-25T01:30:00Z']));
   assert.deepEqual(r.calls, [[{ op: 'delete', path: 'cards/old1', ifVersion: 4 }, { op: 'delete', path: 'deep/old1', ifVersion: 1 }]]);
   assert.deepEqual(r.counts, { cards: 1, runs: 0, requests: 0 });
+});
+
+// Final review: a stuck run had no stop, and the pause check printed a stop the model had to ignore.
+test('check goes on, or stops when paused, after 60 minutes, or without settings', () => {
+  const d = tmp(), sf = join(d, 's.jsonl'), empty = join(d, 'e.jsonl');
+  writeFileSync(empty, '');
+  const settings = pausedUntil => writeFileSync(sf, JSON.stringify({ notice: 'n', id: 'main', data: { pausedUntil }, version: 3 }) + '\n');
+  const check = (file, now) => JSON.parse(run(['check', '--settings', file, '--started', '2026-12-25T01:07:00.000Z', '--now', now]));
+  settings(null);
+  assert.deepEqual(check(sf, '2026-12-25T02:06:00Z'), { stop: false });
+  assert.deepEqual(check(sf, '2026-12-25T02:08:00Z'), { stop: true, reason: 'time-up' });
+  settings('2026-12-25T20:00:00.000Z');
+  assert.deepEqual(check(sf, '2026-12-25T01:30:00Z'), { stop: true, reason: 'paused' });
+  assert.deepEqual(check(empty, '2026-12-25T01:30:00Z'), { stop: true, reason: 'no-settings' });
+  assert.equal(fail(['check', '--settings', sf]).status, 1, '--started is required');
+});
+
+test('plan refuses a settings file with no document instead of using defaults', () => {
+  const d = tmp(), empty = join(d, 'e.jsonl');
+  writeFileSync(empty, '');
+  const args = [...planArgs]; args[1] = empty;
+  assert.equal(fail(['plan', ...args]).status, 1);
 });

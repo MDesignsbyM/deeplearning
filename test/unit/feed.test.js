@@ -43,13 +43,14 @@ test('then due review, then encore, each card once', () => {
     { id: 'recent', topicId: 'a', seen: true, lastShownAt: iso(now - DAY) },
     { id: 'less', topicId: 'a', seen: true, reaction: 'less', lastShownAt: iso(now - 5 * DAY) },
   ];
-  assert.deepEqual(buildFeed({ now, topics, cards }), [
+  assert.deepEqual(buildFeed({ now, topics, cards }), [{ id: 'recent', kind: 'read' },
     { id: 'f1', kind: 'fresh' }, { id: 'r1', kind: 'review' }, { id: 'e0', kind: 'encore' }, { id: 'e1', kind: 'encore' }]);
 });
 
-test('reviews not yet due stay out', () => {
-  const cards = [{ id: 'r2', topicId: 'a', seen: true, inReview: true, review: { step: 1, due: iso(now + DAY) }, lastShownAt: iso(now - DAY) }];
-  assert.deepEqual(buildFeed({ now, topics, cards }), []);
+test('reviews not yet due stay out (shown 3 days ago); one shown yesterday sits in the history', () => {
+  const r = x => ({ id: 'r2', topicId: 'a', seen: true, inReview: true, review: { step: 1, due: iso(now + DAY) }, ...x });
+  assert.deepEqual(buildFeed({ now, topics, cards: [r({ lastShownAt: iso(now - 3 * DAY) })] }), []);
+  assert.deepEqual(buildFeed({ now, topics, cards: [r({ lastShownAt: iso(now - DAY) })] }), [{ id: 'r2', kind: 'read' }]);
 });
 
 test('Review Focus 5: removed topics leave fresh and encore, saved review stays', () => {
@@ -77,7 +78,7 @@ test('cards read in the last 48 hours come first, oldest read first, as read', (
   assert.deepEqual(buildFeed({ now, topics, cards }), [{ id: 'r47', kind: 'read' }, { id: 'r1', kind: 'read' }, { id: 'f1', kind: 'fresh' }]);
 });
 
-test('history leaves out Less cards, due reviews and unlisted topics', () => {
+test('history keeps Less cards (a left swipe is the only way past a card), leaves out due reviews and unlisted topics', () => {
   const read = (id, h, x = {}) => ({ id, topicId: 'a', seen: true, seenAt: iso(now - h * 3600e3), lastShownAt: iso(now - h * 3600e3), ...x });
   const cards = [
     read('less', 1, { reaction: 'less' }),
@@ -85,5 +86,10 @@ test('history leaves out Less cards, due reviews and unlisted topics', () => {
     read('gone', 2, { topicId: 'zz' }),
     read('kept', 3, { saved: true, inReview: true, review: { step: 0, due: iso(now + DAY) } }),
   ];
-  assert.deepEqual(buildFeed({ now, topics, cards }), [{ id: 'kept', kind: 'read' }, { id: 'due', kind: 'review' }]);
+  assert.deepEqual(buildFeed({ now, topics, cards }), [{ id: 'kept', kind: 'read' }, { id: 'less', kind: 'read' }, { id: 'due', kind: 'review' }]);
+});
+
+test('a card shown again today (a review) counts from its last showing', () => {
+  const card = { id: 'rv', topicId: 'a', seen: true, seenAt: iso(now - 5 * DAY), lastShownAt: iso(now - 3600e3), reaction: 'like', inReview: true, review: { step: 1, due: iso(now + 3 * DAY) } };
+  assert.deepEqual(buildFeed({ now, topics, cards: [card] }), [{ id: 'rv', kind: 'read' }]);
 });

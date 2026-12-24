@@ -49,7 +49,9 @@ function buttonsHTML(card) {
 
 function deepHTML(deep) {
   if (!deep || !Array.isArray(deep.sections)) return `<p class="note">Details aren't available for this card.</p>`;
-  const sections = deep.sections.map(s => `<h3>${esc(s?.heading)}</h3><p>${esc(s?.body)}</p>`).join('');
+  // Each line of a body is its own paragraph (the run writes blank lines between paragraphs).
+  const paras = body => String(body ?? '').split(/\n+/).map(t => t.trim()).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
+  const sections = deep.sections.map(s => `<h3>${esc(s?.heading)}</h3>${paras(s?.body)}`).join('');
   const sources = (Array.isArray(deep.sources) ? deep.sources : []).map(s => {
     const url = safeUrl(s?.url);
     return `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(s.title || url)}</a>` : esc(s?.title || 'Source')}</li>`;

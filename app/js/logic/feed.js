@@ -49,10 +49,11 @@ export function buildFeed({ now, topics, cards }) {
   for (const q of Object.values(queues)) {
     q.sort((a, b) => (b.requestId ? 1 : 0) - (a.requestId ? 1 : 0) || (ms(a.createdAt) ?? 0) - (ms(b.createdAt) ?? 0));
   }
+  // Last time the card was on screen: its first reading, or a later Review, Encore or Less.
+  const lastRead = c => Math.max(ms(c.seenAt) ?? -Infinity, ms(c.lastShownAt) ?? -Infinity);
   const history = cards
-    .filter(c => c.seen && c.reaction !== 'less' && listed.has(c.topicId) && now - (ms(c.seenAt) ?? -Infinity) < HISTORY_MS
-      && !(c.inReview && isDue(c.review, now)))
-    .sort((a, b) => ms(a.seenAt) - ms(b.seenAt))
+    .filter(c => c.seen && listed.has(c.topicId) && now - lastRead(c) < HISTORY_MS && !(c.inReview && isDue(c.review, now)))
+    .sort((a, b) => lastRead(a) - lastRead(b))
     .map(c => ({ id: c.id, kind: 'read' }));
   const feed = [...history, ...interleave(queues, sorted.map(t => t.id), weights).map(c => ({ id: c.id, kind: 'fresh' }))];
   const used = new Set(feed.map(x => x.id));

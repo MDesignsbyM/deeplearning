@@ -24,3 +24,8 @@ test('formatRun', () => {
   assert.equal(formatRun({ status: 'running', startedAt: '2026-12-25T07:50:00.000Z' }, now), 'Researching now');
   assert.equal(formatRun(null, now), 'No research run yet');
 });
+
+test('formatRun names a run stopped by the time limit', () => {
+  const now = Date.parse('2026-12-25T08:00:00Z');
+  assert.equal(formatRun({ status: 'time-up', cardsWritten: 12, startedAt: '2026-12-24T23:07:00.000Z', kind: 'night' }, now), 'Last night: 12 cards, stopped: time limit');
+});

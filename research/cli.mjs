@@ -3,7 +3,8 @@
 // Inputs are database exports saved with as_file: true (one JSON object per
 // line: notice, id, data, version, updatedAt), or plain JSON.
 //
-//   start    --kind night|backup [--tz Zone]                       -> {runId, startedAt, kind}
+//   start    --kind night|backup [--tz Zone]                       -> {runId, startedAt, kind, bounds}
+//   check    --settings F --started ISO                            -> {stop: false} or {stop: true, reason}
 //   plan     --settings F --topics F --unread F --recent F --requests F -> a plan (stop, or batches)
 //   validate BATCH --topics F                                        -> {ok, errors}; exit 1 if not ok
 //   ops      BATCH --run ID --topics F [--angles F]... [--requests F] [--out DIR]
@@ -23,13 +24,15 @@ import { buildWriteOps } from './ops.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MAX_PER_CALL = 50;
+const HOUR_MS = 3600e3, DAY_MS = 864e5;
+export const RUN_LIMIT_MS = 60 * 60e3;
 
 class UsageError extends Error {}
 
 const { values: opt, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    kind: { type: 'string' }, tz: { type: 'string' }, now: { type: 'string' }, run: { type: 'string' }, out: { type: 'string' },
+    kind: { type: 'string' }, tz: { type: 'string' }, now: { type: 'string' }, run: { type: 'string' }, out: { type: 'string' }, started: { type: 'string' },
     settings: { type: 'string' }, topics: { type: 'string' }, unread: { type: 'string' }, recent: { type: 'string' },
     requests: { type: 'string' }, cards: { type: 'string' }, runs: { type: 'string' }, angles: { type: 'string', multiple: true },
   },
@@ -59,6 +62,14 @@ function readDocs(path) {
 }
 
 const objects = path => readDocs(path).map(d => ({ id: d.id, ...d.data }));
+const iso = ms => new Date(ms).toISOString();
+
+// The settings document, or a usage error: never run on defaults when the read failed.
+function settingsDoc() {
+  const doc = readDocs(opt.settings)[0]?.data;
+  if (!doc || typeof doc !== 'object') throw new UsageError(`no settings document in ${opt.settings}`);
+  return doc;
+}
 const topicIds = () => objects(opt.topics).map(t => t.id);
 
 function readBatch() {
@@ -83,12 +94,25 @@ const commands = {
     if (!['night', 'backup'].includes(opt.kind)) throw new UsageError('--kind must be night or backup');
     const now = nowMs(), startedAt = new Date(now).toISOString();
     const runId = `run-${startedAt.slice(0, 10).replace(/-/g, '')}-${startedAt.slice(11, 16).replace(':', '')}`;
-    return { runId, startedAt, kind: runKind(opt.kind, now, opt.tz || null) };
+    // Query bounds, so the run never computes a time itself.
+    const bounds = { recent: iso(now - 6 * HOUR_MS), oldCards: iso(now - 2 * DAY_MS), oldRuns: iso(now - 90 * DAY_MS), oldRequests: iso(now - 30 * DAY_MS) };
+    return { runId, startedAt, kind: runKind(opt.kind, now, opt.tz || null), bounds };
+  },
+  // Between batches: stop when paused, when the run has taken an hour, or when settings could not be read.
+  check() {
+    const started = Date.parse(opt.started ?? '');
+    if (Number.isNaN(started)) throw new UsageError('--started must be the run\'s startedAt');
+    const doc = readDocs(opt.settings)[0]?.data;
+    if (!doc || typeof doc !== 'object') return { stop: true, reason: 'no-settings' };
+    const now = nowMs(), until = Date.parse(doc.pausedUntil ?? '');
+    if (!Number.isNaN(until) && until > now) return { stop: true, reason: 'paused' };
+    if (now - started > RUN_LIMIT_MS) return { stop: true, reason: 'time-up' };
+    return { stop: false };
   },
   plan() {
     return planRun({
       now: nowMs(),
-      settings: readDocs(opt.settings)[0]?.data ?? {},
+      settings: opt.settings ? settingsDoc() : {},
       topics: objects(opt.topics),
       unreadCards: objects(opt.unread).filter(c => !c.seen),
       recentCards: objects(opt.recent),
@@ -135,7 +159,7 @@ const commands = {
 
 try {
   const cmd = commands[positionals[0]];
-  if (!cmd) throw new UsageError(`unknown command: ${positionals[0] ?? '(none)'}. Use start, plan, validate, ops or prune.`);
+  if (!cmd) throw new UsageError(`unknown command: ${positionals[0] ?? '(none)'}. Use start, check, plan, validate, ops or prune.`);
   process.stdout.write(JSON.stringify(cmd()) + '\n');
 } catch (e) {
   process.stderr.write(`${e instanceof UsageError ? '' : 'error: '}${e.message}\n`);

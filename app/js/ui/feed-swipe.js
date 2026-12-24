@@ -136,6 +136,8 @@ export function mountSwipe(root, ctx) {
   for (const { id } of queue) bodies.set(id, s.cards.get(id));
   at = queue.findIndex(q => q.kind !== 'read');
   if (at < 0) at = queue.length;
+  // The top card counts as read the moment it shows: one left on top without a swipe comes back on top.
+  if (at > 0 && !getCard(queue[at - 1].id)?.reaction) at--;
   render();
 
   return {

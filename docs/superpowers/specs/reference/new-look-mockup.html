@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New look mockup</title>
+<meta name="claude:search" content="A clickable mockup of a learning-feed app redesigned in an Apple style: full-screen vertical cards with drawings that match each card's subject, frosted-glass buttons and matte grain. Tap a card to open a deep-dive reading sheet with a glossary, open Settings for saved cards, a ranked topic list and the nightly research plan, and switch to a Tinder-style swipe mode.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Nunito:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;--serif:ui-serif,"New York",Newsreader,Georgia,serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;--round:ui-rounded,"SF Pro Rounded",Nunito,-apple-system,Inter,sans-serif;
+  --bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--fill:light-dark(#e3e3e8,#2c2c2e);--soft:light-dark(#f2f2f7,#2c2c2e);
+  --ink:light-dark(#000,#fff);--sub:light-dark(#6c6c70,#98989f);--line:light-dark(#d8d8de,#38383a);--blue:light-dark(#0066d6,#0a84ff);
+  --switch-on:#34c759;--like:#ff375f;--ease:cubic-bezier(.2,.8,.2,1);
+  --bar:light-dark(rgba(242,242,247,.72),rgba(0,0,0,.6));--sheetbar:light-dark(rgba(255,255,255,.72),rgba(28,28,30,.72))}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#000;font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,.snap:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{position:relative;height:100%;max-width:440px;margin:0 auto;overflow:hidden;background:#000}
+@media(min-width:700px){body{display:grid;place-items:center;background:#1a1a1c}.app{height:min(900px,100vh - 40px);width:414px;border-radius:44px;box-shadow:0 0 0 10px #0d0d0f,0 0 0 11px #3a3a3e}}
+.screen{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain}
+.screen.push{animation:push .3s var(--ease)}
+@keyframes push{from{transform:translateX(24%);opacity:.4}}
+
+/* squircle corners (iOS continuous corners) */
+.sq{border-radius:var(--r,16px)}
+@supports (-webkit-mask-box-image:none){.sq{border-radius:0;-webkit-mask-box-image:var(--sqmask) 46 fill / var(--r,16px) stretch}}
+
+/* glass */
+.glass{background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.38),inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 1px rgba(0,0,0,.12),0 4px 18px rgba(0,0,0,.16)}
+.ink-dark .glass{background:rgba(0,0,0,.08);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.22),inset 0 1px 1px rgba(255,255,255,.5),0 4px 14px rgba(0,0,0,.08)}
+
+/* feed */
+.feed{background:#000;color:#fff;color-scheme:dark}
+.fhead{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;pointer-events:none}
+.pill{pointer-events:auto;font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;color:#fff;white-space:nowrap}
+.gear{pointer-events:auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.gear svg{width:22px;height:22px}
+.snap{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.snap::-webkit-scrollbar{display:none}
+.slot{height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.card{position:relative;height:100%;overflow:hidden;background:var(--c);color:var(--t,#fff);isolation:isolate}
+.world{position:absolute;inset:-14% 0;overflow:hidden}
+.world>*{position:absolute}
+.world>svg,.paper,.paint,.sheen{inset:0;width:100%;height:100%}
+.scrim{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 36%,color-mix(in srgb,var(--c) 84%,transparent) 72%);pointer-events:none}
+.grain{position:absolute;inset:0;background-image:var(--noise);background-size:200px;opacity:var(--g,.1);pointer-events:none}
+.body{position:absolute;z-index:2;left:20px;right:20px;bottom:calc(26px + env(safe-area-inset-bottom))}
+.big{display:block;font-weight:800;font-size:var(--bs);line-height:.92;letter-spacing:-.04em;margin:0 0 20px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;margin-bottom:12px}
+.card h2{margin:0 80px 10px 0;font-size:27px;line-height:1.12;font-weight:700;letter-spacing:-.01em}
+.hook{margin:0 80px 6px 0;font-size:17px;line-height:1.42;opacity:.93}
+.hint{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:15px;font-weight:600}
+.hint svg{width:18px;height:18px}
+.rail{position:absolute;z-index:3;right:10px;bottom:calc(44px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.rb{display:grid;justify-items:center;gap:5px;font-size:12px;font-weight:600}
+.ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center}
+.rb svg{width:25px;height:25px}
+.rb[data-act=like][aria-pressed=true] .ic{background:var(--like);box-shadow:none;color:#fff}
+.rb[data-act=save][aria-pressed=true] .ic{background:var(--t);color:var(--c);box-shadow:none}
+.rb[aria-pressed=true] svg{fill:currentColor}
+.rb[data-act=less][aria-pressed=true]{opacity:.45}
+.rb[data-act=less] svg{fill:none!important}
+.pop{animation:pop .45s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+.burst{position:absolute;left:50%;top:40%;width:130px;height:130px;margin:-65px;color:var(--like);pointer-events:none;z-index:5;animation:burst .7s ease-out forwards}
+.burst svg{width:100%;height:100%;fill:currentColor;stroke:none}
+@keyframes burst{from{transform:scale(.3);opacity:0}30%{transform:scale(1.12);opacity:1}to{transform:scale(1);opacity:0}}
+.end{--c:#151517;--t:#fff}
+.end .body{bottom:auto;top:50%;transform:translateY(-10%)}
+.end h2{margin:0 0 8px;font-size:30px}
+.end p{margin:0 0 14px;font-size:17px;color:#c7c7cc}
+.end a{color:#fff;font-weight:600}
+
+/* looks */
+.numeric .big{font-family:var(--mono);font-weight:700;letter-spacing:-.06em}
+.editorial .big{font-weight:900;letter-spacing:-.05em}
+.archive .big,.archive h2,.gallery .big,.gallery h2{font-family:var(--serif)}
+.archive .big{font-weight:600;font-variant-numeric:oldstyle-nums;letter-spacing:-.02em}
+.archive h2,.gallery h2{font-weight:600;letter-spacing:0}
+.gallery .big{font-style:italic;font-weight:500;letter-spacing:-.02em}
+.soft .big,.soft h2{font-family:var(--round)}
+.soft .big{font-weight:800}
+
+/* drawing details (from the gallery) */
+.dg{font:500 15px var(--mono);fill:#e6edf3;fill-opacity:.16}
+.dg.hi{fill:#8fe3c0;fill-opacity:.62}
+.tok.on rect{fill:#8fe3c0;fill-opacity:.92}
+.tok.on .w{fill:#0d1117}
+.pp{fill-opacity:.26;transition:fill-opacity .4s}.pp.on{fill-opacity:.95}
+.win{fill-opacity:.12;transition:fill-opacity .5s}.win.on{fill-opacity:.95}
+.sweep{left:0;right:0;top:-26%;height:26%;background:linear-gradient(transparent,rgba(143,227,192,.1),transparent);animation:sweep 9s linear infinite}
+.giant{font:900 780px/.78 var(--sans);letter-spacing:-.06em;color:color-mix(in srgb,var(--c),#000 17%);right:-34%;top:2%}
+.paper{background:radial-gradient(ellipse 80% 70% at 50% 42%,transparent 55%,rgba(50,12,0,.38)),linear-gradient(90deg,transparent 46px,rgba(255,226,206,.4) 46px 47px,transparent 47px),repeating-linear-gradient(to bottom,transparent 0 29px,rgba(60,18,0,.2) 29px 30px)}
+.ink-dark .paper{background:radial-gradient(ellipse 80% 70% at 50% 42%,transparent 55%,rgba(80,50,0,.22)),linear-gradient(90deg,transparent 46px,rgba(58,36,16,.35) 46px 47px,transparent 47px),repeating-linear-gradient(to bottom,transparent 0 29px,rgba(58,36,16,.16) 29px 30px)}
+.blob{border-radius:50%;background:radial-gradient(closest-side,var(--b),transparent);animation:drift var(--d) ease-in-out infinite alternate}
+.paint{background:radial-gradient(55% 40% at 22% 22%,#ffe28f,transparent 70%),radial-gradient(50% 38% at 82% 30%,#e3812f,transparent 72%),radial-gradient(65% 45% at 62% 60%,#8a6417,transparent 72%),radial-gradient(40% 30% at 14% 52%,#a3b36a,transparent 70%)}
+.sheen{background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.2) 50%,transparent 62%);animation:sheen 11s ease-in-out infinite;transform:translateX(-100%)}
+.an,.sweep,.blob,.sheen{animation-play-state:paused!important}
+.live .an,.live .sweep,.live .blob,.live .sheen{animation-play-state:running!important}
+@keyframes sweep{to{transform:translateY(520%)}}
+@keyframes drift{to{transform:translate(var(--dx),var(--dy)) scale(1.2)}}
+@keyframes sheen{to{transform:translateX(100%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes float{from{transform:translateY(-9px)}to{transform:translateY(9px)}}
+@keyframes flow{to{stroke-dashoffset:-210}}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes slide{0%,15%{transform:translate(0,0)}42%,58%{transform:translate(110px,-88px)}85%,100%{transform:translate(220px,-44px)}}
+@keyframes scan{from{transform:translateY(0)}to{transform:translateY(252px)}}
+@keyframes shimmer{from{opacity:.5}to{opacity:.9}}
+@keyframes draw{0%{stroke-dashoffset:100}70%,100%{stroke-dashoffset:0}}
+@keyframes lsway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes vote{0%{transform:translateY(-24px);opacity:0}15%{transform:translateY(-24px);opacity:1}70%{transform:translateY(64px);opacity:1}100%{transform:translateY(64px);opacity:0}}
+@keyframes osc{from{transform:rotate(-13deg)}to{transform:rotate(-23deg)}}
+
+/* swipe */
+.swipe{position:absolute;inset:0;padding:calc(68px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.stack{position:relative;flex:1}
+.sc{position:absolute;inset:0;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;transition:transform .28s var(--ease),opacity .28s;--r:28px}
+.sc .body{bottom:18px;left:18px;right:18px}
+.sc h2{margin-right:0}.sc .hook{margin-right:0}
+.sc .big{margin-bottom:14px}
+.sc.s1{transform:translateY(12px) scale(.95)}
+.sc.s2{transform:translateY(24px) scale(.9)}
+.sc.drag{transition:none}
+.stamp{position:absolute;top:22px;z-index:4;font-weight:800;font-size:19px;padding:4px 10px;border:3px solid currentColor;border-radius:10px;background:var(--c)}
+.stamp.yes{left:16px;transform:rotate(-9deg);opacity:var(--yes,0)}
+.stamp.no{right:16px;transform:rotate(9deg);opacity:var(--no,0)}
+.sbtns{display:flex;justify-content:center;gap:14px}
+.sbtns button{display:grid;justify-items:center;gap:4px;font-size:12px;font-weight:600;color:#fff;width:68px}
+.sbtns .ic{width:56px;height:56px}
+.sbtns [data-sb=like] .ic{background:var(--like);box-shadow:none}
+.sbtns [aria-pressed=true] .ic{background:#fff;color:#000}
+.sbtns [aria-pressed=true] svg{fill:currentColor}
+.sbtns button:disabled{opacity:.35}
+.sempty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:6px;color:#fff;padding:24px}
+.sempty h2{margin:0;font-size:26px}.sempty p{margin:0;color:#c7c7cc}
+
+/* settings pages */
+.ios{background:var(--bg);color:var(--ink);padding:0 16px calc(32px + env(safe-area-inset-bottom))}
+.nav{position:sticky;top:0;z-index:4;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:calc(48px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);margin:0 -16px;padding-left:8px;padding-right:8px;border-bottom:.5px solid transparent;transition:background .2s,border-color .2s}
+.nav.bar{background:var(--bar);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-bottom-color:var(--line)}
+.nav .t{font-weight:600;font-size:17px;opacity:0;transition:opacity .2s}
+.nav.bar .t{opacity:1}
+.back,.link{display:inline-flex;align-items:center;gap:2px;color:var(--blue);font-size:17px;min-height:44px;padding:0 4px;justify-self:start}
+.back svg{width:26px;height:26px}
+.ios h1{font-size:34px;line-height:1.08;margin:2px 0 6px;font-weight:700;letter-spacing:-.01em}
+.sec{font-size:13px;font-weight:600;color:var(--sub);margin:24px 4px 8px}
+.sech{display:flex;align-items:flex-end;justify-content:space-between}
+.group{list-style:none;margin:0;padding:0;background:var(--card);--r:14px;overflow:hidden}
+.group+.group,.gap{margin-top:10px}
+.group li{display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:60px;border-bottom:.5px solid var(--line)}
+.group li:last-child{border-bottom:0}
+.group li.rowli{padding:0}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;text-align:left;font-size:17px;color:var(--ink);text-decoration:none}
+.row .val{margin-left:auto;color:var(--sub)}
+.row svg{width:20px;height:20px;color:var(--sub)}
+.row.addrow,.row.addrow svg,a.row{color:var(--blue)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.tm{flex:1}
+.tn{font-weight:600;font-size:17px;line-height:1.25}
+.meter{display:flex;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.meter i,.meter b{display:block;height:100%}
+.ts{font-size:13px;color:var(--sub)}
+.tg{font-size:13px;font-weight:600;color:var(--sub);white-space:nowrap}
+.tg.on{color:var(--blue)}
+.night{background:var(--card);padding:16px;--r:14px}
+.nh{display:flex;align-items:center;gap:12px}
+.moon{width:42px;height:42px;background:#1F4FD1;display:grid;place-items:center;flex:none;color:#fff;--r:11px;position:relative;overflow:hidden}
+.moon svg{width:22px;height:22px}
+.nh strong{display:block;font-size:17px;line-height:1.25}
+.nh span{color:var(--sub);font-size:15px}
+.night p{margin:12px 0 0;font-size:15px;line-height:1.45}
+.nbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin-top:14px}
+.nbar i{display:block;height:100%}
+.nleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--sub)}
+.nleg span{display:inline-flex;align-items:center;gap:6px}
+.nleg .dot{width:9px;height:9px}
+.swrow{justify-content:space-between}
+.swtext{display:flex;flex-direction:column;gap:2px}
+.switch{position:relative;flex:none;width:51px;height:31px;border-radius:999px;background:var(--fill);transition:background .2s var(--ease)}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s var(--ease)}
+.switch[aria-checked=true]{background:var(--switch-on)}
+.switch[aria-checked=true]::after{transform:translateX(20px)}
+.iseg{display:grid;grid-template-columns:repeat(var(--n,2),1fr);background:var(--fill);border-radius:10px;padding:3px}
+.iseg button{min-height:40px;border-radius:8px;font-weight:600;font-size:15px}
+.iseg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.note{font-size:13px;color:var(--sub);margin:10px 4px 0}
+.mocknote{margin-top:28px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;font-size:13px;color:var(--sub)}
+.mocknote .iseg{margin-top:8px;--n:3}
+/* settings v2: monochrome and matte, topic colours kept but muted */
+.ios{--bg:light-dark(#e8e8ea,#0b0b0c);--card:light-dark(#f7f7f8,#1c1c1e);--line:light-dark(#d6d6da,#313134);--fill:light-dark(#dcdcdf,#2c2c2e);--blue:var(--ink);--switch-on:var(--ink);background:var(--matte) 0 0/180px 180px local,var(--bg)}
+.rk,.segs,.nbar i,.mdot{--m:color-mix(in oklab,var(--c) 58%,light-dark(#8e8e93,#707075))}
+.ios h1{font-size:40px;letter-spacing:-.025em;margin:4px 0 2px}
+.ios .group li{min-height:66px}
+.rk{width:32px;height:32px;flex:none;display:grid;place-items:center;background:var(--m);color:#fff;font:800 15px/1 var(--round);font-variant-numeric:tabular-nums;--r:10px}
+.segs{display:flex;flex-wrap:wrap;gap:3px;margin:7px 0 5px}
+.segs i{width:clamp(14px,5.2vw,24px);height:7px;border-radius:2px;background:var(--line)}
+.segs i.r{background:var(--m)}
+.segs i.n{box-shadow:inset 0 0 0 1.5px var(--m);background:transparent}
+.ios .tg{color:var(--sub);font-weight:500}.ios .tg.on{color:var(--ink);font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:10px 4px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:7px;border-radius:2px;background:var(--sub)}
+.legend i.o{background:transparent;box-shadow:inset 0 0 0 1.5px var(--sub)}
+.night{background-color:light-dark(#151517,#1f1f21);color:#f2f2f4;background-image:radial-gradient(1.2px 1.2px at 80% 20%,#ffffffb0,transparent),radial-gradient(1px 1px at 91% 44%,#ffffff80,transparent),radial-gradient(1.4px 1.4px at 68% 11%,#ffffffa0,transparent),radial-gradient(1px 1px at 95% 12%,#ffffff70,transparent)}
+.night .nh span,.night .nleg{color:#a1a1a6}
+.night p{color:#d1d1d6}
+.moon{background:rgba(255,255,255,.1);color:#f2f2f4}
+.nbar{gap:2px;background:none;height:10px;border-radius:0}
+.nbar i{background:var(--m);border-radius:2px}
+.mdot{width:9px;height:9px;border-radius:2px;background:var(--m);flex:none}
+.ios .switch[aria-checked=true]::after{background:var(--card)}
+.ios .iseg button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.peek{display:flex;gap:4px;margin-left:auto}
+.ios .row .peek+.val{margin-left:4px}
+.mini{position:relative;width:34px;height:34px;flex:none;filter:saturate(.6);overflow:hidden;background:var(--c);--r:9px}
+.mini .mc{position:absolute;left:-12px;top:-4px;width:390px;height:760px;transform:scale(.15);transform-origin:0 0;pointer-events:none}
+
+/* saved */
+.saved li{padding:0}
+.saved li button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:76px;padding:10px 12px}
+.thumb{position:relative;width:56px;height:56px;flex:none;overflow:hidden;--r:14px;background:var(--c)}
+.thumb .mc{position:absolute;left:-11px;top:-6px;width:390px;height:760px;transform:scale(.2);transform-origin:0 0;pointer-events:none}
+.sm{flex:1;display:flex;flex-direction:column}
+.sn{font-weight:600;font-size:16px;line-height:1.3}
+.ss{font-size:13px;color:var(--sub)}
+.saved li>button>svg{color:var(--sub);width:20px;height:20px}
+.empty{text-align:center;color:var(--sub);padding:56px 24px}
+
+/* deep dive */
+.scrim2{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.scrim2.on{opacity:1;visibility:visible}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:calc(100% - 44px - env(safe-area-inset-top));z-index:31;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;transform:translateY(100%);visibility:hidden;transition:transform .34s var(--ease),visibility .34s;display:flex;flex-direction:column;overflow:hidden}
+.sheet.on{transform:none;visibility:visible}
+.sheet.drag{transition:none}
+.shbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 18px}
+.shtop{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;align-items:center;margin:0 -18px;padding:8px 10px 6px;background:var(--sheetbar);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);touch-action:none;cursor:grab}
+.grab{position:absolute;left:50%;top:6px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--line)}
+.shclose{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--sub)}
+.shclose svg{width:16px;height:16px;stroke-width:2.6}
+.hero{position:relative;overflow:hidden;background:var(--c);color:var(--t);--r:26px;isolation:isolate;margin-top:4px}
+.hart{position:relative;height:230px;overflow:hidden}
+.hart .mc{position:absolute;left:50%;top:-48px;width:390px;height:844px;transform:translateX(-50%) scale(var(--hk,.9));transform-origin:50% 0;pointer-events:none}
+.hart .mc .card{height:100%}
+.htext{position:relative;padding:4px 18px 20px}
+.hero .chip{margin-bottom:10px}
+.hero .big{font-size:calc(var(--bs) * .62);margin:0 0 10px}
+.hero h2{margin:0;font-size:25px;line-height:1.14;font-weight:700;letter-spacing:-.01em}
+.hero .grain{z-index:1}
+.deep{max-width:62ch;margin:0 auto}
+.deep h3{font-size:21px;line-height:1.25;margin:28px 0 8px;font-weight:700;letter-spacing:-.01em}
+.deep.archive h3,.deep.gallery h3{font-family:var(--serif);font-weight:600;font-size:23px}
+.deep.soft h3{font-family:var(--round);font-weight:800}
+.deep p{margin:0 0 12px;font-size:17px;line-height:1.55}
+.gloss{margin:6px 0 0;background:var(--soft);--r:16px;padding:4px 16px}
+.gloss div{padding:12px 0;border-bottom:.5px solid var(--line)}
+.gloss div:last-child{border-bottom:0}
+.gloss dt{font-weight:700;font-size:16px}
+.gloss dd{margin:2px 0 0;font-size:16px;line-height:1.45;color:var(--sub)}
+.src{list-style:none;margin:0;padding:0}
+.src li{border-bottom:.5px solid var(--line)}
+.src li:last-child{border-bottom:0}
+.src a{display:flex;align-items:center;gap:10px;min-height:48px;color:var(--blue);text-decoration:none;font-size:15px}
+.src svg{width:18px;height:18px}
+.shbtns{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:28px -18px 0;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:var(--sheetbar);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--line)}
+.shbtns button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;font-weight:600;font-size:16px;background:var(--soft);color:var(--ink);--r:14px}
+.shbtns svg{width:20px;height:20px}
+.shbtns [data-sheet=like][aria-pressed=true]{background:var(--like);color:#fff}
+.shbtns [data-sheet=save][aria-pressed=true]{background:var(--ink);color:var(--card)}
+.shbtns [aria-pressed=true] svg{fill:currentColor}
+.primary,.secondary{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;font-weight:600;font-size:17px;padding:0 16px;--r:16px}
+.primary{background:var(--blue);color:#fff}
+.primary[aria-pressed=true]{background:var(--fill);color:var(--ink)}
+.secondary{background:var(--soft);color:var(--blue)}
+
+.toast{position:absolute;left:50%;top:calc(66px + env(safe-area-inset-top));z-index:40;transform:translate(-50%,-8px);color:#fff;font-size:15px;font-weight:600;padding:10px 16px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;background:rgba(40,40,44,.55)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* intro */
+.intro{position:absolute;inset:0;z-index:60;display:grid;place-items:end center;background:rgba(0,0,0,.5);padding:16px}
+.ibox{width:100%;max-width:400px;padding:22px 20px 18px;color:#fff;background:rgba(40,40,44,.6);--r:28px}
+.ibox h2{margin:0 0 8px;font-size:22px;line-height:1.2}
+.ibox ul{margin:0 0 10px;padding-left:20px;font-size:16px;line-height:1.45}
+.ibox p{margin:0 0 16px;font-size:14px;color:#c7c7cc}
+.ibox .primary{background:#fff;color:#000}
+
+/* short screens (small iPhones, or the Claude app's viewer with its own bar): smaller big word, 3-line hook */
+@media(max-height:760px){.card .big{font-size:calc(var(--bs) * .66);margin-bottom:12px}.card h2{font-size:24px}.hook{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.sc .hook{-webkit-line-clamp:2}.rail{gap:10px}.ic{width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){.an,.sweep,.blob,.sheen,.pop,.burst{animation:none!important}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <section class="screen feed" id="feed" aria-label="Cards">
+    <div class="fhead"><span class="pill glass" id="pill" aria-live="polite"></span><button class="gear glass" id="gear" aria-label="Settings"></button></div>
+    <div class="snap" id="snap" tabindex="0" aria-label="Learning cards"></div>
+    <div class="swipe" id="swipe" hidden><div class="stack" id="stack"></div><div class="sbtns" id="sbtns"></div></div>
+  </section>
+
+  <section class="screen ios" id="settings" hidden aria-labelledby="sett">
+    <div class="nav"><button class="back" data-go="feed"></button><span class="t">Settings</span></div>
+    <h1 id="sett">Settings</h1>
+    <h2 class="sec">Saved</h2>
+    <ul class="group sq"><li class="rowli"><button class="row" data-go="saved">Saved cards<span class="peek" id="peek" aria-hidden="true"></span><span class="val" id="scount">0</span></button></li></ul>
+    <div class="sech"><h2 class="sec">Your topics</h2><button class="link" style="font-size:15px;min-height:36px">Edit</button></div>
+    <ul class="group sq" id="topics"></ul>
+    <p class="legend">Each mark is one card.<span><i></i>Ready</span><span><i class="o"></i>Coming tonight</span></p>
+    <ul class="group sq gap"><li class="rowli"><button class="row addrow" id="addrow">Add topics</button></li></ul>
+    <h2 class="sec">Research</h2>
+    <div class="night sq" id="night"></div>
+    <ul class="group sq gap"><li class="rowli"><div class="row swrow"><span class="swtext"><span>Pause research for 24 hours</span><span class="ts" id="pausets">Use it on nights you work late</span></span><button class="switch" id="pause" role="switch" aria-checked="false" aria-label="Pause research for 24 hours"></button></div></li></ul>
+    <ul class="group sq gap" id="links"></ul>
+    <p class="note">Both open the research task in Claude. Tap Run now there for cards within the hour.</p>
+    <h2 class="sec">Feed style</h2>
+    <div class="iseg" id="mode" role="group" aria-label="Feed style"><button data-mode="scroll" aria-pressed="true">Scroll</button><button data-mode="swipe" aria-pressed="false">Swipe</button></div>
+    <div class="mocknote"><strong>Mockup only:</strong> see these pages in light or dark mode. The real app follows your iPhone setting.
+      <div class="iseg" id="theme" role="group" aria-label="Appearance"><button data-theme="" aria-pressed="true">iPhone</button><button data-theme="light" aria-pressed="false">Light</button><button data-theme="dark" aria-pressed="false">Dark</button></div></div>
+  </section>
+
+  <section class="screen ios" id="saved" hidden aria-labelledby="savt">
+    <div class="nav"><button class="back" data-go="settings"></button><span class="t">Saved</span></div>
+    <h1 id="savt">Saved</h1>
+    <div id="savedlist"></div>
+  </section>
+
+  <div class="scrim2" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shtitle"><div class="shbody" id="shbody"></div></div>
+  <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introt">
+    <div class="ibox glass sq">
+      <h2 id="introt">The new look, as a mockup</h2>
+      <ul>
+        <li>Scroll your real cards from last night.</li>
+        <li>Tap a card for its deep dive.</li>
+        <li>The sliders button opens Settings, with Saved and Swipe mode.</li>
+      </ul>
+      <p>Nothing here touches your real app. The drawings are the ones the night run would pick.</p>
+      <button class="primary sq" id="start">Start</button>
+    </div>
+  </div>
+</div>
+<script>
+{
+const DATA = /*DATA*/null;
+const ACCENT = { business: '#FFC56B', money: '#7FE3FF', mind: '#FF9B5E', science: '#FFD27A', history: '#E9C27A', society: '#FF9BE0', tech: '#8FE3C0', health: '#D8F26B', culture: '#C93A22', nature: '#7CF0C9' };
+/*DRAWINGS*/
+
+// ---------- mockup app ----------
+const IC = {
+  heart: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z',
+  save: 'M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z', less: 'M18 6L6 18M6 6l12 12', up: 'M18 15l-6-6-6 6',
+  moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', chev: 'M9 18l6-6-6-6', back: 'M15 18l-6-6 6-6', plus: 'M12 5v14M5 12h14',
+  sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6', link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
+};
+const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const bsize = s => [0, 120, 120, 108, 100, 84, 72, 64, 60][Math.min(8, [...s].length)];
+const GENERAL = ['orbs', 'coil', 'folds', 'topo', 'halftone', 'moire', 'chrome', 'bands', 'glass', 'ribbon', 'cubes', 'dunes'];
+const HISTORY = new Set(['stamp', 'timeline', 'engraving', 'map', 'column']);
+const LOOK = { tech: 'numeric', business: 'editorial', mind: 'soft', culture: 'gallery' };
+const hash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+
+const CARDS = DATA.cards.map(c => {
+  const m = c.meta, dark = m.ink === '#000';
+  let d = c.drawing, v = null;
+  if (!D[d] || GENERAL.includes(d)) { d = GENERAL[hash(c.id) % GENERAL.length]; v = VARS[hash(c.id + ':v') % 4]; }
+  const x = { ...c, d, c: m.color, ink: m.ink, t: dark ? '#141414' : '#fff', fam: m.fam, dark, look: HISTORY.has(d) ? 'archive' : (LOOK[m.fam] || ''), seed: d + c.id, saved: false, reaction: null };
+  if (v) { x.v = v; x.p = pal(m.color, dark ? 'culture' : m.fam, v); if (dark && (v === 'tone' || v === 'glass')) x.p = { ...x.p, line: '#141414' }; }
+  return x;
+});
+const byId = new Map(CARDS.map(x => [x.id, x]));
+['science-20261224231415-01', 'leadership-20261224231747-01', 'personal-finance-20261224232118-00', 'business-rules-20261224232242-00'].forEach(id => { const x = byId.get(id); if (x) x.saved = true; });
+
+const art = x => { let s = D[x.d](x, rng(x.seed)); if (x.dark) s = s.replace(/"#fff"/g, '"#141414"').replace(/#ffe7d6/gi, '#3a2410'); return s; };
+const chip = x => `${esc(x.meta.name)} \u00b7 ${x.minutes} min`;
+const rb = (x, act, label, icon) => `<button class="rb" data-act="${act}" aria-pressed="${act === 'save' ? x.saved : x.reaction === act}" aria-label="${label}: ${esc(x.title)}"><span class="ic glass">${ic(icon)}</span>${label}</button>`;
+const cls = x => `card ${x.look}${x.dark ? ' ink-dark' : ''}`;
+const sty = x => `--c:${x.c};--t:${x.ink};--bs:${bsize(x.big)}px${GRAIN[x.d] ? `;--g:${GRAIN[x.d]}` : ''}`;
+const cardHTML = x => `<article class="${cls(x)}" data-id="${esc(x.id)}" data-d="${x.d}" style="${sty(x)}">
+  <div class="world" aria-hidden="true">${art(x)}</div><div class="scrim"></div><div class="grain"></div>
+  <div class="body"><span class="big" aria-hidden="true">${esc(x.big)}</span><span class="chip glass">${chip(x)}</span><h2>${esc(x.title)}</h2><p class="hook">${esc(x.hook)}</p><button class="hint" data-open>${ic('up')}Tap for the deep dive</button></div>
+  <div class="rail">${rb(x, 'like', 'More', 'heart')}${rb(x, 'save', 'Save', 'save')}${rb(x, 'less', 'Less', 'less')}</div></article>`;
+const stars = [[60, 120], [140, 90], [250, 140], [310, 70], [200, 60], [96, 210], [330, 200]].map(([a, b], i) => `<circle class="an" cx="${a}" cy="${b}" r="2" fill="#fff" style="animation:blink ${(2 + i * .5).toFixed(1)}s ease-in-out ${(-i * .4).toFixed(1)}s infinite"/>`).join('');
+const endHTML = `<article class="card end"><div class="world" aria-hidden="true">${S(`${stars}<circle cx="236" cy="250" r="56" fill="#fff" fill-opacity=".92"/><circle cx="262" cy="232" r="52" fill="#151517"/><circle cx="236" cy="250" r="96" fill="#fff" fill-opacity=".04"/>`)}</div><div class="grain"></div>
+  <div class="body"><h2>You're all caught up</h2><p>New cards arrive tonight. Want some sooner?</p><p><a href="#" onclick="return false">Research now</a></p></div></article>`;
+const noise = `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`;
+const matte = `<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  .16 0 0 0 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`;
+document.documentElement.style.setProperty('--matte', `url("data:image/svg+xml,${encodeURIComponent(matte)}")`);
+document.documentElement.style.setProperty('--noise', `url("data:image/svg+xml,${encodeURIComponent(noise)}")`);
+// squircle mask: superellipse corners, used with -webkit-mask-box-image (slice 50 of 100)
+const sqPath = (() => { const n = 5, pts = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); pts.push([50 + 50 * Math.sign(c) * Math.abs(c) ** (2 / n), 50 + 50 * Math.sign(s) * Math.abs(s) ** (2 / n)]); } return 'M' + pts.map(p => p.map(v => v.toFixed(2)).join(' ')).join('L') + 'Z'; })();
+document.documentElement.style.setProperty('--sqmask', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><path d='${sqPath}'/></svg>`)}")`);
+
+const $ = s => document.querySelector(s);
+document.getElementById('gear').innerHTML = ic('sliders');
+document.querySelectorAll('.back').forEach(b => { b.innerHTML = ic('back') + (b.dataset.go === 'feed' ? 'Cards' : 'Settings'); });
+document.querySelectorAll('.row[data-go]').forEach(b => b.insertAdjacentHTML('beforeend', ic('chev')));
+$('#addrow').insertAdjacentHTML('afterbegin', ic('plus'));
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let toastT = 0;
+const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1600); };
+const unread = () => CARDS.filter(x => !x.seenNow).length;
+const pill = () => { const n = unread(); $('#pill').textContent = n ? `${n} unread` : 'All read'; };
+
+// ----- scroll feed -----
+const snap = $('#snap');
+snap.innerHTML = CARDS.map(x => `<section class="slot">${cardHTML(x)}</section>`).join('') + `<section class="slot">${endHTML}</section>`;
+const vcards = [...snap.querySelectorAll('.card')];
+vcards.forEach(c => { if (c.dataset.d === 'balance') setBalance(c, -6); });
+let raf = 0;
+const loopOn = () => !reduce.matches && !$('#feed').hidden && !$('#sheet').classList.contains('on') && document.visibilityState === 'visible';
+const frame = t => { raf = 0; if (!loopOn()) return; const el = mode === 'swipe' ? $('#stack .sc.s0') : snap.querySelector('.card.live'); if (el) A[el.dataset.d]?.(el, t); raf = requestAnimationFrame(frame); };
+const kick = () => { if (!raf && loopOn()) raf = requestAnimationFrame(frame); };
+const seenT = new Map();
+const watcher = new IntersectionObserver(es => { for (const e of es) { e.target.classList.toggle('live', e.isIntersecting); const id = e.target.dataset.id; if (id && e.isIntersecting && !seenT.has(id)) seenT.set(id, setTimeout(() => { byId.get(id).seenNow = true; pill(); }, 1500)); } kick(); }, { root: snap, threshold: .6 });
+vcards.forEach(c => watcher.observe(c));
+let queued = false;
+const parallax = () => {
+  queued = false; const H = snap.clientHeight, top = snap.scrollTop, still = reduce.matches;
+  for (const c of vcards) { const p = (c.parentElement.offsetTop - top) / H; if (Math.abs(p) > 1.2) continue; const b = c.querySelector('.big'); if (b) b.style.transform = still ? '' : `translate3d(0,${f1(p * H * .3)}px,0)`; c.querySelector('.world').style.transform = still ? '' : `translate3d(0,${f1(p * H * .12)}px,0)`; }
+};
+snap.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(parallax); } }, { passive: true });
+
+// ----- reactions (shared) -----
+const react = (x, act) => {
+  if (act === 'like') { x.reaction = x.reaction === 'like' ? null : 'like'; toast(x.reaction ? `More on ${x.meta.name} tonight` : 'Removed from tonight'); }
+  if (act === 'less') { x.reaction = x.reaction === 'less' ? null : 'less'; toast(x.reaction ? 'Less like this, noted' : 'Undone'); }
+  if (act === 'save') { x.saved = !x.saved; toast(x.saved ? 'Saved' : 'Removed from saved'); }
+  syncCard(x); drawSaved();
+};
+const syncCard = x => {
+  document.querySelectorAll(`.card[data-id="${x.id}"] .rb`).forEach(b => b.setAttribute('aria-pressed', b.dataset.act === 'save' ? x.saved : x.reaction === b.dataset.act));
+  const sv = document.querySelector('#sbtns [data-sb=save]'); if (sv && current() === x) sv.setAttribute('aria-pressed', x.saved);
+  if (sheetCard === x) drawSheetBtns();
+};
+const pop = b => { const s = b.querySelector('svg'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); };
+let lastTap = 0, tapT = 0;
+snap.addEventListener('click', e => {
+  const card = e.target.closest('.card[data-id]'); if (!card) return;
+  const x = byId.get(card.dataset.id), b = e.target.closest('.rb');
+  if (b) { react(x, b.dataset.act); pop(b); return; }
+  const now = Date.now();
+  if (now - lastTap < 300) { clearTimeout(tapT); lastTap = 0; if (x.reaction !== 'like') react(x, 'like'); if (!reduce.matches) { card.insertAdjacentHTML('beforeend', `<div class="burst">${ic('heart')}</div>`); setTimeout(() => card.querySelector('.burst')?.remove(), 750); } return; }
+  lastTap = now;
+  if (e.target.closest('[data-open]')) { lastTap = 0; openSheet(x, e.target.closest('[data-open]')); return; }
+  tapT = setTimeout(() => openSheet(x, card), 260);
+});
+
+// ----- swipe feed -----
+let si = 0; const hist = [];
+const current = () => CARDS[si];
+const scHTML = (x, k) => `<article class="${cls(x)} sc sq s${k}" data-id="${esc(x.id)}" data-d="${x.d}" style="${sty(x)}">
+  <span class="stamp yes" aria-hidden="true">More like this</span><span class="stamp no" aria-hidden="true">Less</span>
+  <div class="world" aria-hidden="true">${art(x)}</div><div class="scrim"></div><div class="grain"></div>
+  <div class="body"><span class="big" aria-hidden="true">${esc(x.big)}</span><span class="chip glass">${chip(x)}</span><h2>${esc(x.title)}</h2><p class="hook">${esc(x.hook)}</p><span class="hint">${ic('up')}Tap for the deep dive</span></div></article>`;
+$('#sbtns').innerHTML = `<button data-sb="back"><span class="ic glass">${ic('back')}</span>Back</button><button data-sb="less"><span class="ic glass">${ic('less')}</span>Less</button><button data-sb="save" aria-pressed="false"><span class="ic glass">${ic('save')}</span>Save</button><button data-sb="like"><span class="ic glass">${ic('heart')}</span>More</button>`;
+const drawStack = () => {
+  const st = $('#stack'), list = CARDS.slice(si, si + 3);
+  st.innerHTML = list.length ? list.map((x, k) => scHTML(x, k)).reverse().join('') : `<div class="sempty"><h2>You're all caught up</h2><p>New cards arrive tonight.</p></div>`;
+  st.querySelectorAll('.sc').forEach(c => { if (c.dataset.d === 'balance') setBalance(c, -6); });
+  st.querySelector('.s0')?.classList.add('live');
+  const x = current();
+  $('#sbtns [data-sb=save]').setAttribute('aria-pressed', !!x?.saved);
+  $('#sbtns [data-sb=back]').disabled = !hist.length;
+  $('#sbtns').querySelectorAll('[data-sb=less],[data-sb=save],[data-sb=like]').forEach(b => { b.disabled = !x; });
+  kick();
+};
+const fly = (dir, act) => {
+  const top = $('#stack .s0'), x = current(); if (!top || !x) return;
+  if (act) react(x, act);
+  top.style.transform = reduce.matches ? '' : `translate(${dir * 130}%, 0) rotate(${dir * 18}deg)`; top.style.opacity = '0';
+  setTimeout(() => { hist.push(si); si++; drawStack(); }, reduce.matches ? 0 : 260);
+};
+$('#sbtns').addEventListener('click', e => {
+  const b = e.target.closest('button[data-sb]'); if (!b || b.disabled) return;
+  pop(b);
+  if (b.dataset.sb === 'back') { si = hist.pop() ?? 0; drawStack(); }
+  if (b.dataset.sb === 'less') fly(-1, current()?.reaction === 'less' ? null : 'less');
+  if (b.dataset.sb === 'like') fly(1, current()?.reaction === 'like' ? null : 'like');
+  if (b.dataset.sb === 'save') react(current(), 'save');
+});
+let drag = null;
+$('#stack').addEventListener('pointerdown', e => { const c = e.target.closest('.sc.s0'); if (!c) return; drag = { c, x0: e.clientX, y0: e.clientY, dx: 0 }; c.setPointerCapture(e.pointerId); c.classList.add('drag'); });
+$('#stack').addEventListener('pointermove', e => { if (!drag) return; drag.dx = e.clientX - drag.x0; drag.c.style.transform = `translate(${drag.dx}px, ${(e.clientY - drag.y0) * .2}px) rotate(${drag.dx / 22}deg)`; drag.c.style.setProperty('--yes', Math.max(0, Math.min(1, drag.dx / 90))); drag.c.style.setProperty('--no', Math.max(0, Math.min(1, -drag.dx / 90))); });
+const endDrag = () => {
+  if (!drag) return; const { c, dx } = drag; drag = null; c.classList.remove('drag');
+  if (Math.abs(dx) < 6) { c.style.transform = ''; openSheet(current(), c); return; }
+  if (Math.abs(dx) > 100) { fly(Math.sign(dx), dx > 0 ? 'like' : 'less'); return; }
+  c.style.transform = ''; c.style.setProperty('--yes', 0); c.style.setProperty('--no', 0);
+};
+$('#stack').addEventListener('pointerup', endDrag); $('#stack').addEventListener('pointercancel', endDrag);
+
+// ----- deep dive sheet -----
+let sheetCard = null, sheetFrom = null;
+const sheet = $('#sheet'), shbody = $('#shbody'), scrim = $('#scrim');
+const paras = body => String(body ?? '').split(/\n+/).map(t => t.trim()).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
+const gloss = body => `<dl class="gloss sq">${String(body).split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf(':'); return i > 0 ? `<div><dt>${esc(l.slice(0, i))}</dt><dd>${esc(l.slice(i + 1).trim())}</dd></div>` : `<div><dd>${esc(l)}</dd></div>`; }).join('')}</dl>`;
+const drawSheetBtns = () => {
+  const x = sheetCard; if (!x) return;
+  shbody.querySelector('.shbtns').innerHTML = `<button class="sq" data-sheet="like" aria-pressed="${x.reaction === 'like'}" aria-label="Research more on this tonight">${ic('heart')}More</button><button class="sq" data-sheet="save" aria-pressed="${x.saved}">${ic('save')}${x.saved ? 'Saved' : 'Save'}</button><button class="sq" data-sheet="less">${ic('less')}Less</button>`;
+};
+const openSheet = (x, from) => {
+  if (!x) return; sheetCard = x; sheetFrom = from;
+  const secs = x.sections.map(s => `<h3>${esc(s.heading)}</h3>${/^words to know$/i.test(s.heading.trim()) ? gloss(s.body) : paras(s.body)}`).join('');
+  const srcs = x.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${ic('link')}<span>${esc(s.title)}</span></a></li>`).join('');
+  shbody.innerHTML = `<div class="shtop"><span class="grab" aria-hidden="true"></span><button class="shclose" aria-label="Close">${ic('less')}</button></div>
+    <div class="hero sq ${x.look}${x.dark ? ' ink-dark' : ''}" style="${sty(x)}">
+      <div class="hart" aria-hidden="true"><div class="mc"><div class="${cls(x)}" data-d="${x.d}" style="${sty(x)}"><div class="world">${art(x)}</div></div></div></div>
+      <div class="grain"></div>
+      <div class="htext"><span class="chip glass">${chip(x)}</span><span class="big" aria-hidden="true">${esc(x.big)}</span><h2 id="shtitle">${esc(x.title)}</h2></div>
+    </div>
+    <div class="deep ${x.look}">${secs}<h3>Sources</h3><ul class="src">${srcs}</ul></div>
+    <div class="shbtns"></div>`;
+  shbody.querySelectorAll('.hero .card[data-d=balance]').forEach(c => setBalance(c, -6));
+  const hk = shbody.querySelector('.hart').clientWidth / 390; shbody.querySelector('.hart').style.setProperty('--hk', Math.max(.8, hk).toFixed(3));
+  drawSheetBtns(); shbody.scrollTop = 0;
+  scrim.classList.add('on'); sheet.classList.add('on');
+  shbody.querySelector('.shclose').focus({ preventScroll: true });
+};
+const closeSheet = () => { sheet.classList.remove('on'); scrim.classList.remove('on'); sheetCard = null; sheetFrom?.focus?.({ preventScroll: true }); kick(); };
+scrim.addEventListener('click', closeSheet);
+shbody.addEventListener('click', e => {
+  if (e.target.closest('.shclose')) return closeSheet();
+  const b = e.target.closest('button[data-sheet]'); if (!b || !sheetCard) return;
+  const x = sheetCard;
+  if (b.dataset.sheet === 'like') react(x, 'like');
+  if (b.dataset.sheet === 'save') react(x, 'save');
+  if (b.dataset.sheet === 'less') { if (x.reaction !== 'less') react(x, 'less'); closeSheet(); }
+});
+let sy0 = null, sdy = 0;
+shbody.addEventListener('pointerdown', e => { if (!e.target.closest('.shtop') || e.target.closest('button')) return; sy0 = e.clientY; sdy = 0; sheet.classList.add('drag'); e.target.setPointerCapture?.(e.pointerId); });
+shbody.addEventListener('pointermove', e => { if (sy0 === null) return; sdy = Math.max(0, e.clientY - sy0); sheet.style.transform = `translateY(${sdy}px)`; });
+const sEnd = () => { if (sy0 === null) return; sy0 = null; sheet.classList.remove('drag'); sheet.style.transform = ''; if (sdy > 90) closeSheet(); };
+shbody.addEventListener('pointerup', sEnd); shbody.addEventListener('pointercancel', sEnd);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('on')) closeSheet(); });
+
+// ----- settings -----
+const goal = [8, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2, 2];
+$('#topics').innerHTML = DATA.topics.map((t, i) => {
+  const r = Math.min(DATA.ready[t.id] || 0, goal[i] || 2), g = Math.max(0, (goal[i] || 2) - r), c = t.meta.color;
+  const marks = Array.from({ length: goal[i] || 2 }, (_, k) => `<i class="${k < r ? 'r' : 'n'}"></i>`).join('');
+  return `<li><span class="rk sq" style="--c:${c}">${i + 1}</span><div class="tm"><div class="tn">${esc(t.meta.name)}</div><div class="segs" style="--c:${c}">${marks}</div><div class="ts">${r} of ${goal[i] || 2} ready</div></div><span class="tg${g ? ' on' : ''}">${g ? `+${g} tonight` : 'Full'}</span></li>`;
+}).join('');
+const nt = Object.entries(DATA.night).sort((a, b) => b[1] - a[1]), ntot = nt.reduce((s, [, n]) => s + n, 0), tm = Object.fromEntries(DATA.topics.map(t => [t.id, t.meta]));
+$('#night').innerHTML = `<div class="nh"><span class="moon sq">${ic('moon')}</span><div><strong>Last night: ${ntot} new cards</strong><span>Next run tonight, while you sleep</span></div></div>
+  <p>Last night's cards by topic. Tonight aims for up to 30, the biggest share for your top topics.</p>
+  <div class="nbar">${nt.map(([id, n]) => `<i style="width:${n / ntot * 100}%;--c:${tm[id].color}"></i>`).join('')}</div>
+  <div class="nleg">${nt.slice(0, 6).map(([id, n]) => `<span><span class="mdot" style="--c:${tm[id].color}"></span>${esc(tm[id].name)} ${n}</span>`).join('')}</div>`;
+$('#links').innerHTML = `<li class="rowli"><a class="row" href="#" onclick="return false">Research now${ic('chev')}</a></li><li class="rowli"><a class="row" href="#" onclick="return false">Turn research off or on${ic('chev')}</a></li>`;
+$('#pause').addEventListener('click', e => { const on = e.currentTarget.getAttribute('aria-checked') !== 'true'; e.currentTarget.setAttribute('aria-checked', on); $('#pausets').textContent = on ? 'Paused for 24 h' : 'Use it on nights you work late'; });
+const drawSaved = () => {
+  const list = CARDS.filter(x => x.saved);
+  $('#scount').textContent = list.length;
+  $('#peek').innerHTML = list.slice(0, 3).map(x => `<span class="mini sq" style="--c:${x.c}"><span class="mc"><div class="${cls(x)}" data-d="${x.d}" style="${sty(x)}"><div class="world">${art(x)}</div></div></span></span>`).join('');
+  document.querySelectorAll('#peek .card[data-d=balance]').forEach(c => setBalance(c, -6));
+  $('#savedlist').innerHTML = list.length ? `<ul class="group sq saved">${list.map(x => `<li><button data-saved="${esc(x.id)}"><span class="thumb sq" style="--c:${x.c}"><span class="mc"><div class="${cls(x)}" data-d="${x.d}" style="${sty(x)}"><div class="world">${art(x)}</div><div class="grain"></div></div></span></span><span class="sm"><span class="sn">${esc(x.title)}</span><span class="ss">${chip(x)}</span></span>${ic('chev')}</button></li>`).join('')}</ul>` : `<p class="empty">Cards you save show up here.</p>`;
+  document.querySelectorAll('#savedlist .card[data-d=balance]').forEach(c => setBalance(c, -6));
+};
+drawSaved();
+$('#savedlist').addEventListener('click', e => { const b = e.target.closest('[data-saved]'); if (b) openSheet(byId.get(b.dataset.saved), b); });
+
+let mode = 'scroll';
+const show = id => {
+  for (const s of ['feed', 'settings', 'saved']) $('#' + s).hidden = s !== id;
+  const el = $('#' + id); el.classList.remove('push'); void el.offsetWidth; if (id !== 'feed' && !reduce.matches) el.classList.add('push');
+  if (id === 'feed') { $('#snap').hidden = mode !== 'scroll'; $('#swipe').hidden = mode !== 'swipe'; if (mode === 'swipe') drawStack(); parallax(); }
+  el.querySelector('.nav')?.classList.remove('bar'); el.scrollTop = 0;
+  kick();
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) show(b.dataset.go); });
+$('#gear').addEventListener('click', () => show('settings'));
+document.querySelectorAll('.ios').forEach(s => s.addEventListener('scroll', () => s.querySelector('.nav').classList.toggle('bar', s.scrollTop > 30), { passive: true }));
+$('#mode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (!b) return; mode = b.dataset.mode; $('#mode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('#theme').addEventListener('click', e => { const b = e.target.closest('[data-theme]'); if (!b) return; if (b.dataset.theme) document.documentElement.dataset.theme = b.dataset.theme; else delete document.documentElement.dataset.theme; $('#theme').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+document.addEventListener('visibilitychange', kick);
+reduce.addEventListener('change', () => { parallax(); kick(); });
+$('#start').addEventListener('click', () => { $('#intro').remove(); snap.focus({ preventScroll: true }); });
+pill(); parallax(); kick();
+}
+</script>
+</body>
+</html>

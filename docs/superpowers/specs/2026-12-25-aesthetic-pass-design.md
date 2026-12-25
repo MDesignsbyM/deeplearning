@@ -1,9 +1,10 @@
 # Aesthetic pass: design
 
-Date: 2026-12-25. Status: draft for owner review.
+Date: 2026-12-25. Status: approved by the owner on 2026-12-25, after the clickable mockup below.
 Builds on: `2026-12-23-microlearning-feed-design.md` (the product) and the approved visuals:
 - Card looks mockup: artifact 5d915161-8ad2-4f32-b840-bc69389d2b74.
 - Drawing gallery, 59 drawings, all kept: artifact bfc326b4-9a65-454f-a095-57a346ba054d. Its source is `docs/superpowers/specs/reference/drawings-gallery.html`.
+- New look mockup, approved: artifact e9b0263c-b7d1-4ac4-b010-f4532860f936. Its source, without the card data and with the drawing code left out, is `docs/superpowers/specs/reference/new-look-mockup.html`. Its CSS values are the approved ones.
 
 ## 1. Intent and why
 
@@ -19,7 +20,7 @@ Success looks like this. Every card has art that matches what the card is about.
 - **A look per topic family.** The type style follows the topic, as in the mockup: Numeric (mono numbers) for tech, Editorial (heavy) for business, Soft (rounded) for mind, Gallery (italic serif) for culture. Any card whose drawing is a history drawing gets the Archive look (serif, old-style numbers).
 - **Frosted glass and matte grain.** Real background blur on the floating controls (top pill, settings button, the rail, the chip, toasts, the sheet's close button, the swipe buttons), plus a fine grain on every card.
 - **Motion on the visible card only.** Drawings move only while their card is on screen. The big word and the drawing scroll at different speeds (parallax). With iPhone's Reduce Motion setting on, everything is still.
-- **The rest of the app matches.** The deep-dive sheet opens with the card's art, and "Words to know" shows as a small glossary. Saved shows a small picture of each card's art. Settings and topics keep the iOS grouped style, with a frosted top bar and squircle corners.
+- **The rest of the app matches.** The deep-dive sheet opens with the card's art, "Words to know" shows as a small glossary, and the actions sit in one pinned row. Saved shows a small picture of each card's art. Settings and topics turn monochrome and matte, with the topic colors toned down.
 - **Rename and new icon last.** Once the look is in, the owner picks a new name and home-screen icon.
 
 ## 3. Non-goals
@@ -118,6 +119,11 @@ Success looks like this. Every card has art that matches what the card is about.
   - The big word's size comes from its length (the gallery's table: 8 characters gives 60px, 1 character gives 120px).
   - Must hold: at 390×844 no drawing touches the big word.
   - At 375×667 the scrim keeps all text readable. The art may tuck behind it, but must never cover text.
+- **Short screens** (viewport height 760px or less: small iPhones, and the Claude app's viewer, whose own bar takes space). Found in the mockup at 375×667, where the big word ran into the drawing:
+  - the big word shrinks to 0.66 of its size, with a 12px gap under it;
+  - the card title is 24px;
+  - the hook shows at most 3 lines (2 on swipe cards), ending in an ellipsis;
+  - the rail buttons are 48px with a 10px gap.
 
 ### 7.4b Ink rule: art on yellow cards
 
@@ -168,7 +174,7 @@ Success looks like this. Every card has art that matches what the card is about.
   - the deep-dive hero;
   - Saved thumbnails;
   - swipe cards;
-  - settings group corners.
+  - settings group corners, the rank squircles and the sheet's action buttons.
   - Round buttons stay round and pills stay pills.
   - The home-screen icon gets Apple's own mask.
 
@@ -180,14 +186,26 @@ Success looks like this. Every card has art that matches what the card is about.
   - term in bold, meaning below;
   - a thin rule between entries.
 - **Top bar**: frosted glass with the grab handle and close button.
+- **Actions: one pinned row** (owner request on the mockup). Three equal buttons at the bottom of the sheet, each an icon with a label: More (heart), Save (bookmark), Less (cross).
+  - The row is frosted and stays pinned while the owner reads, so More and Save are always one tap away.
+  - A pressed More is pink with a filled heart. A pressed Save is solid ink with a filled bookmark and reads "Saved". Less marks the card and closes the sheet, as today.
+  - It replaces the three full-width buttons. The toast confirms each tap, as today.
 
 ### 7.8 Saved, settings, topics, end card
 
 - **Saved**: each row's thumbnail becomes a still, small render of the card's art, in a squircle, replacing the colored square with the big word.
-- **Settings and topics**:
-  - iOS grouped style stays;
-  - the top bar turns frosted when the page scrolls under it;
-  - topic dots stay.
+- **Settings and topics: monochrome and matte** (owner request on the mockup: "why so many colors?").
+  - Grouped iOS layout stays. The page gets the fine grain, so it reads matte.
+  - Everything that was blue (links, Back, Edit, Add topics, primary buttons) is ink: black in light mode, white in dark. The switch's on state and the selected segment are ink too.
+  - Topic colors stay, toned down: each is mixed with gray, 58% topic color, in OKLab (gray `#8e8e93` in light mode, `#707075` in dark).
+  - Each topic row shows its rank number in a small toned-down squircle, in place of the dot.
+  - The bar becomes one mark per card, so the topic's share is visible: a solid mark is a card ready to read, an outlined mark is a card coming tonight, a plain mark is one not planned yet. A legend under the list says "Each mark is one card." with keys for Ready and Coming tonight.
+  - The status on the right is ink and bold when cards come tonight ("+2 tonight"), gray otherwise ("Full", "Waits").
+  - The Saved row shows up to 3 small thumbnails of saved cards' art, slightly desaturated, before the count.
+  - The research box becomes a dark night panel with a few faint stars, in both themes. Its by-topic bar uses the toned-down colors, with thin gaps.
+  - The topic browser shares these rules: its category dots are toned down the same way.
+  - The top bar turns frosted when the page scrolls under it.
+  - Pages follow the iPhone's light or dark setting.
 - **End card**: the Sleep drawing's moon and stars replace the flat moon icon.
 
 ### 7.9 Old cards
@@ -220,7 +238,10 @@ Success looks like this. Every card has art that matches what the card is about.
   - art far from the screen is removed;
   - an old card without a drawing renders a backdrop;
   - the deep dive shows the hero art and a "Words to know" glossary;
-  - Saved shows art thumbnails.
+  - Saved shows art thumbnails;
+  - the sheet's actions sit in one row and toggle as described;
+  - topic rows show rank numbers in order and one mark per card in the right states;
+  - at 375×667 the short-screen rule applies (smaller big word, 3-line hook).
 - **Visual check**:
   - screenshots of a sample of cards at 375×667, 390×844 and 430×932, checking that no drawing touches the big word and all text is readable;
   - all 59 drawings on yellow, checking that every line is visible and nothing looks heavy;

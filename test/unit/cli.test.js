@@ -90,3 +90,13 @@ test('plan refuses a settings file with no document instead of using defaults', 
   const args = [...planArgs]; args[1] = empty;
   assert.equal(fail(['plan', ...args]).status, 1);
 });
+
+test('drawings prints the 47 subject drawings the run picks from, one per line (aesthetic pass)', () => {
+  const lines = run(['drawings']).trim().split('\n');
+  assert.equal(lines.length, 47);
+  for (const l of lines) assert.match(l, /^[a-z]+: \S/);
+  assert.equal(lines[0], 'digits: Numbers, results, benchmarks');
+  const general = ['orbs', 'coil', 'folds', 'topo', 'halftone', 'moire', 'chrome', 'bands', 'glass', 'ribbon', 'cubes', 'dunes'];
+  for (const l of lines) assert.ok(!general.includes(l.split(':')[0]), l);
+  assert.match(fail(['nope']).err, /drawings/);
+});

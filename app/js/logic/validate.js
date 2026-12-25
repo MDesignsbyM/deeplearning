@@ -1,5 +1,7 @@
 // Checks a card written by the night run against the card rules.
 // Returns a list of error codes; an empty list means the card is fine.
+import { isDrawingValue } from '../art/menu.js';
+
 const len = s => (typeof s === 'string' ? [...s.trim()].length : 0);
 const EM_DASH = '\u2014';
 
@@ -25,6 +27,7 @@ export function validateCard(card, { topicIds }) {
   if (len(card.title) < 1 || len(card.title) > 70) errors.push('title-length');
   if (len(card.hook) < 1 || len(card.hook) > 260) errors.push('hook-length');
   if (len(card.angle) < 1) errors.push('angle');
+  if (!isDrawingValue(card.drawing)) errors.push('drawing');
   const sections = Array.isArray(card.sections) ? card.sections : [];
   if (sections.length < 2 || sections.length > 6) errors.push('sections-count');
   if (sections.some(s => len(s?.heading) < 1 || len(s?.body) < 1)) errors.push('section-text');

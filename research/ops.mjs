@@ -12,7 +12,7 @@ export function buildWriteOps({ runId, now, cards, angles = {}, requests = {} })
     const id = `${c.topicId}-${stamp(now)}-${String(i).padStart(2, '0')}`;
     ids.push(id);
     ops.push({ op: 'set', path: `cards/${id}`, data: {
-      topicId: c.topicId, big: c.big, minutes: c.minutes, title: c.title, hook: c.hook, angle: c.angle,
+      topicId: c.topicId, big: c.big, drawing: c.drawing, minutes: c.minutes, title: c.title, hook: c.hook, angle: c.angle,
       createdAt, runId, requestId: c.requestId ?? null,
       seen: false, saved: false, inReview: false, reaction: null, review: null,
     } });

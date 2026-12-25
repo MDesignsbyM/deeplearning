@@ -13,7 +13,7 @@ test('buildWriteOps writes card, deep and angles', () => {
     angles: { negotiation: { version: 3, items: [{ id: 'old', angle: 'x', createdAt: 'y' }] } } });
   assert.deepEqual(ids, [ID]);
   assert.equal(ops[0].op, 'set'); assert.equal(ops[0].path, `cards/${ID}`); assert.equal(ops[0].ifVersion, undefined);
-  assert.deepEqual(Object.keys(ops[0].data).sort(), ['angle', 'big', 'createdAt', 'hook', 'inReview', 'minutes', 'reaction', 'requestId', 'review', 'runId', 'saved', 'seen', 'title', 'topicId']);
+  assert.deepEqual(Object.keys(ops[0].data).sort(), ['angle', 'big', 'createdAt', 'drawing', 'hook', 'inReview', 'minutes', 'reaction', 'requestId', 'review', 'runId', 'saved', 'seen', 'title', 'topicId']);
   assert.equal(ops[0].data.seen, false); assert.equal(ops[0].data.runId, runId); assert.equal(ops[0].data.createdAt, '2026-12-25T01:20:05.000Z');
   assert.deepEqual(ops[1], { op: 'set', path: `deep/${ID}`, data: { sections: good.sections, sources: good.sources } });
   assert.deepEqual(ops[2], { op: 'update', path: 'angles/negotiation', ifVersion: 3,
@@ -41,4 +41,10 @@ test('requests served by the batch are marked done with their version; unknown o
   assert.deepEqual(ops.at(-1), { op: 'update', path: 'requests/req-a', ifVersion: 2, data: { done: true, doneAt: '2026-12-25T01:20:05.000Z' } });
   assert.equal(ops.filter(o => o.path.startsWith('requests/')).length, 1);
   assert.deepEqual(skipped, ['req-missing']);
+});
+
+test('the card document keeps its drawing (aesthetic pass)', () => {
+  const { ops, ids } = buildWriteOps({ runId, now, cards: [good], angles: {} });
+  const card = ops.find(o => o.path === `cards/${ids[0]}`);
+  assert.equal(card.data.drawing, 'balance');
 });

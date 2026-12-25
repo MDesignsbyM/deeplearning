@@ -10,6 +10,7 @@
 //   ops      BATCH --run ID --topics F [--angles F]... [--requests F] [--out DIR]
 //            -> writes one file per document, prints {files, ids, skipped} for db_write_files
 //   prune    [--cards F] [--runs F] [--requests F]                   -> {calls: [[db_write ops]], counts}
+//   drawings                                                          -> the drawing menu, one `id: fits` line each
 //
 // Every command takes --now ISO (default: the current time).
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -21,6 +22,7 @@ import { validateCard } from '../app/js/logic/validate.js';
 import { pruneCandidates } from '../app/js/logic/prune.js';
 import { runKind } from '../app/js/logic/runs.js';
 import { buildWriteOps } from './ops.mjs';
+import { MENU, SUBJECT_IDS } from '../app/js/art/menu.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MAX_PER_CALL = 50;
@@ -155,12 +157,16 @@ const commands = {
     ];
     return { calls: chunks(ops, MAX_PER_CALL), counts: { cards: c.cards.length, runs: c.runs.length, requests: c.requests.length } };
   },
+  drawings() {
+    return MENU.filter(m => SUBJECT_IDS.includes(m.id)).map(m => `${m.id}: ${m.fits}`).join('\n');
+  },
 };
 
 try {
   const cmd = commands[positionals[0]];
-  if (!cmd) throw new UsageError(`unknown command: ${positionals[0] ?? '(none)'}. Use start, check, plan, validate, ops or prune.`);
-  process.stdout.write(JSON.stringify(cmd()) + '\n');
+  if (!cmd) throw new UsageError(`unknown command: ${positionals[0] ?? '(none)'}. Use start, check, plan, validate, ops, prune or drawings.`);
+  const out = cmd();
+  process.stdout.write((typeof out === 'string' ? out : JSON.stringify(out)) + '\n');
 } catch (e) {
   process.stderr.write(`${e instanceof UsageError ? '' : 'error: '}${e.message}\n`);
   process.exitCode = 1;

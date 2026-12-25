@@ -8,6 +8,15 @@ const opts = { topicIds: ['negotiation'] };
 
 test('a good card passes', () => assert.deepEqual(validateCard(good, opts), []));
 
+test('a card carries a drawing from the menu, or "none" (aesthetic pass)', () => {
+  const { drawing, ...bare } = good;
+  assert.equal(drawing, 'balance');
+  assert.ok(validateCard(bare, opts).includes('drawing'), 'missing');
+  assert.ok(validateCard({ ...good, drawing: 'orbs' }, opts).includes('drawing'), 'a general backdrop is not picked by the run');
+  assert.ok(validateCard({ ...good, drawing: 'rocket' }, opts).includes('drawing'), 'unknown');
+  assert.deepEqual(validateCard({ ...good, drawing: 'none' }, opts), []);
+});
+
 test('a longer deep dive passes: 6 sections, 6 minutes (owner, 2026-12-24: simpler, longer text)', () => {
   const sections = [...good.sections, ...good.sections];
   assert.equal(sections.length, 6);

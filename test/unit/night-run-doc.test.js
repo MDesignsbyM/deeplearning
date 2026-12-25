@@ -9,7 +9,7 @@ test('night-run.md uses only CLI commands that exist and names every guard', () 
   const text = md();
   const cmds = [...text.matchAll(/node research\/cli\.mjs (\w+)/g)].map(m => m[1]);
   assert.ok(cmds.length >= 5, 'uses the CLI');
-  for (const cmd of cmds) assert.ok(['start', 'check', 'plan', 'validate', 'ops', 'prune'].includes(cmd), cmd);
+  for (const cmd of cmds) assert.ok(['start', 'check', 'plan', 'validate', 'ops', 'prune', 'drawings'].includes(cmd), cmd);
   for (const must of ['pausedUntil', 'untrusted', 'PushNotification', 'ifVersion', 'runs/', 'deep/', 'angles/']) assert.ok(text.includes(must), must);
   assert.doesNotMatch(text + prompt(), /\u2014/);
 });
@@ -48,6 +48,14 @@ test('night-run.md asks for plain words, explained terms and a longer deep dive 
   assert.match(text, /300 to 1,200 words/);
   assert.match(text, /\(1 to 6\)/);
   assert.doesNotMatch(text, /Plain adult English/);
+});
+
+test('night-run.md has each card pick a drawing from the menu (aesthetic pass)', () => {
+  const text = md();
+  assert.ok(text.includes('node research/cli.mjs drawings'), 'reads the menu');
+  assert.ok(text.includes('"none"'), 'the fallback');
+  assert.match(text, /at most 3 times/);
+  assert.match(text, /\{"cards": ?\[\{[^}]*\bbig, drawing\b/, 'drawing in the batch format');
 });
 
 test('night-run.md keeps its required sections in order', () => {

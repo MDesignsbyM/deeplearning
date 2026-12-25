@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card drawings</title>
+<meta name="claude:search" content="A gallery of 59 background drawings for learning cards, each shown on a phone-shaped card it could fit: digits, tokens and pixels for AI; orbits, cells and a prism for science; growth curves, a pie chart and coins for money; neurons, a maze and an optical illusion for the mind; gears and an org chart for business; old maps and columns for history; a theater stage and music notes for culture; leaves, ocean and mountains for nature; a heartbeat line and a sleep chart for health; a crowd, a ballot box and a city for society; and textured backdrops in four colors each. Tap a card to open it full-screen and moving, like a vertical feed.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Nunito:wght@700;800&display=swap">
+<style>
+:root{color-scheme:dark;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;--serif:ui-serif,"New York",Newsreader,Georgia,serif;--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace;--round:ui-rounded,"SF Pro Rounded",Nunito,-apple-system,Inter,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:#000;color:#fff;font:16px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+main{max-width:1240px;margin:0 auto;padding:32px max(16px,4vw) 80px}
+h1{margin:0;font-size:clamp(34px,6vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.lead{margin:12px 0 0;font-size:17px;color:rgba(255,255,255,.8);max-width:60ch}
+.small{margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.55)}
+.scroll{display:flex;gap:8px;overflow-x:auto;margin:20px calc(-1 * max(16px,4vw)) 0;padding:0 max(16px,4vw) 4px;scrollbar-width:none}
+.scroll a{flex:none;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2)}
+section{margin-top:48px}
+h2{margin:0;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.gnote{margin:6px 0 0;font-size:15px;color:rgba(255,255,255,.6)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 16px;margin-top:16px}
+.tile{position:relative}
+.tw{position:relative;aspect-ratio:390/760;border-radius:20px;overflow:hidden;background:#111}
+.tc{position:absolute;left:0;top:0;width:390px;height:760px;transform:scale(var(--k,.4));transform-origin:0 0;pointer-events:none}
+.open{position:absolute;inset:0;border:0;background:none;border-radius:20px;padding:0}
+.minis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 2px}
+.mini{border:0;background:none;padding:0;display:grid;gap:3px;justify-items:center;font-size:11px;line-height:1.2;color:rgba(255,255,255,.62)}
+.mw{position:relative;display:block;width:100%;aspect-ratio:390/760;border-radius:8px;overflow:hidden;background:#111}
+.mc{position:absolute;left:0;top:0;display:block;width:390px;height:760px;transform:scale(var(--km,.1));transform-origin:0 0;pointer-events:none}
+.cap{display:grid;gap:1px;margin-top:9px;line-height:1.3}
+.cap b{font-size:15px;font-weight:600}
+.cap span{font-size:13px;color:rgba(255,255,255,.62)}
+.cap i{font-style:normal;font-size:13px;color:rgba(255,255,255,.42)}
+.tc .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.2)}
+.tc .note{display:none}
+
+.viewer{position:fixed;inset:0;z-index:50;background:#000}
+.stage{height:100%;display:grid;place-items:center;padding:16px}
+.phone{position:relative;width:min(390px,100%);height:min(844px,100%);border-radius:52px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #3a3a3e,0 0 0 10px #0d0d0f,0 0 0 11px #3a3a3e}
+@media(max-width:520px){.stage{padding:0}.phone{width:100%;height:100%;border-radius:0;box-shadow:none}}
+.feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.slot{height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.close{position:absolute;z-index:6;top:14px;left:14px;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;padding:0;background:rgba(0,0,0,.3)!important}
+.close svg{width:22px;height:22px}
+
+.card{position:relative;height:100%;overflow:hidden;background:var(--c);color:var(--t,#fff);isolation:isolate}
+.world{position:absolute;inset:-14% 0;overflow:hidden}
+.world>*{position:absolute}
+.world>svg,.paper,.paint,.sheen{inset:0;width:100%;height:100%}
+.scrim{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 36%,color-mix(in srgb,var(--c) 84%,transparent) 72%);pointer-events:none}
+.grain{position:absolute;inset:0;background-image:var(--noise);background-size:200px;opacity:var(--g,.1);pointer-events:none}
+.glass{background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.38),inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(0,0,0,.12),0 4px 18px rgba(0,0,0,.16)}
+.ink-dark .glass{background:rgba(255,255,255,.36)}
+.note{position:absolute;z-index:3;top:22px;left:50%;transform:translateX(-50%);margin:0;font-size:13px;font-weight:500;line-height:1.3;padding:5px 12px;border-radius:999px;border:1px dashed currentColor;white-space:nowrap;opacity:.88}
+.body{position:absolute;z-index:2;left:20px;right:20px;bottom:30px}
+.big{display:block;font-weight:800;font-size:var(--bs);line-height:.92;letter-spacing:-.04em;margin:0 0 20px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:6px 11px;border-radius:999px;margin-bottom:12px}
+.card h2{margin:0 80px 10px 0;font-size:27px;line-height:1.12;font-weight:700;letter-spacing:-.01em}
+.hook{margin:0 80px 16px 0;font-size:17px;line-height:1.42;opacity:.93}
+.hint{display:flex;align-items:center;gap:6px;margin:0;font-size:15px;font-weight:600}
+.hint svg{width:18px;height:18px}
+.rail{position:absolute;z-index:3;right:10px;bottom:48px;display:grid;gap:14px}
+.rb{display:grid;justify-items:center;gap:5px;border:0;background:none;font-size:12px;font-weight:600;padding:0}
+.ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center}
+.rb svg{width:25px;height:25px}
+.rb[data-act=more][aria-pressed=true] .ic{background:#ff375f;box-shadow:none;color:#fff}
+.rb[aria-pressed=true] path{fill:currentColor}
+.rb[data-act=save][aria-pressed=true] .ic{background:var(--t);color:var(--c);box-shadow:none}
+.rb[data-act=less][aria-pressed=true]{opacity:.45}
+.rb[data-act=less] path{fill:none}
+.pop{animation:pop .45s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+
+.numeric .big{font-family:var(--mono);font-weight:700;letter-spacing:-.06em}
+.editorial .big{font-weight:900;letter-spacing:-.05em}
+.archive .big,.archive h2,.gallery .big,.gallery h2{font-family:var(--serif)}
+.archive .big{font-weight:600;font-variant-numeric:oldstyle-nums;letter-spacing:-.02em}
+.archive h2,.gallery h2{font-weight:600;letter-spacing:0}
+.gallery .big{font-style:italic;font-weight:500;letter-spacing:-.02em}
+.soft .big,.soft h2{font-family:var(--round)}
+.soft .big{font-weight:800}
+
+.dg{font:500 15px var(--mono);fill:#e6edf3;fill-opacity:.16}
+.dg.hi{fill:#8fe3c0;fill-opacity:.62}
+.tok.on rect{fill:#8fe3c0;fill-opacity:.92}
+.tok.on .w{fill:#0d1117}
+.pp{fill-opacity:.26;transition:fill-opacity .4s}
+.pp.on{fill-opacity:.95}
+.win{fill-opacity:.12;transition:fill-opacity .5s}
+.win.on{fill-opacity:.95}
+.sweep{left:0;right:0;top:-26%;height:26%;background:linear-gradient(transparent,rgba(143,227,192,.1),transparent);animation:sweep 9s linear infinite}
+.giant{font:900 780px/.78 var(--sans);letter-spacing:-.06em;color:color-mix(in srgb,var(--c),#000 17%);right:-34%;top:2%}
+.paper{background:radial-gradient(ellipse 80% 70% at 50% 42%,transparent 55%,rgba(50,12,0,.38)),linear-gradient(90deg,transparent 46px,rgba(255,226,206,.4) 46px 47px,transparent 47px),repeating-linear-gradient(to bottom,transparent 0 29px,rgba(60,18,0,.2) 29px 30px)}
+.blob{border-radius:50%;background:radial-gradient(closest-side,var(--b),transparent);animation:drift var(--d) ease-in-out infinite alternate}
+.paint{background:radial-gradient(55% 40% at 22% 22%,#ffe28f,transparent 70%),radial-gradient(50% 38% at 82% 30%,#e3812f,transparent 72%),radial-gradient(65% 45% at 62% 60%,#8a6417,transparent 72%),radial-gradient(40% 30% at 14% 52%,#a3b36a,transparent 70%)}
+.sheen{background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.2) 50%,transparent 62%);animation:sheen 11s ease-in-out infinite;transform:translateX(-100%)}
+
+.an,.sweep,.blob,.sheen{animation-play-state:paused!important}
+.live .an,.live .sweep,.live .blob,.live .sheen{animation-play-state:running!important}
+@keyframes sweep{to{transform:translateY(520%)}}
+@keyframes drift{to{transform:translate(var(--dx),var(--dy)) scale(1.2)}}
+@keyframes sheen{to{transform:translateX(100%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes float{from{transform:translateY(-9px)}to{transform:translateY(9px)}}
+@keyframes flow{to{stroke-dashoffset:-210}}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes slide{0%,15%{transform:translate(0,0)}42%,58%{transform:translate(110px,-88px)}85%,100%{transform:translate(220px,-44px)}}
+@keyframes scan{from{transform:translateY(0)}to{transform:translateY(252px)}}
+@keyframes shimmer{from{opacity:.5}to{opacity:.9}}
+@keyframes draw{0%{stroke-dashoffset:100}70%,100%{stroke-dashoffset:0}}
+@keyframes lsway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes vote{0%{transform:translateY(-24px);opacity:0}15%{transform:translateY(-24px);opacity:1}70%{transform:translateY(64px);opacity:1}100%{transform:translateY(64px);opacity:0}}
+@keyframes osc{from{transform:rotate(-13deg)}to{transform:rotate(-23deg)}}
+@media(prefers-reduced-motion:reduce){.an,.sweep,.blob,.sheen,.pop{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Card drawings</h1>
+    <p class="lead">59 drawings, each on a card it could fit. The 26 marked new are batch 2, and the general backdrops now come in 4 colors each. Tap any card to see it full-screen and moving, then tell me which to keep, change or drop, by name.</p>
+    <p class="small">Most cards in the first batch are yours. Sample cards fill gaps where you have no matching card yet. The new ones are written in the simpler style. All samples are written from memory and won’t go into your feed.</p>
+    <nav class="scroll" id="nav" aria-label="Sections"></nav>
+  </header>
+  <div id="groups"></div>
+</main>
+<div class="viewer" id="viewer" hidden>
+  <div class="stage"><div class="phone">
+    <div class="feed" id="vfeed"></div>
+    <button class="close glass" id="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+  </div></div>
+</div>
+<script>
+{
+const CARDS = /*CARDS*/null;
+const TOPICS = /*TOPICS*/null;
+const FAM = {
+  tech: { c: '#24292F', look: 'numeric' }, business: { c: '#C2401F', look: 'editorial' }, science: { c: '#3A3F9E', look: '' },
+  money: { c: '#1F4FD1', look: '' }, mind: { c: '#B3245F', look: 'soft' }, culture: { c: '#F2B600', look: 'gallery', t: '#141414', dark: true },
+  history: { c: '#6B4423', look: '' }, society: { c: '#5C3BC2', look: '' }, health: { c: '#2F7D32', look: '' }, nature: { c: '#0F6E8C', look: '' },
+};
+const ACCENT = { business: '#FFC56B', money: '#7FE3FF', mind: '#FF9B5E', science: '#FFD27A', history: '#E9C27A', society: '#FF9BE0', tech: '#8FE3C0', health: '#D8F26B', culture: '#C93A22', nature: '#7CF0C9' };
+const G = [
+  { id: 'ai', h: 'AI and tech', items: [
+    { d: 'digits', name: 'Digits', fits: 'Numbers, results, benchmarks', card: 'artificial-intelligence-20261224125432-01' },
+    { d: 'network', name: 'Network', fits: 'Models, training, how AI works', card: 'artificial-intelligence-20261224121304-00' },
+    { d: 'signal', name: 'Signal', fits: 'Tests, detection, measurement', card: 'artificial-intelligence-20261224125432-00' },
+    { d: 'circuit', name: 'Circuit', fits: 'Chips, hardware, computing history', sample: { topic: 'Artificial intelligence', big: '1965', title: "Moore's 1965 prediction: twice the parts on a chip every year", hook: "In a 1965 magazine article, Gordon Moore predicted the number of components on a chip would double every year. In 1975 he revised it to every two years." } },
+    { d: 'tokens', name: 'Tokens', fits: 'Chatbots, language models, text', isNew: true, sample: { topic: 'Large language models', big: '¾', title: 'Chatbots read text in small pieces called tokens', hook: "A chatbot doesn't read words the way you do. It cuts text into small pieces called tokens. In English, one token is often about three quarters of a word." } },
+    { d: 'pixels', name: 'Pixels', fits: 'Image AI, vision, cameras', isNew: true, sample: { topic: 'Machine learning', big: '2012', title: '2012: the year computers got much better at seeing', hook: 'In 2012 a program called AlexNet won a contest to name what is in photos. It made far fewer mistakes than any rival, and it helped start the modern AI boom.' } },
+  ] },
+  { id: 'science', h: 'Science', items: [
+    { d: 'orbits', name: 'Orbits', fits: 'Space, astronomy, gravity', card: 'science-20261224121304-00' },
+    { d: 'helix', name: 'Helix', fits: 'Biology, genes, medicine', card: 'science-20261224125546-00' },
+    { d: 'waves', name: 'Waves', fits: 'Physics, quantum, light and sound', card: 'science-20261224125546-01' },
+    { d: 'molecule', name: 'Molecule', fits: 'Chemistry, materials', sample: { topic: 'Science', big: 'C₆H₆', title: "Kekulé's 1865 idea: benzene is a ring", hook: "In 1865 August Kekulé proposed that benzene's six carbon atoms form a closed ring. Years later he said the idea came to him in a daydream of a snake biting its tail." } },
+    { d: 'cells', name: 'Cells', fits: 'Cells, microbes, the body up close', isNew: true, sample: { topic: 'Biology', big: '1665', title: '1665: Robert Hooke named the cell after looking at cork', hook: 'Hooke looked at a thin slice of cork through a microscope. He saw rows of tiny boxes and called them cells, because they reminded him of small rooms.' } },
+    { d: 'prism', name: 'Prism', fits: 'Light, color, how we measure the sky', isNew: true, sample: { topic: 'Physics', big: '1666', title: 'Newton showed that white light is a mix of colors', hook: 'Around 1666 Isaac Newton sent sunlight through a glass prism, and it spread into a band of colors. He showed the colors were already in the sunlight, not made by the glass.' } },
+  ] },
+  { id: 'money', h: 'Money', items: [
+    { d: 'growth', name: 'Growth', fits: 'Compounding, returns, doubling', card: 'personal-finance-20261224130019-00' },
+    { d: 'fork', name: 'Fork', fits: 'Choices, trade-offs, costs', card: 'economics-20261224130003-00' },
+    { d: 'candles', name: 'Candles', fits: 'Markets, prices, crashes', sample: { topic: 'Economics', big: '22.6%', title: 'Black Monday, 1987: the Dow fell 22.6% in one day', hook: 'On October 19, 1987, the Dow Jones lost about 508 points in a single session. Markets around the world fell with it.' } },
+    { d: 'stacks', name: 'Stacks', fits: 'Saving, budgets, splitting money', sample: { topic: 'Personal finance', big: '50/30/20', title: 'The 50/30/20 budget split comes from a 2005 book', hook: 'Elizabeth Warren and Amelia Warren Tyagi popularized it in All Your Worth: half of after-tax income to needs, 30% to wants, 20% to savings.' } },
+    { d: 'pie', name: 'Pie', fits: 'Shares, spending, where money goes', isNew: true, sample: { topic: 'Personal finance', big: '⅓', title: 'Housing takes about a third of US household spending', hook: 'A US government survey tracks what households spend money on. Housing, which covers rent or mortgage, bills and upkeep, is the biggest slice: about 33 cents of every dollar.' } },
+    { d: 'exchange', name: 'Exchange', fits: 'Currencies, trade, money history', isNew: true, sample: { topic: 'History of money', big: '1971', title: '1971: the US dollar stopped being tied to gold', hook: 'Before 1971, other governments could swap US dollars for gold at a fixed price. President Nixon ended that. Since then, most currencies go up and down against each other every day.' } },
+  ] },
+  { id: 'mind', h: 'Mind', items: [
+    { d: 'soft', name: 'Soft', fits: 'Feelings, behavior, any mind card', card: 'psychology-20261224130207-00' },
+    { d: 'neurons', name: 'Neurons', fits: 'Learning, memory, the brain', sample: { topic: 'Learning how to learn', big: '1885', title: 'Ebbinghaus measured his own forgetting in 1885', hook: 'Hermann Ebbinghaus memorized lists of nonsense syllables and retested himself after set delays. His 1885 book charted how fast memory fades without review.' } },
+    { d: 'bubbles', name: 'Bubbles', fits: 'Conversation, communication', sample: { topic: 'Communication', big: '7%', title: "The \u201c7% words\u201d rule only covers feelings", hook: "Albert Mehrabian's 1960s studies looked at single words that conveyed liking or disliking. He says the 7/38/55 split does not apply to ordinary conversation." } },
+    { d: 'circles', name: 'Circles', fits: 'Relationships, groups, social life', sample: { topic: 'Psychology', big: '150', title: "Dunbar's circles: about 5, 15, 50 and 150 people", hook: "Robin Dunbar's research suggests relationships come in layers that grow about threefold: roughly 5 close people, then 15, 50 and 150." } },
+    { d: 'maze', name: 'Maze', fits: 'Decisions, choices, problem solving', isNew: true, sample: { topic: 'Decision making', big: '24', title: 'More jam choices drew a crowd but sold less jam', hook: 'In a 2000 study, shoppers saw either 6 or 24 jams. More people stopped at the big display, but far more bought at the small one. Later studies found the effect is often weaker.' } },
+    { d: 'illusion', name: 'Illusion', fits: 'Perception, biases, how the brain is fooled', isNew: true, sample: { topic: 'Psychology', big: '1889', title: 'Two lines, same length: the arrows fool your eyes', hook: 'In 1889 Franz Müller-Lyer drew two equal lines, one with arrow tips pointing out and one with tips pointing in. Most people see one as longer, even after they measure them.' } },
+  ] },
+  { id: 'business', h: 'Business', items: [
+    { d: 'letter', name: 'Letter', fits: 'Ideas with a name or acronym', card: 'negotiation-20261224125909-00' },
+    { d: 'flow', name: 'Flow', fits: 'Processes, operations, queues', card: 'business-operations-20261224125323-00' },
+    { d: 'bottleneck', name: 'Bottleneck', fits: 'Constraints, limits, capacity', card: 'business-operations-20261224125323-01' },
+    { d: 'tree', name: 'Tree', fits: 'Teams, management, structure', card: 'management-20261224125723-00' },
+    { d: 'balance', name: 'Balance', fits: 'Trade-offs, two sides, deals', card: 'leadership-20261224125802-00' },
+    { d: 'gears', name: 'Gears', fits: 'Systems, rules, parts working together', isNew: true, card: 'business-rules-20261224130108-00' },
+  ] },
+  { id: 'history', h: 'History content', note: 'For any card about the past, in any topic. It keeps the topic\'s color.', look: 'archive', items: [
+    { d: 'stamp', name: 'Stamp', fits: 'Origins, a dated event', card: 'business-operations-20261224121304-00' },
+    { d: 'timeline', name: 'Timeline', fits: "A year in context: it marks the card's own year", sample: { topic: 'Business operations', big: '1974', title: 'The first barcode scan was a pack of gum, in 1974', hook: "On June 26, 1974, a cashier in Troy, Ohio, scanned a pack of Wrigley's Juicy Fruit. That pack is now at the Smithsonian." } },
+    { d: 'engraving', name: 'Engraving', fits: 'Money history, old institutions', sample: { topic: 'Economics', big: '1776', title: "Adam Smith's pin factory: 10 workers, 48,000 pins a day", hook: "In The Wealth of Nations, Smith described ten workers splitting pin-making into about eighteen steps. Together they made about 48,000 pins a day." } },
+    { d: 'map', name: 'Map', fits: 'Trade routes, voyages, exploration', isNew: true, sample: { topic: 'Stock market', big: '1602', title: '1602: the trading company that sold shares to anyone', hook: 'The Dutch East India Company sent ships to Asia for spices. To pay for the trips, it let ordinary people buy small parts of the company, called shares. It is often called the first company to sell shares to the public.' } },
+    { d: 'column', name: 'Column', fits: 'Ancient times, law, government', isNew: true, sample: { topic: 'Law basics', big: '450 BC', title: "Rome's first written laws were put up for all to see", hook: "Around 450 BC, Rome wrote its basic laws on twelve tablets and set them up in the Forum, the city's main square. That way anyone could check the rules, not only the nobles who ran the courts." } },
+  ] },
+  { id: 'culture', h: 'Culture', items: [
+    { d: 'painted', name: 'Painted', fits: 'Art, painting, museums', sample: { topic: 'General culture', big: '1911', title: 'The 1911 theft that made the Mona Lisa famous', hook: 'In August 1911 a former Louvre worker walked out with the painting. It stayed missing for more than two years, and the press coverage helped turn it into the best-known painting in the world.' } },
+    { d: 'stage', name: 'Stage', fits: 'Theatre, film, performance', isNew: true, sample: { topic: 'Theatre', big: '1599', title: "Shakespeare's Globe was built from an older theater", hook: "At the end of 1598, Shakespeare's company took apart a London playhouse whose land lease had run out. They carried its timber across the Thames and in 1599 used it to build the Globe." } },
+    { d: 'notes', name: 'Notes', fits: 'Music, sound, rhythm', isNew: true, sample: { topic: 'Music theory', big: '440', title: 'Why orchestras tune to the note A at 440', hook: 'A note is a sound that shakes the air a set number of times each second. In 1939 an international meeting agreed that the A above middle C should be 440 times a second.' } },
+  ] },
+  { id: 'nature', h: 'Nature', items: [
+    { d: 'leaves', name: 'Leaves', fits: 'Plants, trees, forests', isNew: true, sample: { topic: 'Plants', big: 'Fall', title: 'Autumn colors were hiding in the leaves all summer', hook: 'Leaves look green because of chlorophyll. In autumn the tree stops making it, and yellows and oranges that were there all along show through. Reds are new: some trees make them in the fall.' } },
+    { d: 'ocean', name: 'Ocean', fits: 'Oceans, water, weather', isNew: true, sample: { topic: 'Deep sea', big: '11 km', title: "The ocean's deepest point is deeper than Everest is tall", hook: 'The Challenger Deep in the Pacific is about 11,000 meters down. Put Mount Everest at the bottom, and its peak would still be under about 2 kilometers of water.' } },
+    { d: 'mountains', name: 'Mountains', fits: 'Mountains, geology, landscapes', isNew: true, sample: { topic: 'Mountains', big: '50M', title: 'The Himalayas are still being pushed up', hook: 'About 50 million years ago, the land that is now India ran into Asia. That slow crash pushed up the Himalayas, and it is still going on, a few millimeters a year.' } },
+  ] },
+  { id: 'health', h: 'Health', items: [
+    { d: 'pulse', name: 'Pulse', fits: 'Heart, fitness, vital signs', isNew: true, sample: { topic: 'Heart health', big: '60-100', title: 'A normal resting heart beats 60 to 100 times a minute', hook: 'For most adults sitting still, 60 to 100 beats a minute is normal. Very fit people are often lower, because their heart pumps more blood with each beat.' } },
+    { d: 'sleep', name: 'Sleep', fits: 'Sleep, rest, body clocks', isNew: true, sample: { topic: 'Health', big: '90 min', title: 'Sleep comes in cycles of about 90 minutes', hook: 'Sleep is not one long block. Each night you go through light sleep, deep sleep and dream sleep in cycles of roughly 90 minutes, about four to six times.' } },
+    { d: 'plate', name: 'Plate', fits: 'Food, nutrition, diets', isNew: true, sample: { topic: 'Nutrition', big: '½', title: 'MyPlate: half your plate is fruit and vegetables', hook: 'In 2011 the US government replaced its food pyramid with a simple plate. Half of it is fruits and vegetables, the rest is grains and protein, with dairy on the side.' } },
+  ] },
+  { id: 'society', h: 'Society', items: [
+    { d: 'crowd', name: 'Crowd', fits: 'Population, surveys, groups of people', isNew: true, sample: { topic: 'Demographics', big: '8 bn', title: 'The world passed 8 billion people in 2022', hook: 'The United Nations picked November 15, 2022 as the day the world reached 8 billion people. It had passed 7 billion only about 11 years earlier.' } },
+    { d: 'ballot', name: 'Ballot', fits: 'Votes, elections, democracy', isNew: true, sample: { topic: 'Voting systems', big: '1856', title: 'The secret ballot started in Australia in 1856', hook: 'Many people used to vote out loud or in public, so bosses and landlords could see their choice. In 1856 two Australian colonies started printed ballots filled in privately.' } },
+    { d: 'city', name: 'City', fits: 'Cities, housing, how places are built', isNew: true, sample: { topic: 'Urban planning', big: '2007', title: 'Since about 2007, most people live in cities', hook: 'For most of history, almost everyone lived in the countryside. The United Nations estimates that around 2007, people in cities became the majority for the first time.' } },
+  ] },
+  { id: 'general', h: 'General backdrops', note: 'For cards no drawing fits. Each comes in 4 colors: the topic\'s own tone, an accent, chrome and glass. The card stays in its topic color. Tap a color to open it.', variants: true, items: [
+    { d: 'orbs', name: 'Orbs', card: 'leadership-20261224125802-01' },
+    { d: 'coil', name: 'Coil', card: 'business-rules-20261224130108-00' },
+    { d: 'folds', name: 'Folds', card: 'management-20261224125723-01' },
+    { d: 'topo', name: 'Topo', card: 'psychology-20261224130207-00' },
+    { d: 'halftone', name: 'Halftone', card: 'artificial-intelligence-20261224125432-00' },
+    { d: 'moire', name: 'Moiré', card: 'personal-finance-20261224130019-00' },
+    { d: 'chrome', name: 'Chrome', card: 'artificial-intelligence-20261224121304-00' },
+    { d: 'bands', name: 'Bands', card: 'science-20261224121304-00' },
+    { d: 'glass', name: 'Glass', isNew: true, card: 'management-20261224125723-00' },
+    { d: 'ribbon', name: 'Ribbon', isNew: true, card: 'negotiation-20261224125909-00' },
+    { d: 'cubes', name: 'Cubes', isNew: true, card: 'science-20261224125546-00' },
+    { d: 'dunes', name: 'Dunes', isNew: true, card: 'economics-20261224130003-00' },
+  ] },
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+const rng = s => { let h = 1779033703 ^ s.length; for (const ch of s) { h = Math.imul(h ^ ch.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19; } return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; };
+let U = 0; const uid = () => 'u' + (U++);
+const S = inner => `<svg viewBox="0 -118 390 1080" preserveAspectRatio="xMidYMin slice">${inner}</svg>`;
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = rgb(a), B = rgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const lt = (c, t) => mix(c, '#ffffff', t), dk = (c, t) => mix(c, '#000000', t);
+const f1 = n => n.toFixed(1);
+const SERIF = "ui-serif,'New York',Newsreader,Georgia,serif";
+const year = c => /^\d{4}$/.test(c.big) ? +c.big : null;
+
+// ---------- drawings: each returns the card's background, in a 390 x 844 frame ----------
+const D = {};
+D.digits = (c, r) => {
+  let t = '';
+  for (let y = 0; y < 37; y++) for (let x = 0; x < 13; x++) t += `<text class="dg${r() < .09 ? ' hi' : ''}" x="${14 + x * 30}" y="${-96 + y * 27.5}">${r() * 10 | 0}</text>`;
+  return S(t) + '<div class="sweep"></div>';
+};
+D.network = (c, r) => {
+  const L = [[56, 4], [148, 6], [240, 6], [332, 3]].map(([x, n]) => Array.from({ length: n }, (_, i) => [x, 130 + (i + .5) * 300 / n]));
+  let e = '', p = ''; const E = [];
+  for (let l = 0; l < 3; l++) for (const a of L[l]) for (const b of L[l + 1]) if (r() < .72) { e += `M${a[0]} ${f1(a[1])}L${b[0]} ${f1(b[1])}`; E.push([a, b]); }
+  for (let i = 0; i < 10; i++) { const [a, b] = E[r() * E.length | 0], o = r(); p += `<circle class="pulse" r="3.5" fill="#8fe3c0" data-x1="${a[0]}" data-y1="${f1(a[1])}" data-x2="${b[0]}" data-y2="${f1(b[1])}" data-o="${o.toFixed(3)}" cx="${f1(a[0] + (b[0] - a[0]) * o)}" cy="${f1(a[1] + (b[1] - a[1]) * o)}" opacity="${Math.sin(o * Math.PI).toFixed(2)}"/>`; }
+  const n = L.flat().map(([x, y]) => `<circle cx="${x}" cy="${f1(y)}" r="7.5" fill="${c.c}" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><circle cx="${x}" cy="${f1(y)}" r="2.6" fill="#fff" fill-opacity=".85"/>`).join('');
+  return S(`<path d="${e}" stroke="#fff" stroke-opacity=".14" fill="none"/>${p}${n}`);
+};
+D.signal = (c, r) => {
+  const w = (base, amp, kmax) => { const ph = Array.from({ length: kmax }, () => r() * 6.283); let d = ''; for (let x = 0; x <= 780; x += 3) { let y = base; for (let k = 1; k <= kmax; k++) y += amp / k * Math.sin(6.283 * k * 2 * x / 390 + ph[k - 1]); d += (x ? 'L' : 'M') + x + ' ' + f1(y); } return d; };
+  let grid = ''; for (let i = 0; i <= 10; i++) grid += `M${i * 39} 100V420`; for (let j = 0; j <= 8; j++) grid += `M0 ${100 + j * 40}H390`;
+  return S(`<path d="${grid}" stroke="#fff" stroke-opacity=".06"/><g class="tk"><path d="${w(190, 20, 8)}" stroke="#fff" stroke-opacity=".25" stroke-width="1.5" fill="none"/><path d="${w(260, 34, 12)}" stroke="#8fe3c0" stroke-opacity=".9" stroke-width="2.2" fill="none"/><path d="${w(340, 15, 6)}" stroke="#fff" stroke-opacity=".18" stroke-width="1.5" fill="none"/></g>`);
+};
+D.circuit = (c, r) => {
+  const cx = 250, cy = 250, h = 50; let tr = '', fl = '', vias = '';
+  for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) for (let i = 0; i < 5; i++) {
+    const o = -36 + i * 18;
+    let x = cx + dx * h + (dy ? o : 0), y = cy + dy * h + (dx ? o : 0);
+    const L1 = 12 + r() * 36, dg = (r() < .5 ? -1 : 1) * (10 + r() * 28), L2 = dy > 0 ? 16 + r() * 40 : 40 + r() * 120;
+    let d = `M${x} ${y}`; x += dx * L1; y += dy * L1; d += `L${f1(x)} ${f1(y)}`;
+    x += dx * Math.abs(dg) + (dy ? dg : 0); y += dy * Math.abs(dg) + (dx ? dg : 0); d += `L${f1(x)} ${f1(y)}`;
+    x += dx * L2; y += dy * L2; d += `L${f1(x)} ${f1(y)}`;
+    tr += `<path d="${d}"/>`;
+    fl += `<path class="an" d="${d}" style="animation:flow ${(2.5 + r() * 3).toFixed(1)}s linear ${(-r() * 5).toFixed(1)}s infinite"/>`;
+    vias += `<circle cx="${f1(x)}" cy="${f1(y)}" r="4" fill="${c.c}" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>`;
+  }
+  return S(`<g fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.6">${tr}</g><g fill="none" stroke="#8fe3c0" stroke-width="2.4" stroke-dasharray="8 202" stroke-linecap="round">${fl}</g>${vias}<rect x="${cx - h}" y="${cy - h}" width="${2 * h}" height="${2 * h}" rx="12" fill="${lt(c.c, .08)}" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><rect x="${cx - h + 16}" y="${cy - h + 16}" width="${2 * h - 32}" height="${2 * h - 32}" rx="6" fill="#fff" fill-opacity=".08"/>`);
+};
+D.orbits = (c, r) => {
+  const id = uid(), cx = 282, cy = 240;
+  const orbits = [74, 132, 196].map((rx, i) => { const a = r() * 6.28; return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${f1(rx * .36)}" fill="none" stroke="#fff" stroke-opacity=".28"/><circle class="bd" data-rx="${rx}" data-s="${[.00062, .00034, .0002][i]}" data-a="${a.toFixed(2)}" r="${[4, 5.5, 3.5][i]}" fill="#fff" cx="${f1(cx + rx * Math.cos(a))}" cy="${f1(cy + rx * .36 * Math.sin(a))}"/>`; }).join('');
+  return S(`<defs><pattern id="${id}" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="1.3" fill="#fff" fill-opacity=".24"/></pattern><radialGradient id="${id}g"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".25" stop-color="#cfd6ff" stop-opacity=".5"/><stop offset="1" stop-color="#cfd6ff" stop-opacity="0"/></radialGradient></defs><rect y="-118" width="390" height="1080" fill="url(#${id})"/><circle cx="${cx}" cy="${cy}" r="46" fill="url(#${id}g)"/><g transform="rotate(-20 ${cx} ${cy})">${orbits}</g>`);
+};
+const helixAt = phi => { let a = '', b = ''; for (let x = 0; x <= 390; x += 5) { const s = Math.sin(.042 * x + phi); a += (x ? 'L' : 'M') + x + ' ' + f1(250 - 60 * s); b += (x ? 'L' : 'M') + x + ' ' + f1(250 + 60 * s); } return [a, b]; };
+D.helix = (c, r) => {
+  const phi = r() * 6.28, [a, b] = helixAt(phi); let rg = '';
+  for (let x = 8; x <= 384; x += 13) { const s = Math.sin(.042 * x + phi), z = Math.cos(.042 * x + phi); rg += `<line class="rung" data-x="${x}" x1="${x}" x2="${x}" y1="${f1(250 - 60 * s)}" y2="${f1(250 + 60 * s)}" stroke-opacity="${(.16 + .32 * Math.abs(z)).toFixed(2)}"/>`; }
+  return S(`<g class="hx" data-phi="${phi.toFixed(3)}" transform="rotate(-24 195 250)"><g stroke="#fff" stroke-width="2.5" stroke-linecap="round">${rg}</g><path class="s1" d="${a}" fill="none" stroke="#fff" stroke-opacity=".88" stroke-width="3.5" stroke-linecap="round"/><path class="s2" d="${b}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round"/></g>`);
+};
+const wavesAt = t => { let a = '', b = '', e = ''; for (let x = 0; x <= 226; x += 3) { const y = 200 + 54 * Math.sin(.09 * x - t) * Math.min(1, x / 70); a += (x ? 'L' : 'M') + x + ' ' + f1(y); e += (x ? 'L' : 'M') + x + ' ' + f1(200 + 30 * Math.sin(.09 * x - t + 1.3) * Math.min(1, x / 70)); } for (let x = 240; x <= 390; x += 3) b += (x > 240 ? 'L' : 'M') + x + ' ' + f1(200 + 15 * Math.sin(.09 * x - t)); return [a, b, e]; };
+D.waves = () => {
+  const [a, b, e] = wavesAt(0);
+  return S(`<path d="M0 200H390" stroke="#fff" stroke-opacity=".12" stroke-dasharray="3 6"/><rect x="226" y="96" width="14" height="208" rx="3" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-opacity=".45"/><path class="w3" d="${e}" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".25"/><path class="w1" d="${a}" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".92"/><path class="w2" d="${b}" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".92"/>`);
+};
+D.molecule = (c, r) => {
+  const cx = 262, cy = 236, R = 70, id = uid(), hid = uid();
+  const C = Array.from({ length: 6 }, (_, i) => { const a = (30 + 60 * i) * Math.PI / 180; return [cx + R * Math.cos(a), cy + R * Math.sin(a), a]; });
+  let bonds = '', atoms = '';
+  C.forEach(([x, y, a], i) => {
+    const [x2, y2] = C[(i + 1) % 6];
+    bonds += `<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x2)}" y2="${f1(y2)}" stroke-width="5"/>`;
+    if (i % 2 === 0) { const k = .78; bonds += `<line x1="${f1(cx + (x - cx) * k)}" y1="${f1(cy + (y - cy) * k)}" x2="${f1(cx + (x2 - cx) * k)}" y2="${f1(cy + (y2 - cy) * k)}" stroke-width="3.5"/>`; }
+    const hx = cx + (R + 48) * Math.cos(a), hy = cy + (R + 48) * Math.sin(a);
+    bonds += `<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(hx)}" y2="${f1(hy)}" stroke-width="3.5"/>`;
+    atoms += `<circle cx="${f1(hx)}" cy="${f1(hy)}" r="10" fill="url(#${hid})"/>`;
+  });
+  C.forEach(([x, y]) => { atoms += `<circle cx="${f1(x)}" cy="${f1(y)}" r="17" fill="url(#${id})"/>`; });
+  return S(`<defs><radialGradient id="${id}" cx=".35" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="${lt(c.c, .5)}"/><stop offset="1" stop-color="${dk(c.c, .35)}"/></radialGradient><radialGradient id="${hid}" cx=".35" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${lt(c.c, .78)}"/><stop offset="1" stop-color="${lt(c.c, .2)}"/></radialGradient></defs><g class="an" style="transform-box:fill-box;transform-origin:center;animation:sway 10s ease-in-out infinite alternate"><g stroke="#fff" stroke-opacity=".6" stroke-linecap="round">${bonds}</g>${atoms}</g>`);
+};
+D.growth = (c, r) => {
+  const id = uid();
+  const walk = (base, amp) => { const ph = Array.from({ length: 10 }, () => r() * 6.283); let d = ''; for (let x = 0; x <= 780; x += 5) { let y = base; for (let k = 1; k <= 10; k++) y += amp / k ** .85 * Math.sin(6.283 * k * x / 390 + ph[k - 1]); d += (x ? 'L' : 'M') + x + ' ' + f1(y); } return d; };
+  const grid = Array.from({ length: 20 }, (_, i) => `<path d="M0 ${42 * i + 21}H390" stroke="#fff" stroke-opacity=".07"/>`).join('');
+  const Y = t => 380 - 180 * (2 ** t - 1) / 15;
+  let curve = ''; for (let x = 170; x <= 366; x += 3) curve += (x > 170 ? 'L' : 'M') + x + ' ' + f1(Y(4 * (x - 170) / 196));
+  const dots = [0, 1, 2, 3, 4].map(n => { const x = 170 + 49 * n, y = Y(n); return `<circle cx="${x}" cy="${f1(y)}" r="4.5" fill="#fff"/>${n ? `<text x="${x - 8}" y="${f1(y - 14)}" fill="#fff" fill-opacity=".75" font-size="13" font-weight="600" font-family="-apple-system,Inter,sans-serif">×${2 ** n}</text>` : ''}`; }).join('');
+  return S(`<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${grid}<g class="tk"><path d="${walk(250, 24)}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/><path d="${walk(330, 18)}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.5"/></g><path d="${curve}L366 400L170 400Z" fill="url(#${id})"/><path d="${curve}" fill="none" stroke="#fff" stroke-width="2.5"/>${dots}`);
+};
+D.fork = (c) => {
+  const s = 'M60 320 C 100 290, 140 250, 180 220', ends = [[346, 70, 'C 230 160, 280 100, 346 70'], [376, 180, 'C 250 200, 310 180, 376 180'], [256, 40, 'C 190 150, 220 80, 256 40'], [382, 280, 'C 260 240, 320 270, 382 280']];
+  const st = [['#fff', 1, 3, ''], ['#fff', .58, 2.5, '10 8'], ['#fff', .24, 2, '2 8'], ['#fff', .24, 2, '2 8']];
+  let p = '', dots = '';
+  ends.forEach(([x, y, d], i) => { const [col, o, w, da] = st[i]; p += `<path d="M180 220 ${d}" stroke="${col}" stroke-opacity="${o}" stroke-width="${w}"${da ? ` stroke-dasharray="${da}"` : ''}/>`; dots += `<circle cx="${x}" cy="${y}" r="${[7, 6, 4, 4][i]}" fill="#fff" fill-opacity="${[1, .6, .3, .3][i]}"/>`; });
+  return S(`<g fill="none" stroke-linecap="round"><path d="${s}" stroke="#fff" stroke-width="3"/>${p}<path class="an" d="${s} ${ends[0][2]}" stroke="#ffd66b" stroke-width="5" stroke-dasharray="14 196" style="animation:flow 4s linear infinite"/></g><circle cx="60" cy="320" r="6" fill="#fff"/><circle cx="180" cy="220" r="5" fill="#fff"/>${dots}`);
+};
+D.candles = (c, r) => {
+  let p = 0; const P = [];
+  for (let i = 0; i < 20; i++) { const o = p, cl = p + (r() - .45) * 18; P.push([o, cl, Math.max(o, cl) + r() * 8, Math.min(o, cl) - r() * 8]); p = cl; }
+  const all = P.flat(), mn = Math.min(...all), mx = Math.max(...all), Y = v => 380 - (v - mn) / (mx - mn) * 250;
+  let g = '', ma = '';
+  P.forEach(([o, cl, hi, lo], i) => { const x = 30 + i * 17.5, up = cl >= o; g += `<line x1="${x}" x2="${x}" y1="${f1(Y(hi))}" y2="${f1(Y(lo))}" stroke="#fff" stroke-opacity=".5"/><rect x="${x - 4.5}" y="${f1(Y(Math.max(o, cl)))}" width="9" height="${f1(Math.max(2, Math.abs(Y(o) - Y(cl))))}" rx="1.5" fill="${up ? '#fff' : c.c}" fill-opacity="${up ? .8 : 1}" stroke="#fff" stroke-opacity="${up ? 0 : .75}"/>`; const avg = P.slice(Math.max(0, i - 3), i + 1).reduce((s, q) => s + q[1], 0) / Math.min(i + 1, 4); ma += (i ? 'L' : 'M') + x + ' ' + f1(Y(avg)); });
+  let grid = ''; for (let j = 0; j < 7; j++) grid += `M0 ${130 + j * 42}H390`;
+  return S(`<path d="${grid}" stroke="#fff" stroke-opacity=".07"/><path d="${ma}" fill="none" stroke="#ffd66b" stroke-opacity=".7" stroke-width="2"/>${g}`);
+};
+D.stacks = (c, r) => {
+  const id = uid(), sh = uid();
+  const coin = (x, y) => `<path d="M${x - 30} ${y} v8 a30 9 0 0 0 60 0 v-8" fill="url(#${id})"/><ellipse cx="${x}" cy="${y}" rx="30" ry="9" fill="#eef1f6" stroke="#b9c2d3"/>`;
+  const stack = (x, n) => { let s = `<ellipse cx="${x}" cy="374" rx="44" ry="10" fill="url(#${sh})"/>`; for (let i = 0; i < n; i++) s += coin(x, 358 - i * 9); return s; };
+  return S(`<defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#8d98ad"/><stop offset=".45" stop-color="#e6eaf1"/><stop offset="1" stop-color="#7c879c"/></linearGradient><radialGradient id="${sh}"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>${stack(196, 10)}${stack(266, 6)}${stack(336, 4)}<g class="an" style="transform-box:fill-box;transform-origin:center;animation:float 3.6s ease-in-out infinite alternate"><g transform="rotate(-18 300 190)">${coin(300, 186)}</g></g>`);
+};
+D.soft = (c, r) => ['#ff7aa2', '#7b2fd6', '#ff9b5e', '#4a0d3b'].map(b => { const s = 300 + r() * 260; return `<div class="blob" style="--b:${b};--d:${(16 + r() * 12).toFixed(1)}s;--dx:${(r() * 140 - 70) | 0}px;--dy:${(r() * 160 - 80) | 0}px;width:${s | 0}px;height:${s | 0}px;left:${(r() * 300 - 150) | 0}px;top:${(r() * 520 - 40) | 0}px"></div>`; }).join('');
+D.neurons = (c, r) => {
+  const so = [[96, 170], [300, 230], [168, 360]], gid = uid(); let den = '', ax = '', sp = '', cells = '';
+  const branch = (x, y, a, len, w, d) => { if (d > 3) return; const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len; den += `<path d="M${f1(x)} ${f1(y)}Q${f1(x + Math.cos(a + .3) * len * .5)} ${f1(y + Math.sin(a + .3) * len * .5)} ${f1(x2)} ${f1(y2)}" stroke-width="${w.toFixed(1)}"/>`; branch(x2, y2, a - .45 - r() * .3, len * .68, w * .65, d + 1); branch(x2, y2, a + .45 + r() * .3, len * .68, w * .65, d + 1); };
+  so.forEach(([x, y]) => { for (let k = 0; k < 5; k++) branch(x, y, k * 1.256 + r() * .6, 32 + r() * 14, 3, 1); cells += `<circle cx="${x}" cy="${y}" r="34" fill="url(#${gid})"/><circle cx="${x}" cy="${y}" r="11" fill="${lt(c.c, .5)}" stroke="#fff" stroke-width="2"/>`; });
+  [[0, 1], [1, 2]].forEach(([i, j]) => { const [x0, y0] = so[i], [x1, y1] = so[j], aid = uid(); const d = `M${x0} ${y0} C ${x0 + 90} ${y0 - 50}, ${x1 - 100} ${y1 + 40}, ${x1} ${y1}`; ax += `<path id="${aid}" d="${d}" stroke-width="2.5"/>`; sp += `<circle class="spark" data-path="${aid}" data-o="${r().toFixed(3)}" r="4.5" fill="#fff" cx="${x0}" cy="${y0}"/>`; });
+  return S(`<defs><radialGradient id="${gid}"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><g fill="none" stroke="#fff" stroke-opacity=".4" stroke-linecap="round">${den}${ax}</g>${cells}${sp}`);
+};
+D.bubbles = () => {
+  const gid = uid();
+  const B = (x, y, w, h, side, dur, inner) => { const tx = side < 0 ? x + 30 : x + w - 30; return `<g class="an" style="transform-box:fill-box;transform-origin:center;animation:float ${dur}s ease-in-out ${-dur / 2}s infinite alternate"><path d="M${tx - 11} ${y + h - 3}L${tx + side * 16} ${y + h + 18}L${tx + 11} ${y + h - 3}Z" fill="#fff" fill-opacity=".2"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${f1(h / 2.3)}" fill="url(#${gid})" stroke="#fff" stroke-opacity=".42"/>${inner}</g>`; };
+  const bars = (x, y, ws) => ws.map((w, i) => `<rect x="${x}" y="${y + i * 16}" width="${w}" height="7" rx="3.5" fill="#fff" fill-opacity="${i ? .3 : .55}"/>`).join('');
+  const dots = (x, y) => [0, 1, 2].map(i => `<circle class="an" cx="${x + i * 18}" cy="${y}" r="5" fill="#fff" style="animation:blink 1.2s ease-in-out ${(i * .2).toFixed(1)}s infinite"/>`).join('');
+  return S(`<defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs>${B(150, 116, 210, 88, -1, 5.5, bars(176, 140, [140, 96, 120]))}${B(40, 236, 170, 70, 1, 6.5, bars(64, 258, [110, 70]))}${B(226, 318, 122, 56, -1, 4.8, dots(268, 346))}`);
+};
+D.circles = () => {
+  const cx = 262, cy = 236; let s = '';
+  [[30, 5, 5], [66, 15, 3.6], [106, 50, 2.5], [152, 150, 1.7]].forEach(([R, n, dr], i) => {
+    let dots = ''; for (let k = 0; k < n; k++) { const a = k / n * 6.283 + i; dots += `<circle cx="${f1(R * Math.cos(a))}" cy="${f1(R * Math.sin(a))}" r="${dr}"/>`; }
+    s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#fff" stroke-opacity=".14"/><g transform="translate(${cx} ${cy})"><g class="an" fill="#fff" fill-opacity="${(.92 - i * .15).toFixed(2)}" style="animation:spin ${60 + i * 40}s linear infinite${i % 2 ? ' reverse' : ''}">${dots}</g></g>`;
+  });
+  return S(`${s}<circle cx="${cx}" cy="${cy}" r="9" fill="#fff"/>`);
+};
+D.letter = c => `<span class="giant">${esc(c.big[0])}</span>`;
+D.flow = (c, r) => {
+  const top = 110; let s = '';
+  [44, 154, 264].forEach((x, i) => {
+    s += `<rect x="${x}" y="${top}" width="56" height="7" rx="3.5" fill="#fff" fill-opacity=".55"/>`;
+    if (i) s += `<path d="M${x - 12} ${top - 8}V${top + 230}" stroke="#fff" stroke-opacity=".12"/>`;
+    for (let k = 0; k < [3, 1, 2][i]; k++) { const y = top + 22 + k * 44; s += `<rect x="${x}" y="${y}" width="86" height="34" rx="9" fill="#fff" fill-opacity=".13" stroke="#fff" stroke-opacity=".3"/><rect x="${x + 10}" y="${y + 10}" width="${30 + r() * 36 | 0}" height="5" rx="2.5" fill="#fff" fill-opacity=".45"/><rect x="${x + 10}" y="${y + 21}" width="${18 + r() * 22 | 0}" height="5" rx="2.5" fill="#fff" fill-opacity=".25"/>`; }
+  });
+  const y = top + 22 + 3 * 44;
+  return S(`${s}<g class="an" style="animation:slide 8s ease-in-out infinite"><rect x="44" y="${y}" width="86" height="34" rx="9" fill="#fff" fill-opacity=".88"/><rect x="54" y="${y + 10}" width="52" height="5" rx="2.5" fill="${c.c}" fill-opacity=".7"/><rect x="54" y="${y + 21}" width="30" height="5" rx="2.5" fill="${c.c}" fill-opacity=".45"/></g>`);
+};
+const NECK = (() => { const w = x => x < 230 ? 34 + 116 * Math.min(1, (230 - x) / 120) ** 1.5 : 34 + 56 * Math.min(1, (x - 230) / 100) ** 1.5; const cum = [0]; for (let x = 1; x <= 390; x++) cum.push(cum[x - 1] + w(x)); const inv = []; let x = 0; for (let j = 0; j <= 200; j++) { const g = cum[390] * j / 200; while (x < 390 && cum[x] < g) x++; inv.push(x); } return { w, inv }; })();
+D.bottleneck = (c, r) => {
+  const T = [], B = [];
+  for (let x = 0; x <= 390; x += 5) { const h = NECK.w(x) / 2; T.push(`${x} ${f1(240 - h)}`); B.push(`${x} ${f1(240 + h)}`); }
+  let p = ''; for (let i = 0; i < 80; i++) { const o = r(), v = r() * .84 - .42, x = NECK.inv[o * 200 | 0]; p += `<circle class="pt" data-o="${o.toFixed(3)}" data-v="${v.toFixed(3)}" cx="${x}" cy="${f1(240 + v * NECK.w(x))}" r="3"/>`; }
+  return S(`<path d="M${T.join('L')}L${[...B].reverse().join('L')}Z" fill="#fff" fill-opacity=".07"/><path d="M${T.join('L')}M${B.join('L')}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><g fill="#fff" fill-opacity=".85">${p}</g>`);
+};
+D.tree = () => {
+  const N = (x, y, w, h, f) => `<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${f1(h * .32)}" fill="#fff" fill-opacity="${f}" stroke="#fff" stroke-opacity=".45"/>`;
+  const Y = [100, 200, 300], root = [234, Y[0]], L2 = [94, 234, 344].map(x => [x, Y[1]]), L3 = [56, 132, 198, 270, 344].map(x => [x, Y[2]]), par = [0, 0, 1, 1, 2];
+  let d = `M234 ${Y[0] + 16}V${Y[0] + 50}M94 ${Y[0] + 50}H344`; L2.forEach(([x]) => { d += `M${x} ${Y[0] + 50}V${Y[1] - 14}`; });
+  [0, 1, 2].forEach(i => { const xs = L3.filter((_, k) => par[k] === i).map(k => k[0]); d += `M${L2[i][0]} ${Y[1] + 14}V${Y[1] + 50}`; if (xs.length > 1) d += `M${Math.min(...xs)} ${Y[1] + 50}H${Math.max(...xs)}`; xs.forEach(x => { d += `M${x} ${Y[1] + 50}V${Y[2] - 12}`; }); });
+  return S(`<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>${N(...root, 72, 32, .75)}${L2.map(([x, y]) => N(x, y, 62, 28, .22)).join('')}${L3.map(([x, y]) => N(x, y, 40, 24, .12)).join('')}`);
+};
+D.balance = c => {
+  const sid = uid(), px = 236, py = 160, L = 100;
+  const pan = inner => `<path d="M0 0L-40 112M0 0L40 112" stroke="#fff" stroke-opacity=".5" stroke-width="1.5"/>${inner}<path d="M-48 112Q0 150 48 112Z" fill="#fff" fill-opacity=".3" stroke="#fff" stroke-opacity=".65" stroke-width="1.5"/>`;
+  const cube = `<path d="M-19 78h34v34h-34z" fill="${lt(c.c, .45)}"/><path d="M-19 78l10-9h34l-10 9z" fill="${lt(c.c, .72)}"/><path d="M15 78l10-9v34l-10 9z" fill="${dk(c.c, .08)}"/>`;
+  const sphere = `<circle cx="0" cy="92" r="19" fill="url(#${sid})"/>`;
+  return S(`<defs><radialGradient id="${sid}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${lt(c.c, .55)}"/><stop offset="1" stop-color="${dk(c.c, .3)}"/></radialGradient></defs><path d="M${px} ${py}V418" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/><path d="M${px - 52} 432h104l-16-16h-72z" fill="#fff" fill-opacity=".3"/><g class="bal" data-px="${px}" data-py="${py}" data-l="${L}"><g class="beam"><path d="M${px - L} ${py}H${px + L}" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g><g class="panL">${pan(cube)}</g><g class="panR">${pan(sphere)}</g></g><circle cx="${px}" cy="${py}" r="8" fill="#fff"/>`);
+};
+const setBalance = (el, deg) => { const g = el.querySelector('.bal'); if (!g) return; const px = +g.dataset.px, py = +g.dataset.py, L = +g.dataset.l, a = deg * Math.PI / 180; g.querySelector('.beam').setAttribute('transform', `rotate(${deg.toFixed(2)} ${px} ${py})`); g.querySelector('.panL').setAttribute('transform', `translate(${f1(px - L * Math.cos(a))} ${f1(py - L * Math.sin(a))})`); g.querySelector('.panR').setAttribute('transform', `translate(${f1(px + L * Math.cos(a))} ${f1(py + L * Math.sin(a))})`); };
+D.stamp = (c, r) => {
+  const id = uid(), y = year(c) || '', ring = `${c.topic.toUpperCase()} ✶ ${y} ✶ `, fs = Math.min(11, 200 / [...ring].length).toFixed(1);
+  return `<div class="paper"></div>` + S(`<defs><path id="${id}" d="M318 245m-36 0a36 36 0 1 1 72 0a36 36 0 1 1-72 0"/></defs><g transform="rotate(-14 318 245)" fill="none" stroke="#ffe7d6" stroke-opacity=".5"><circle cx="318" cy="245" r="48" stroke-width="2.2"/><circle cx="318" cy="245" r="26" stroke-width="1.1"/><text font-family="${SERIF}" font-size="${fs}" letter-spacing="1.2" fill="#ffe7d6" fill-opacity=".55" stroke="none"><textPath href="#${id}">${esc(ring)}</textPath></text><text x="318" y="250" text-anchor="middle" font-family="${SERIF}" font-size="13" font-weight="600" fill="#ffe7d6" fill-opacity=".55" stroke="none">${y}</text></g>`);
+};
+D.timeline = c => {
+  const yr = year(c) || 1974, y0 = Math.floor((yr - 25) / 10) * 10, X = v => 30 + (v - y0) * 330 / 50; let t = '';
+  for (let v = y0; v <= y0 + 50; v++) { const big = v % 10 === 0; t += `<path d="M${f1(X(v))} ${big ? 286 : 293}V300" stroke="#ffe7d6" stroke-opacity="${big ? .7 : .35}"/>`; if (big) t += `<text x="${f1(X(v))}" y="326" text-anchor="middle" font-family="${SERIF}" font-size="14" fill="#ffe7d6" fill-opacity=".7">${v}</text>`; }
+  const x = X(yr);
+  return `<div class="paper"></div>` + S(`<rect x="${f1(X(yr - 3))}" y="288" width="${f1(X(yr + 3) - X(yr - 3))}" height="24" fill="#ffe7d6" fill-opacity=".12"/><path d="M24 300H366" stroke="#ffe7d6" stroke-opacity=".75" stroke-width="2"/>${t}<path d="M${f1(x)} 300V214" stroke="#ffe7d6" stroke-width="2"/><circle cx="${f1(x)}" cy="206" r="16" fill="none" stroke="#ffe7d6" stroke-opacity=".5"/><circle cx="${f1(x)}" cy="206" r="8" fill="#ffe7d6"/>`);
+};
+D.engraving = () => {
+  const cx = 272, cy = 236; let p = '';
+  for (let j = 0; j < 30; j++) { let d = ''; for (let i = 0; i < 144; i++) { const a = i / 144 * 6.2832, R = 80 + j * 2.6 + 14 * Math.sin(9 * a + j * .21); d += (i ? 'L' : 'M') + f1(R * Math.cos(a)) + ' ' + f1(R * Math.sin(a)); } p += `<path d="${d}Z"/>`; }
+  for (let j = 0; j < 12; j++) { let d = ''; for (let i = 0; i < 144; i++) { const a = i / 144 * 6.2832, R = 44 * (1 + .45 * Math.sin(6 * a + j * .52)); d += (i ? 'L' : 'M') + f1(R * Math.cos(a)) + ' ' + f1(R * Math.sin(a)); } p += `<path d="${d}Z"/>`; }
+  let lines = ''; for (let y = 60; y < 520; y += 4) lines += `M0 ${y}H390`;
+  return `<div class="paper"></div>` + S(`<path d="${lines}" stroke="#ffe7d6" stroke-opacity=".05"/><g transform="translate(${cx} ${cy})"><g class="an" fill="none" stroke="#ffe7d6" stroke-opacity=".3" stroke-width=".8" style="animation:spin 180s linear infinite">${p}</g></g>`);
+};
+D.painted = (c, r) => {
+  const id = uid(), cols = ['#ffd45c', '#e8892f', '#b5541c', '#6e7f3a', '#fbefc8', '#7a3d14'];
+  const strokes = cols.map(col => { const y = 80 + r() * 460, w = 40 + r() * 60; return `<path d="M${f1(-40 + r() * 60)} ${f1(y)} C ${f1(100 + r() * 80)} ${f1(y - 120 + r() * 240)}, ${f1(220 + r() * 80)} ${f1(y - 120 + r() * 240)}, ${f1(420 + r() * 40)} ${f1(y - 60 + r() * 120)}" stroke="${col}" stroke-opacity="${(.45 + r() * .3).toFixed(2)}" stroke-width="${w | 0}" stroke-linecap="round" fill="none"/>`; }).join('');
+  return `<div class="paint"></div>` + S(`<defs><filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="${r() * 99 | 0}"/><feDisplacementMap in="SourceGraphic" scale="26"/></filter></defs><g filter="url(#${id})">${strokes}</g>`) + '<div class="sheen"></div>';
+};
+// ---------- color versions for the general backdrops ----------
+const VARS = ['tone', 'accent', 'chrome', 'glass'], VNAME = { tone: 'Tone', accent: 'Accent', chrome: 'Chrome', glass: 'Glass' };
+const pal = (c, fam, v) => {
+  const A = ACCENT[fam] || '#FFD66B';
+  return {
+    tone: { v, hi: lt(c, .7), mid: lt(c, .15), lo: dk(c, .5), line: '#ffffff', tint: c, k: 0, op: 1 },
+    accent: { v, hi: lt(A, .55), mid: A, lo: dk(A, .45), line: A, tint: A, k: .32, op: 1 },
+    chrome: { v, hi: '#ffffff', mid: '#aeb6c2', lo: '#3c434e', line: '#e3e8ee', tint: '#9aa3b2', k: .5, op: 1 },
+    glass: { v, hi: '#ffffff', mid: lt(c, .6), lo: lt(c, .22), line: '#ffffff', tint: '#ffffff', k: .12, op: .5 },
+  }[v];
+};
+const PT = x => x.p || pal(x.c, x.fam, 'tone');
+const metal = id => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="390" y2="420"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#8a93a1"/><stop offset=".5" stop-color="#f4f6f9"/><stop offset=".72" stop-color="#5f6876"/><stop offset="1" stop-color="#e3e8ee"/></linearGradient>`;
+const baseOf = x => mix(x.c, PT(x).tint, PT(x).k);
+const floatStyle = (r, a = 3.5, b = 3) => `transform-box:fill-box;transform-origin:center;animation:float ${(a + r() * b).toFixed(1)}s ease-in-out ${(-r() * 4).toFixed(1)}s infinite alternate`;
+
+D.orbs = (x, r) => {
+  const P = PT(x), sh = uid(), glass = P.v === 'glass'; let defs = `<radialGradient id="${sh}"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`, s = '';
+  [[300, 180, 62], [146, 140, 34], [222, 318, 44], [80, 262, 22], [354, 318, 18]].forEach(([X, Y, R]) => {
+    const id = uid(); defs += `<radialGradient id="${id}" cx=".34" cy=".3" r=".8"><stop offset="0" stop-color="${P.hi}"/><stop offset=".45" stop-color="${P.mid}"/><stop offset="1" stop-color="${P.lo}"/></radialGradient>`;
+    s += `<ellipse cx="${X}" cy="${Y + R + 22}" rx="${f1(R * .85)}" ry="${f1(R * .18)}" fill="url(#${sh})"/><g class="an" style="${floatStyle(r)}"><circle cx="${X}" cy="${Y}" r="${R}" fill="url(#${id})"${glass ? ` fill-opacity="${P.op}" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"` : ''}/><ellipse cx="${f1(X - R * .32)}" cy="${f1(Y - R * .4)}" rx="${f1(R * .28)}" ry="${f1(R * .15)}" fill="#fff" fill-opacity="${glass ? .8 : .55}" transform="rotate(-30 ${f1(X - R * .32)} ${f1(Y - R * .4)})"/></g>`;
+  });
+  return S(`<defs>${defs}</defs>${s}`);
+};
+D.coil = x => {
+  const P = PT(x), id = uid(); let s = '';
+  for (let i = 0; i < 7; i++) { const y = 140 + i * 34, rx = 96 - Math.abs(i - 3) * 8; s += `<ellipse cx="250" cy="${y}" rx="${rx}" ry="${f1(rx * .3)}" fill="none" stroke="url(#${id})" stroke-width="15"/>`; }
+  return S(`<defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${P.hi}"/><stop offset=".5" stop-color="${P.mid}"/><stop offset="1" stop-color="${P.lo}"/></linearGradient></defs><g class="an" style="transform-box:fill-box;transform-origin:center;animation:float 5s ease-in-out infinite alternate" opacity="${P.op === 1 ? 1 : .75}">${s}</g>`);
+};
+D.folds = (x, r) => {
+  const P = PT(x), b0 = baseOf(x), cols = 5, rows = 8, Q = [];
+  for (let j = 0; j <= rows; j++) { const row = []; for (let i = 0; i <= cols; i++) row.push([-30 + i * 96 + (j % 2) * 40 + (r() - .5) * 40, -130 + j * 120 + (r() - .5) * 40]); Q.push(row); }
+  let s = '';
+  const tri = (a, b, d) => { const mx = (a[0] + b[0] + d[0]) / 3, my = (a[1] + b[1] + d[1]) / 3, t = .62 - mx / 390 * .3 - (my + 130) / 900 * .4 + (r() - .5) * .3; s += `<path d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}L${f1(d[0])} ${f1(d[1])}Z" fill="${t > .5 ? lt(b0, Math.min(.5, (t - .5) * 1.1)) : dk(b0, Math.min(.5, (.5 - t) * 1.1))}"/>`; };
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = Q[j][i], b = Q[j][i + 1], d = Q[j + 1][i], e = Q[j + 1][i + 1]; tri(a, b, d); tri(b, e, d); }
+  return S(P.v === 'glass' ? `<g stroke="#fff" stroke-opacity=".22" stroke-width="1">${s}</g>` : s);
+};
+D.topo = (x, r) => {
+  const P = PT(x), cx = 270, cy = 230, ph = [r() * 6.28, r() * 6.28, r() * 6.28], id = uid(); let s = '';
+  const look = { tone: [.2, .6, 1.2], accent: [.55, .95, 1.6], chrome: [.6, 1, 1.8], glass: [.3, .55, 1.2] }[P.v], stroke = P.v === 'chrome' ? `url(#${id})` : P.line;
+  for (let k = 18; k >= 1; k--) { let d = ''; for (let i = 0; i <= 120; i++) { const a = i / 120 * 6.2832, R = k * 15 * (1 + .16 * Math.sin(3 * a + ph[0] + k * .08) + .08 * Math.sin(5 * a + ph[1]) + .05 * Math.sin(2 * a + ph[2] + k * .2)); d += (i ? 'L' : 'M') + f1(cx + R * Math.cos(a)) + ' ' + f1(cy + R * .86 * Math.sin(a)); } s += `<path d="${d}Z" stroke-opacity="${k % 4 ? look[0] : look[1]}"/>`; }
+  return S(`${P.v === 'chrome' ? `<defs>${metal(id)}</defs>` : ''}<g fill="${P.v === 'glass' ? '#fff' : 'none'}" fill-opacity=".06" stroke="${stroke}" stroke-width="${look[2]}">${s}</g>`);
+};
+D.halftone = (x, r) => {
+  const P = PT(x), bx = 260 + r() * 40, by = 200 + r() * 40, id = uid(); let s = '';
+  for (let y = 8, row = 0; y <= 560; y += 14, row++) for (let X = 8; X <= 396; X += 14) { const XX = X + (row % 2) * 7, v = Math.exp(-((XX - bx) ** 2 + (y - by) ** 2) / (2 * 140 ** 2)), R = 5.8 * v; if (R > .7) s += `<circle cx="${XX}" cy="${y}" r="${f1(R)}"/>`; }
+  const g = { tone: `fill="#fff" fill-opacity=".5"`, accent: `fill="${P.line}" fill-opacity=".85"`, chrome: `fill="url(#${id})"`, glass: `fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".7" stroke-width=".8"` }[P.v];
+  return S(`${P.v === 'chrome' ? `<defs><radialGradient id="${id}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#aeb6c2"/><stop offset="1" stop-color="#3c434e"/></radialGradient></defs>` : ''}<g ${g}>${s}</g>`);
+};
+D.moire = x => {
+  const P = PT(x), id = uid(); let a = ''; for (let i = -50; i <= 50; i++) a += `M-450 ${i * 9}H450`;
+  const g = { tone: `stroke="#fff" stroke-opacity=".22" stroke-width="1.2"`, accent: `stroke="${P.line}" stroke-opacity=".6" stroke-width="1.4"`, chrome: `stroke="url(#${id})" stroke-opacity=".75" stroke-width="1.6"`, glass: `stroke="#fff" stroke-opacity=".1" stroke-width="4"` }[P.v];
+  return S(`${P.v === 'chrome' ? `<defs>${metal(id).replace('x1="0" y1="0" x2="390" y2="420"', 'x1="-250" y1="-250" x2="250" y2="250"')}</defs>` : ''}<g ${g} fill="none" transform="translate(250 250)"><path d="${a}" transform="rotate(-18)"/><path class="an" d="${a}" style="animation:osc 14s ease-in-out infinite alternate"/></g>`);
+};
+D.chrome = (x, r) => {
+  const P = PT(x), id = uid(), sh = uid(), cx = 262, cy = 232, n = 9;
+  const Q = Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832, R = 118 * (.82 + .3 * r()); return [cx + R * Math.cos(a), cy + R * .9 * Math.sin(a)]; });
+  let d = `M${f1(Q[0][0])} ${f1(Q[0][1])}`;
+  for (let i = 0; i < n; i++) { const p0 = Q[(i - 1 + n) % n], p1 = Q[i], p2 = Q[(i + 1) % n], p3 = Q[(i + 2) % n]; d += `C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`; }
+  const tint = { tone: x.c, accent: P.tint, chrome: '#9aa3b2', glass: '#ffffff' }[P.v], w = { tone: 1, accent: 1.6, chrome: 0, glass: .6 }[P.v];
+  const stops = [[0, '#ffffff'], [.18, mix('#c8ced8', tint, .15 * w)], [.38, mix('#4f5868', tint, .25 * w)], [.5, mix('#9aa3b2', tint, .1 * w)], [.62, '#f4f6f9'], [.8, mix('#6b7484', tint, .2 * w)], [1, mix('#d9dee6', tint, .1 * w)]].map(([o, col]) => `<stop offset="${o}" stop-color="${col}"/>`).join('');
+  return S(`<defs><linearGradient id="${id}" x1="0" y1="0" x2=".45" y2="1">${stops}</linearGradient><radialGradient id="${sh}"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><ellipse cx="${cx}" cy="${cy + 150}" rx="120" ry="20" fill="url(#${sh})"/><path d="${d}Z" fill="url(#${id})"${P.v === 'glass' ? ' fill-opacity=".5" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"' : ''}/><ellipse cx="${cx - 52}" cy="${cy - 60}" rx="30" ry="14" fill="#fff" fill-opacity=".7" transform="rotate(-32 ${cx - 52} ${cy - 60})"/>`);
+};
+D.bands = (x, r) => {
+  const P = PT(x), b0 = baseOf(x), cols = [lt(b0, .16), dk(b0, .2), lt(b0, .32), dk(b0, .08), lt(b0, .08)];
+  if (P.v === 'accent') { cols[2] = mix(x.c, P.tint, .75); }
+  if (P.v === 'chrome') { cols[2] = '#d5dbe3'; cols[4] = '#8a93a1'; }
+  return S(`<g transform="rotate(-28 195 250)"${P.v === 'glass' ? ' stroke="#fff" stroke-opacity=".35"' : ''}>${[...cols, ...cols].map((col, i) => `<rect x="-300" y="${-240 + i * 74}" width="1000" height="${44 + r() * 20 | 0}" fill="${col}"/>`).join('')}</g>`);
+};
+D.glass = (x, r) => {
+  const P = PT(x), id = uid(); let s = '';
+  [[118, 70, 168, 206, -14], [214, 140, 148, 186, 10], [52, 216, 196, 118, -5], [250, 52, 108, 108, 18]].forEach(([X, Y, w, h, rot]) => {
+    s += `<g transform="rotate(${rot} ${X + w / 2} ${Y + h / 2})"><g class="an" style="${floatStyle(r, 4, 3)}"><rect x="${X + 10}" y="${Y + 16}" width="${w}" height="${h}" rx="26" fill="#000" fill-opacity=".14"/><rect x="${X}" y="${Y}" width="${w}" height="${h}" rx="26" fill="url(#${id})" stroke="${P.hi}" stroke-opacity=".75" stroke-width="1.5"/><path d="M${X + 22} ${Y + 1.5}H${X + w - 22}" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/></g></g>`;
+  });
+  return S(`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${P.hi}" stop-opacity=".55"/><stop offset=".55" stop-color="${P.mid}" stop-opacity=".3"/><stop offset="1" stop-color="${P.lo}" stop-opacity=".22"/></linearGradient></defs>${s}`);
+};
+D.ribbon = (x, r) => {
+  const P = PT(x), ph = r() * 6.28; let s = '';
+  const cy = X => 220 + 70 * Math.sin(6.2832 * 2 * X / 390 + ph), tw = X => Math.cos(6.2832 * 3 * X / 390);
+  for (let X = 0; X < 780; X += 3) {
+    const a = cy(X), b = cy(X + 3), w0 = 44 * tw(X), w1 = 44 * tw(X + 3), front = w0 + w1 >= 0, sh = Math.abs(tw(X + 1.5));
+    const col = front ? mix(P.lo, P.hi, .25 + .75 * sh) : mix(P.lo, P.mid, .2 + .4 * sh);
+    s += `<path d="M${X} ${f1(a - w0)}L${X + 3.6} ${f1(b - w1)}L${X + 3.6} ${f1(b + w1)}L${X} ${f1(a + w0)}Z" fill="${col}"/>`;
+  }
+  return S(`<g class="tk"${P.op < 1 ? ' opacity=".7"' : ''}>${s}</g>`);
+};
+const iso = (ox, oy, s) => (i, j, h = 0) => [ox + (i - j) * s * .866, oy + (i + j) * s * .5 - h];
+const poly = pts => 'M' + pts.map(([a, b]) => `${f1(a)} ${f1(b)}`).join('L') + 'Z';
+D.cubes = (x, r) => {
+  const P = PT(x), N = 6, at = iso(200, 112, 30); let s = '';
+  const H = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => 18 * (1 + (r() * 3 | 0)) + (i + j < 4 ? 18 : 0)));
+  for (let k = 0; k <= 2 * (N - 1); k++) for (let i = 0; i < N; i++) {
+    const j = k - i; if (j < 0 || j >= N) continue; const h = H[i][j];
+    const p00 = at(i, j), p10 = at(i + 1, j), p11 = at(i + 1, j + 1), p01 = at(i, j + 1), up = ([a, b]) => [a, b - h];
+    s += `<path d="${poly([p01, p11, up(p11), up(p01)])}" fill="${P.mid}"/><path d="${poly([p10, p11, up(p11), up(p10)])}" fill="${P.lo}"/><path d="${poly([up(p00), up(p10), up(p11), up(p01)])}" fill="${P.hi}"/>`;
+  }
+  return S(`<g stroke="${P.hi}" stroke-opacity=".35" stroke-width=".8" stroke-linejoin="round"${P.op < 1 ? ` fill-opacity="${P.op + .15}"` : ''}>${s}</g>`);
+};
+D.dunes = (x, r) => {
+  const P = PT(x), b0 = baseOf(x); let s = '';
+  for (let k = 0; k < 6; k++) {
+    const base = 110 + k * 52, amp = 30 - k * 2, p1 = r() * 6.28, p2 = r() * 6.28; let top = '';
+    for (let X = 0; X <= 780; X += 6) top += (X ? 'L' : 'M') + X + ' ' + f1(base + amp * Math.sin(6.2832 * X / 390 + p1) + amp * .5 * Math.sin(6.2832 * 2 * X / 390 + p2));
+    let col = mix(lt(b0, .2), dk(b0, .42), k / 5); if (P.v === 'accent') col = mix(col, P.mid, .55 * (1 - k / 5));
+    s += `<g class="lay" data-v="${(.004 + k * .004).toFixed(3)}"><path d="${top}L780 1000L0 1000Z" fill="${col}"${P.op < 1 ? ' fill-opacity=".85"' : ''}/><path d="${top}" fill="none" stroke="${P.v === 'tone' ? '#ffffff' : P.line}" stroke-opacity="${P.v === 'tone' ? .18 : .85}" stroke-width="${P.v === 'accent' ? 2 : 1.5}"/></g>`;
+  }
+  return S(s);
+};
+
+// ---------- batch 2: subject drawings ----------
+D.tokens = (c, r) => {
+  const words = ['Chat', 'bots', 'read', 'text', 'in', 'small', 'pieces', 'called', 'tok', 'ens', '.'], glue = new Set([1, 9, 10]);
+  let X = 26, Y = 104, s = '';
+  words.forEach((w, i) => {
+    const wd = w.length * 9.3 + 20, gap = glue.has(i) ? 3 : 12;
+    if (i && X + gap + wd > 364) { X = 26; Y += 66; } else if (i) X += gap;
+    s += `<g class="tok"><rect x="${f1(X)}" y="${Y}" width="${f1(wd)}" height="36" rx="10" fill="#fff" fill-opacity="${i % 2 ? .1 : .18}" stroke="#fff" stroke-opacity=".32"/><text class="w" x="${f1(X + wd / 2)}" y="${Y + 24}" text-anchor="middle" font-family="ui-monospace,'SF Mono','JetBrains Mono',monospace" font-size="16" font-weight="600" fill="#e6edf3">${w}</text><text x="${f1(X + wd / 2)}" y="${Y + 54}" text-anchor="middle" font-family="ui-monospace,'SF Mono','JetBrains Mono',monospace" font-size="10" fill="#8fe3c0" fill-opacity=".7">${1000 + (r() * 48000 | 0)}</text></g>`;
+    X += wd;
+  });
+  return S(s);
+};
+D.pixels = (c, r) => {
+  const cs = 15, x0 = 30, y0 = 82, nx = 22, ny = 17, sx = 262 + r() * 26, sy = 158 + r() * 16; let s = '';
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const X = x0 + i * cs + cs / 2, Y = y0 + j * cs + cs / 2, sun = Math.max(0, 1 - Math.hypot(X - sx, Y - sy) / 46);
+    const hill = Y > 272 - 34 * Math.sin(X / 52) ? .45 + .15 * Math.sin(X / 17 + Y / 11) : 0, v = Math.min(.95, .07 + .1 * (1 - j / ny) + sun * 1.2 + hill);
+    s += `<rect x="${x0 + i * cs}" y="${y0 + j * cs}" width="13.5" height="13.5" rx="2" fill-opacity="${v.toFixed(2)}"/>`;
+  }
+  const bx = sx - 56, by = sy - 56, MONO = "ui-monospace,'SF Mono','JetBrains Mono',monospace";
+  return S(`<g fill="#8fe3c0">${s}</g><rect x="${f1(bx)}" y="${f1(by)}" width="112" height="112" rx="6" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="10 6"/><rect x="${f1(bx)}" y="${f1(by - 27)}" width="86" height="22" rx="6" fill="#fff"/><text x="${f1(bx + 9)}" y="${f1(by - 11)}" font-family="${MONO}" font-size="13" font-weight="700" fill="#0d1117">sun 97%</text><rect class="an" x="${x0}" y="${y0}" width="${nx * cs}" height="3" fill="#fff" fill-opacity=".55" style="animation:scan 4s linear infinite"/>`);
+};
+D.cells = (c, r) => {
+  const id = uid(), gid = uid(), cx = 250, cy = 212, R = 126; let walls = '', nuc = '';
+  for (let j = -1; j < 13; j++) for (let i = -1; i < 12; i++) {
+    const X = cx - R - 10 + i * 24 + (j % 2 ? 12 : 0) + (r() - .5) * 4, Y = cy - R - 10 + j * 21 + (r() - .5) * 4;
+    if (Math.hypot(X - cx, Y - cy) > R + 18) continue;
+    let d = ''; for (let k = 0; k < 6; k++) { const a = (k * 60 + 30) * Math.PI / 180, q = 11 + r() * 1.6; d += (k ? 'L' : 'M') + f1(X + q * Math.cos(a)) + ' ' + f1(Y + q * Math.sin(a)); }
+    walls += `<path d="${d}Z"/>`;
+    if (r() < .4) nuc += `<circle cx="${f1(X + (r() - .5) * 4)}" cy="${f1(Y + (r() - .5) * 4)}" r="3.2"/>`;
+  }
+  return S(`<defs><clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath><radialGradient id="${gid}"><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${R}" fill="#fff" fill-opacity=".08"/><g clip-path="url(#${id})"><g class="an" style="animation:float 7s ease-in-out infinite alternate"><g fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".5" stroke-width="1.3" stroke-linejoin="round">${walls}</g><g fill="#fff" fill-opacity=".6">${nuc}</g></g></g><circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#${gid})"/><circle cx="${cx}" cy="${cy}" r="${R + 7}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="12"/><circle cx="${cx}" cy="${cy}" r="${R + 15}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>`);
+};
+D.prism = () => {
+  const g = uid(), cols = ['#ff5a5a', '#ff9f40', '#ffe14d', '#5ee08a', '#4fb3ff', '#7a7cff', '#c07bff'];
+  const rays = cols.map((col, k) => `<path class="an" d="M240 ${f1(199 + k * 1.4)}L240 ${f1(200.4 + k * 1.4)}L392 ${136 + (k + 1) * 26}L392 ${136 + k * 26}Z" fill="${col}" style="animation:shimmer ${(2.4 + k * .3).toFixed(1)}s ease-in-out ${(-k * .4).toFixed(1)}s infinite alternate"/>`).join('');
+  return S(`<defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><path d="M0 268L162 203" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path class="an" d="M0 268L162 203" stroke="#fff" stroke-opacity=".9" stroke-width="9" stroke-dasharray="10 165" stroke-linecap="round" style="animation:flow 2.5s linear infinite"/>${rays}<path d="M162 203L240 200" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><path d="M200 128L275 262H125Z" fill="url(#${g})" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-linejoin="round"/><path d="M196 142L140 250" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>`);
+};
+D.pie = c => {
+  const cx = 246, cy = 196, R = 106, ri = 50, k = .6, sh = uid(), parts = [.33, .17, .13, .12, .11, .14], ops = [.92, .55, .42, .34, .27, .2];
+  const ring = (a0, a1, dx, dy) => { const p = (a, rr) => `${f1(cx + dx + rr * Math.cos(a))} ${f1(cy + dy + rr * k * Math.sin(a))}`, big = a1 - a0 > Math.PI ? 1 : 0; return `M${p(a0, R)}A${R} ${R * k} 0 ${big} 1 ${p(a1, R)}L${p(a1, ri)}A${ri} ${ri * k} 0 ${big} 0 ${p(a0, ri)}Z`; };
+  let a = -.3 - parts[0] * Math.PI, side = '', top = '';
+  parts.forEach((q, i) => {
+    const a1 = a + q * 6.2832 - .02, mid = (a + a1) / 2, ox = i ? 0 : 16 * Math.cos(mid), oy = i ? 0 : 16 * k * Math.sin(mid), col = lt(c.c, ops[i]);
+    for (let d = 20; d > 0; d -= 2) side += `<path d="${ring(a, a1, ox, oy + d)}" fill="${dk(col, .28)}"/>`;
+    top += `<path d="${ring(a, a1, ox, oy)}" fill="${col}"/>`;
+    a = a1 + .02;
+  });
+  return S(`<defs><radialGradient id="${sh}"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><ellipse cx="${cx}" cy="${cy + R * k + 34}" rx="${R * 1.05}" ry="22" fill="url(#${sh})"/>${side}${top}`);
+};
+D.exchange = () => {
+  const g = uid(), e = uid(), top = 'M150 114 C 190 44, 290 54, 318 142', bot = 'M320 274 C 280 344, 180 334, 152 246';
+  const coin = (X, Y, sym) => `<circle cx="${X + 7}" cy="${Y + 8}" r="54" fill="#5f6a7e"/><circle cx="${X}" cy="${Y}" r="54" fill="url(#${g})"/><circle cx="${X}" cy="${Y}" r="43" fill="none" stroke="#8d98ad" stroke-width="2"/><text x="${X}" y="${Y + 18}" text-anchor="middle" font-family="-apple-system,Inter,sans-serif" font-size="52" font-weight="800" fill="#5d6779">${sym}</text>`;
+  return S(`<defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d6dbe4"/><stop offset="1" stop-color="#9aa4b6"/></linearGradient><marker id="${e}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs><g fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"><path d="${top}" marker-end="url(#${e})"/><path d="${bot}" marker-end="url(#${e})"/></g><g fill="none" stroke="#ffd66b" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 200"><path class="an" d="${top}" style="animation:flow 3s linear infinite"/><path class="an" d="${bot}" style="animation:flow 3s linear -1.5s infinite"/></g>${coin(138, 180, '$')}${coin(306, 210, '€')}`);
+};
+D.maze = (c, r) => {
+  const W = 11, H = 9, cs = 26, x0 = 52, y0 = 84, K = (a, b) => a + ',' + b, seen = new Set([K(0, 0)]), open = new Set(), stack = [[0, 0]];
+  while (stack.length) {
+    const [x, y] = stack[stack.length - 1];
+    const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => a >= 0 && b >= 0 && a < W && b < H && !seen.has(K(a, b)));
+    if (!nb.length) { stack.pop(); continue; }
+    const [a, b] = nb[r() * nb.length | 0]; open.add(K(x, y) + '|' + K(a, b)); open.add(K(a, b) + '|' + K(x, y)); seen.add(K(a, b)); stack.push([a, b]);
+  }
+  const link = (a, b, c2, d) => open.has(K(a, b) + '|' + K(c2, d));
+  let w = `M${x0} ${y0}H${x0 + W * cs}M${x0} ${y0 + cs}V${y0 + H * cs}H${x0 + W * cs}M${x0 + W * cs} ${y0}V${y0 + (H - 1) * cs}`;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (x < W - 1 && !link(x, y, x + 1, y)) w += `M${x0 + (x + 1) * cs} ${y0 + y * cs}v${cs}`;
+    if (y < H - 1 && !link(x, y, x, y + 1)) w += `M${x0 + x * cs} ${y0 + (y + 1) * cs}h${cs}`;
+  }
+  const prev = new Map([[K(0, 0), null]]), q = [[0, 0]];
+  while (q.length) { const [x, y] = q.shift(); if (x === W - 1 && y === H - 1) break; for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) if (a >= 0 && b >= 0 && a < W && b < H && !prev.has(K(a, b)) && link(x, y, a, b)) { prev.set(K(a, b), [x, y]); q.push([a, b]); } }
+  const path = []; for (let p = [W - 1, H - 1]; p; p = prev.get(K(...p))) path.unshift(p);
+  const pts = [[x0 - 16, y0 + cs / 2], ...path.map(([x, y]) => [x0 + x * cs + cs / 2, y0 + y * cs + cs / 2]), [x0 + W * cs + 16, y0 + (H - .5) * cs]];
+  return S(`<path d="${w}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/><path class="an" d="M${pts.map(([a, b]) => `${f1(a)} ${f1(b)}`).join('L')}" pathLength="100" stroke-dasharray="100" fill="none" stroke="#ffd66b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="animation:draw 7s ease-in-out -4.9s infinite"/>`);
+};
+D.illusion = () => {
+  const L = 110, R = 300, a = 26, h = 17;
+  const line = (y, s) => `<path d="M${L} ${y}H${R}M${L + s * a} ${y - h}L${L} ${y}L${L + s * a} ${y + h}M${R - s * a} ${y - h}L${R} ${y}L${R - s * a} ${y + h}"/>`;
+  return S(`<g class="an" style="animation:blink 5s ease-in-out infinite" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="4 6"><path d="M${L} 100V320M${R} 100V320"/></g><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${line(150, 1)}${line(270, -1)}</g>`);
+};
+const gearPath = (R, n) => { let d = ''; const ro = R + 6, rr = R - 6, p = 6.2832 / n; for (let i = 0; i < n; i++) { const a = i * p; for (const [rad, ang] of [[rr, a - p * .3], [ro, a - p * .17], [ro, a + p * .17], [rr, a + p * .3]]) d += (d ? 'L' : 'M') + f1(rad * Math.cos(ang)) + ' ' + f1(rad * Math.sin(ang)); } const hr = R * .3; return d + `ZM${f1(hr)} 0A${f1(hr)} ${f1(hr)} 0 1 0 ${f1(-hr)} 0A${f1(hr)} ${f1(hr)} 0 1 0 ${f1(hr)} 0Z`; };
+D.gears = c => {
+  const deg = Math.PI / 180, c1 = [200, 196], R1 = 72, n1 = 14, p1 = 360 / n1, th2 = -20, phi1 = th2 - p1 / 2, th3 = phi1 + 8.5 * p1;
+  const at = (th, d) => [c1[0] + d * Math.cos(th * deg), c1[1] + d * Math.sin(th * deg)];
+  const G2 = [...at(th2, 72 + 46), 46, 9, th2 + 180, true], G3 = [...at(th3, 72 + 36), 36, 7, th3 + 180, true], G1 = [...c1, R1, n1, phi1, false];
+  const one = ([X, Y, R, n, ph, rev]) => `<g transform="translate(${f1(X)} ${f1(Y)}) rotate(${f1(ph)})"><g class="an" style="animation:spin ${(24 * n / n1).toFixed(2)}s linear infinite${rev ? ' reverse' : ''}"><path d="${gearPath(R, n)}" transform="translate(6 9)" fill="#000" fill-opacity=".16" fill-rule="evenodd"/><path d="${gearPath(R, n)}" fill="${lt(c.c, .28)}" fill-rule="evenodd" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-linejoin="round"/><circle r="${f1(R * .44)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/></g></g>`;
+  return S(one(G1) + one(G2) + one(G3));
+};
+D.map = (c, r) => {
+  const land = (cx, cy, R, k) => { let d = ''; for (let i = 0; i < 60; i++) { const a = i / 60 * 6.2832, q = R * (1 + .22 * Math.sin(3 * a + k) + .12 * Math.sin(7 * a + 2 * k) + .06 * Math.sin(13 * a + k * 3)); d += (i ? 'L' : 'M') + f1(cx + q * Math.cos(a)) + ' ' + f1(cy + q * .8 * Math.sin(a)); } return d + 'Z'; };
+  const rid = uid(), route = 'M96 186 C 70 270, 140 336, 214 304 S 326 238, 318 206';
+  let grid = ''; for (let X = 30; X < 390; X += 60) grid += `M${X} 40V360`; for (let Y = 60; Y < 360; Y += 60) grid += `M0 ${Y}H390`;
+  let star = ''; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832 - Math.PI / 2, q = i % 4 === 0 ? 32 : i % 2 === 0 ? 18 : 8; star += (i ? 'L' : 'M') + f1(318 + q * Math.cos(a)) + ' ' + f1(104 + q * Math.sin(a)); }
+  return `<div class="paper"></div>` + S(`<path d="${grid}" stroke="#ffe7d6" stroke-opacity=".1"/><g fill="#ffe7d6" fill-opacity=".1" stroke="#ffe7d6" stroke-opacity=".55" stroke-width="1.4"><path d="${land(34, 150, 92, r() * 6)}"/><path d="${land(380, 262, 84, r() * 6)}"/></g><path id="${rid}" d="${route}" fill="none" stroke="#ffe7d6" stroke-opacity=".8" stroke-width="2.2" stroke-dasharray="2 8" stroke-linecap="round"/><circle class="ship" data-path="${rid}" cx="96" cy="186" r="6" fill="#ffe7d6"/><circle cx="318" cy="104" r="38" fill="none" stroke="#ffe7d6" stroke-opacity=".45"/><path d="${star}Z" fill="#ffe7d6" fill-opacity=".55"/><text x="318" y="56" text-anchor="middle" font-family="${SERIF}" font-size="13" font-weight="600" fill="#ffe7d6" fill-opacity=".7">N</text>`);
+};
+D.column = () => {
+  const cx = 222, w = 232, top = 96, x0 = cx - w / 2, x1 = cx + w / 2; let s = '';
+  s += `<path d="M${x0 - 8} ${top + 48}L${cx} ${top}L${x1 + 8} ${top + 48}Z"/><path d="M${x0 + 22} ${top + 40}L${cx} ${top + 14}L${x1 - 22} ${top + 40}" fill="none"/>`;
+  s += `<rect x="${x0 - 8}" y="${top + 48}" width="${w + 16}" height="26"/><path d="M${x0 - 8} ${top + 60}H${x1 + 8}" fill="none"/>`;
+  for (let k = 0; k < 4; k++) { const X = x0 + 26 + k * (w - 52) / 3; s += `<rect x="${f1(X - 19)}" y="${top + 74}" width="38" height="10"/><rect x="${f1(X - 14)}" y="${top + 84}" width="28" height="${196 - 84 - 10}"/><path d="M${f1(X - 6)} ${top + 88}V${top + 182}M${f1(X)} ${top + 88}V${top + 182}M${f1(X + 6)} ${top + 88}V${top + 182}" fill="none" stroke-opacity=".35"/><rect x="${f1(X - 19)}" y="${top + 186}" width="38" height="10"/>`; }
+  [0, 1, 2].forEach(i => { s += `<rect x="${x0 - 14 - i * 10}" y="${top + 196 + i * 9}" width="${w + 28 + i * 20}" height="9"/>`; });
+  return `<div class="paper"></div>` + S(`<g fill="#ffe7d6" fill-opacity=".07" stroke="#ffe7d6" stroke-opacity=".62" stroke-width="1.6" stroke-linejoin="round">${s}</g>`);
+};
+D.stage = () => {
+  const cg = uid(), bg = uid();
+  const curtain = 'M0 40H124C118 150 102 236 74 296C64 330 70 380 62 430H0Z';
+  let val = 'M0 36H390V84'; for (let X = 390; X > 0; X -= 39) val += `Q${X - 19.5} 108 ${X - 39} 84`; val += 'Z';
+  return S(`<defs><linearGradient id="${cg}" x1="0" x2="26" gradientUnits="userSpaceOnUse" spreadMethod="reflect"><stop offset="0" stop-color="#6e1010"/><stop offset="1" stop-color="#c9302c"/></linearGradient><linearGradient id="${bg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient></defs><g transform="translate(205 40)"><g class="an" style="animation:sway 9s ease-in-out infinite alternate"><path d="M-12 0L12 0L92 278L-82 278Z" fill="url(#${bg})"/><ellipse cx="5" cy="280" rx="96" ry="20" fill="#fff" fill-opacity=".3"/></g></g><path d="${curtain}" fill="url(#${cg})"/><path d="${curtain}" transform="matrix(-1 0 0 1 390 0)" fill="url(#${cg})"/><rect x="56" y="290" width="26" height="12" rx="4" fill="#f2c45c"/><rect x="308" y="290" width="26" height="12" rx="4" fill="#f2c45c"/><path d="${val}" fill="url(#${cg})"/><path d="M0 36H390" stroke="#f2c45c" stroke-width="4"/>`);
+};
+D.notes = (c, r) => {
+  const ink = '#141414', staffY = (X, k) => 128 + k * 12 + 22 * Math.sin(6.2832 * X / 390);
+  let lines = ''; for (let k = 0; k < 5; k++) { let d = ''; for (let X = 0; X <= 780; X += 6) d += (X ? 'L' : 'M') + X + ' ' + f1(staffY(X, k)); lines += `<path d="${d}"/>`; }
+  let notes = ''; const one = [];
+  for (let i = 0; i < 6; i++) { const X = 30 + i * 65, st = r() * 9 | 0; one.push([X, st, i % 3 === 1]); }
+  for (const off of [0, 390]) one.forEach(([X0, st, beam], i) => {
+    const X = X0 + off, Y = staffY(X, 4) - st * 6, up = st < 4, sx = up ? X + 7 : X - 7, ey = up ? Y - 36 : Y + 36;
+    notes += `<ellipse cx="${f1(X)}" cy="${f1(Y)}" rx="8.5" ry="6" transform="rotate(-22 ${f1(X)} ${f1(Y)})"/><path d="M${f1(sx)} ${f1(Y)}V${f1(ey)}" stroke="${ink}" stroke-width="2.2"/>`;
+    if (beam) notes += `<path d="M${f1(sx)} ${f1(ey)}q12 ${up ? 8 : -8} 10 ${up ? 22 : -22}" fill="none" stroke="${ink}" stroke-width="2.4"/>`;
+  });
+  return S(`<g class="tk"><g fill="none" stroke="${ink}" stroke-opacity=".5" stroke-width="1.6">${lines}</g><g fill="${ink}" fill-opacity=".8">${notes}</g></g>`);
+};
+D.leaves = () => {
+  const leaf = (X, Y, len, w, rot, dur) => {
+    let v = ''; for (let k = 1; k <= 6; k++) { const t = k / 7, y = -len * t, wx = w * .78 * Math.sin(Math.PI * t); v += `M0 ${f1(y)}Q${f1(wx * .5)} ${f1(y - len * .05)} ${f1(wx)} ${f1(y - len * .12)}M0 ${f1(y)}Q${f1(-wx * .5)} ${f1(y - len * .05)} ${f1(-wx)} ${f1(y - len * .12)}`; }
+    return `<g transform="translate(${X} ${Y}) rotate(${rot})"><g class="an" style="animation:lsway ${dur}s ease-in-out infinite alternate"><path d="M0 0C${w} ${-len * .3} ${w * .8} ${-len * .75} 0 ${-len}C${-w * .8} ${-len * .75} ${-w} ${-len * .3} 0 0Z" fill="#fff" fill-opacity=".15" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><path d="M0 26V${-len * .96}" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/><path d="${v}" stroke="#fff" stroke-opacity=".4" stroke-width="1.2" fill="none"/></g></g>`;
+  };
+  return S(leaf(150, 300, 190, 62, -30, 6) + leaf(272, 286, 206, 66, 20, 7.5) + leaf(214, 318, 132, 44, -4, 5.2));
+};
+D.ocean = (c, r) => {
+  let s = '';
+  [[150, 10], [188, 14], [230, 18], [276, 22], [326, 26]].forEach(([y, amp], i) => {
+    const ph = r() * 6.28; let top = '';
+    for (let X = 0; X <= 780; X += 6) top += (X ? 'L' : 'M') + X + ' ' + f1(y + amp * Math.sin(6.2832 * 2 * X / 390 + ph) + amp * .4 * Math.sin(6.2832 * 5 * X / 390 + ph * 2));
+    const col = i < 2 ? lt(c.c, .34 - i * .14) : dk(c.c, (i - 2) * .17);
+    s += `<g class="lay" data-v="${(.006 + i * .007).toFixed(3)}"><path d="${top}L780 1000L0 1000Z" fill="${col}"/><path d="${top}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/></g>`;
+  });
+  return S(`<circle cx="292" cy="96" r="30" fill="#fff" fill-opacity=".8"/><circle cx="292" cy="96" r="52" fill="#fff" fill-opacity=".12"/>${s}`);
+};
+D.mountains = (c, r) => {
+  const ridge = (base, amp) => { const N = 64, h = new Array(N + 1).fill(0); h[0] = r(); h[N] = r(); for (let step = N; step > 1; step /= 2) for (let i = 0; i < N; i += step) { const m = i + step / 2; h[m] = (h[i] + h[i + step]) / 2 + (r() - .5) * step / N * 1.6; } return 'M0 1000' + h.map((v, i) => `L${f1(i * 390 / N)} ${f1(base - v * amp)}`).join('') + 'L390 1000Z'; };
+  const layers = [[230, 120, lt(c.c, .36)], [262, 96, lt(c.c, .2)], [298, 74, lt(c.c, .06)], [334, 52, dk(c.c, .25)]];
+  return S(`<circle cx="276" cy="118" r="38" fill="#fff" fill-opacity=".85"/><circle cx="276" cy="118" r="64" fill="#fff" fill-opacity=".1"/>${layers.map(([b, a, col]) => `<path d="${ridge(b, a)}" fill="${col}"/>`).join('')}`);
+};
+D.pulse = () => {
+  let grid = ''; for (let X = 0; X <= 390; X += 26) grid += `M${X} 100V360`; for (let Y = 100; Y <= 360; Y += 26) grid += `M0 ${Y}H390`;
+  const beat = x0 => `L${x0} 230L${x0 + 8} 222L${x0 + 16} 230L${x0 + 26} 230L${x0 + 31} 240L${x0 + 37} 126L${x0 + 44} 264L${x0 + 50} 230L${x0 + 66} 230L${x0 + 78} 214L${x0 + 92} 230`;
+  let d = 'M0 230'; for (let k = 0; k < 6; k++) d += beat(20 + k * 130); d += 'L780 230';
+  return S(`<path d="${grid}" stroke="#fff" stroke-opacity=".08"/><g class="tk" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${d}" stroke="#fff" stroke-opacity=".16" stroke-width="9"/><path d="${d}" stroke="#fff" stroke-width="2.6"/></g>`);
+};
+D.sleep = c => {
+  const lv = { W: 116, R: 158, L: 204, D: 250 }, seq = [['W', 2], ['L', 3], ['D', 6], ['L', 3], ['R', 2], ['L', 4], ['D', 5], ['L', 3], ['R', 4], ['L', 5], ['D', 2], ['L', 3], ['R', 6], ['L', 6], ['R', 7], ['W', 1], ['L', 5], ['R', 8], ['W', 2]];
+  const total = seq.reduce((s, [, n]) => s + n, 0), X = u => 76 + u * 296 / total; let u = 0, d = '', rem = '';
+  seq.forEach(([st, n], i) => { const x0 = X(u), x1 = X(u + n), y = lv[st]; d += i ? `V${y}H${f1(x1)}` : `M${f1(x0)} ${y}H${f1(x1)}`; if (st === 'R') rem += `M${f1(x0)} ${y}H${f1(x1)}`; u += n; });
+  const labels = Object.entries({ Awake: lv.W, Dream: lv.R, Light: lv.L, Deep: lv.D }).map(([t, y]) => `<text x="16" y="${y + 4}" font-family="-apple-system,Inter,sans-serif" font-size="11" font-weight="600" fill="#fff" fill-opacity=".55">${t}</text><path d="M70 ${y}H372" stroke="#fff" stroke-opacity=".1" stroke-dasharray="2 5"/>`).join('');
+  const stars = [[40, 64], [120, 52], [210, 70], [260, 44], [180, 40]].map(([a, b], i) => `<circle class="an" cx="${a}" cy="${b}" r="1.8" fill="#fff" style="animation:blink ${(2 + i * .6).toFixed(1)}s ease-in-out ${(-i * .5).toFixed(1)}s infinite"/>`).join('');
+  return S(`${stars}<circle cx="334" cy="66" r="22" fill="#fff" fill-opacity=".9"/><circle cx="346" cy="58" r="20" fill="${c.c}"/>${labels}<path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="${rem}" fill="none" stroke="#c9b6ff" stroke-width="7" stroke-linecap="round"/>`);
+};
+D.plate = () => {
+  const cx = 236, cy = 214, R = 122, k = .6, sh = uid();
+  const wedge = (a0, a1, col) => { const rr = R * .78, p = a => `${f1(rr * Math.cos(a))} ${f1(rr * Math.sin(a))}`; return `<path d="M0 0L${p(a0)}A${rr} ${rr} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p(a1)}Z" fill="${col}"/>`; };
+  const D2 = Math.PI / 180, parts = [[0, 108, '#7cc46a'], [108, 180, '#ef6b5e'], [180, 288, '#f0b84f'], [288, 360, '#a77ad9']];
+  return S(`<defs><radialGradient id="${sh}"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs><ellipse cx="${cx}" cy="${cy + R * k + 14}" rx="${R}" ry="20" fill="url(#${sh})"/><ellipse cx="${cx}" cy="${cy + 8}" rx="${R}" ry="${R * k}" fill="#c9ced6"/><ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="${R * k}" fill="#f4f6f8"/><ellipse cx="${cx}" cy="${cy + 3}" rx="${R * .84}" ry="${R * .84 * k}" fill="#e2e6eb"/><g transform="translate(${cx} ${cy + 3}) scale(1 ${k})" stroke="#e2e6eb" stroke-width="5">${parts.map(([a, b, col]) => wedge(a * D2, b * D2, col)).join('')}</g><g transform="translate(74 108)"><path d="M-24 0V44A24 9 0 0 0 24 44V0" fill="#9fc8f2"/><ellipse cy="0" rx="24" ry="9" fill="#d6e8fb"/><ellipse cy="0" rx="18" ry="6" fill="#fff" fill-opacity=".9"/></g>`);
+};
+D.crowd = (c, r) => {
+  let s = '';
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 12; i++) { const X = 30 + i * 30 + (j % 2) * 15, Y = 102 + j * 32; if (X > 372) continue; s += `<g class="pp${r() < .14 ? ' on' : ''}" transform="translate(${X} ${Y})"><circle cy="-8" r="6"/><path d="M-11 13Q-11 0 0 0Q11 0 11 13Z"/></g>`; }
+  return S(`<g fill="#fff">${s}</g>`);
+};
+D.ballot = c => {
+  const cl = uid();
+  return S(`<defs><clipPath id="${cl}"><rect x="0" y="-118" width="390" height="306"/></clipPath></defs><path d="M140 200H290L320 176H170Z" fill="${lt(c.c, .45)}" stroke="#fff" stroke-opacity=".4"/><path d="M290 200L320 176V286L290 310Z" fill="${dk(c.c, .12)}" stroke="#fff" stroke-opacity=".3"/><rect x="140" y="200" width="150" height="110" fill="${lt(c.c, .22)}" stroke="#fff" stroke-opacity=".4"/><circle cx="215" cy="256" r="22" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M205 256l7 7 13-14" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 188H268" stroke="${dk(c.c, .45)}" stroke-width="7" stroke-linecap="round"/><g clip-path="url(#${cl})"><g class="an" style="animation:vote 4s ease-in-out -1.3s infinite"><g transform="rotate(-6 232 120)"><rect x="196" y="70" width="72" height="96" rx="4" fill="#fff"/><path d="M208 90H254M208 104H246M208 136H240M208 150H250" stroke="#b9bfd0" stroke-width="3" stroke-linecap="round"/><rect x="208" y="114" width="12" height="12" rx="2" fill="none" stroke="${c.c}" stroke-width="2"/><path d="M210 120l4 4 8-9" fill="none" stroke="${c.c}" stroke-width="2.5" stroke-linecap="round"/></g></g></g>`);
+};
+D.city = (c, r) => {
+  const N = 5, at = iso(222, 196, 28); let s = '';
+  for (let k = 0; k <= 2 * (N - 1); k++) for (let i = 0; i < N; i++) {
+    const j = k - i; if (j < 0 || j >= N) continue;
+    const h = 24 + r() * 60 + (4 - Math.abs(i - 2) - Math.abs(j - 2)) * 14, g = .14;
+    const p00 = at(i + g, j + g), p10 = at(i + 1 - g, j + g), p11 = at(i + 1 - g, j + 1 - g), p01 = at(i + g, j + 1 - g), up = ([a, b]) => [a, b - h];
+    let win = '';
+    for (let f = 12; f < h - 6; f += 13) for (const t of [.3, .7]) { const L = [p01[0] + (p11[0] - p01[0]) * t, p01[1] + (p11[1] - p01[1]) * t - f], Rr = [p10[0] + (p11[0] - p10[0]) * t, p10[1] + (p11[1] - p10[1]) * t - f]; win += `<circle class="win${r() < .35 ? ' on' : ''}" cx="${f1(L[0])}" cy="${f1(L[1])}" r="1.9"/><circle class="win${r() < .25 ? ' on' : ''}" cx="${f1(Rr[0])}" cy="${f1(Rr[1])}" r="1.9"/>`; }
+    s += `<path d="${poly([p01, p11, up(p11), up(p01)])}" fill="${lt(c.c, .14)}"/><path d="${poly([p10, p11, up(p11), up(p10)])}" fill="${dk(c.c, .28)}"/><path d="${poly([up(p00), up(p10), up(p11), up(p01)])}" fill="${lt(c.c, .46)}"/><g fill="#ffe9a8">${win}</g>`;
+  }
+  return S(`<g stroke="#fff" stroke-opacity=".22" stroke-width=".8" stroke-linejoin="round">${s}</g>`);
+};
+const GRAIN = { stamp: .2, timeline: .2, engraving: .2, map: .2, column: .2, painted: .16, stage: .14, bands: .16 };
+
+// ---------- motion for the card on screen ----------
+const A = {
+  digits(el, t) {
+    if (t - (el._t || 0) < 150) return; el._t = t;
+    const ds = el._ds || (el._ds = el.querySelectorAll('.dg'));
+    for (let i = 0; i < 5; i++) ds[Math.random() * ds.length | 0].textContent = Math.random() * 10 | 0;
+    for (let i = 0; i < 2; i++) { ds[Math.random() * ds.length | 0].classList.add('hi'); const on = el.querySelectorAll('.dg.hi'); on[Math.random() * on.length | 0].classList.remove('hi'); }
+  },
+  network(el, t) {
+    for (const p of el._p || (el._p = el.querySelectorAll('.pulse'))) { const s = (t * .00045 + +p.dataset.o) % 1; p.setAttribute('cx', f1(+p.dataset.x1 + (p.dataset.x2 - p.dataset.x1) * s)); p.setAttribute('cy', f1(+p.dataset.y1 + (p.dataset.y2 - p.dataset.y1) * s)); p.setAttribute('opacity', Math.sin(s * Math.PI).toFixed(2)); }
+  },
+  signal(el, t) { (el._g || (el._g = el.querySelector('.tk'))).setAttribute('transform', `translate(${f1(-(t * .03 % 390))} 0)`); },
+  growth(el, t) { (el._g || (el._g = el.querySelector('.tk'))).setAttribute('transform', `translate(${f1(-(t * .012 % 390))} 0)`); },
+  orbits(el, t) {
+    for (const b of el._b || (el._b = el.querySelectorAll('.bd'))) { const a = +b.dataset.a + t * +b.dataset.s, rx = +b.dataset.rx; b.setAttribute('cx', f1(282 + rx * Math.cos(a))); b.setAttribute('cy', f1(240 + rx * .36 * Math.sin(a))); }
+  },
+  helix(el, t) {
+    if (t - (el._t || 0) < 33) return; el._t = t;
+    const g = el.querySelector('.hx'), phi = +g.dataset.phi + t * .0011, [a, b] = helixAt(phi);
+    g.querySelector('.s1').setAttribute('d', a); g.querySelector('.s2').setAttribute('d', b);
+    for (const l of g.querySelectorAll('.rung')) { const x = +l.dataset.x, s = Math.sin(.042 * x + phi), z = Math.cos(.042 * x + phi); l.setAttribute('y1', f1(250 - 60 * s)); l.setAttribute('y2', f1(250 + 60 * s)); l.setAttribute('stroke-opacity', (.16 + .32 * Math.abs(z)).toFixed(2)); }
+  },
+  waves(el, t) {
+    if (t - (el._t || 0) < 33) return; el._t = t;
+    const [a, b, e] = wavesAt(t * .004); el.querySelector('.w1').setAttribute('d', a); el.querySelector('.w2').setAttribute('d', b); el.querySelector('.w3').setAttribute('d', e);
+  },
+  neurons(el, t) {
+    for (const s of el._s || (el._s = el.querySelectorAll('.spark'))) { const p = s._p || (s._p = el.querySelector('#' + s.dataset.path)); const L = p._L || (p._L = p.getTotalLength()); const pt = p.getPointAtLength(((t * .0004 + +s.dataset.o) % 1) * L); s.setAttribute('cx', f1(pt.x)); s.setAttribute('cy', f1(pt.y)); }
+  },
+  bottleneck(el, t) {
+    if (t - (el._t || 0) < 33) return; el._t = t;
+    for (const p of el._p || (el._p = el.querySelectorAll('.pt'))) { const o = (+p.dataset.o + t * .00006) % 1, x = NECK.inv[o * 200 | 0]; p.setAttribute('cx', x); p.setAttribute('cy', f1(240 + +p.dataset.v * NECK.w(x))); }
+  },
+  tokens(el, t) {
+    if (t - (el._t || 0) < 420) return; el._t = t;
+    const ts = el._ts || (el._ts = el.querySelectorAll('.tok')); el._i = ((el._i ?? -1) + 1) % (ts.length + 2);
+    ts.forEach((g, i) => g.classList.toggle('on', i === el._i));
+  },
+  crowd(el, t) {
+    if (t - (el._t || 0) < 450) return; el._t = t;
+    const ps = el._ps || (el._ps = el.querySelectorAll('.pp'));
+    for (let i = 0; i < 3; i++) ps[Math.random() * ps.length | 0].classList.toggle('on');
+  },
+  city(el, t) {
+    if (t - (el._t || 0) < 600) return; el._t = t;
+    const ws = el._ws || (el._ws = el.querySelectorAll('.win'));
+    for (let i = 0; i < 3; i++) ws[Math.random() * ws.length | 0].classList.toggle('on');
+  },
+  notes(el, t) { (el._g || (el._g = el.querySelector('.tk'))).setAttribute('transform', `translate(${f1(-(t * .025 % 390))} 0)`); },
+  pulse(el, t) { (el._g || (el._g = el.querySelector('.tk'))).setAttribute('transform', `translate(${f1(-(t * .09 % 390))} 0)`); },
+  ribbon(el, t) { (el._g || (el._g = el.querySelector('.tk'))).setAttribute('transform', `translate(${f1(-(t * .02 % 390))} 0)`); },
+  ocean(el, t) { for (const g of el._l || (el._l = el.querySelectorAll('.lay'))) g.setAttribute('transform', `translate(${f1(-(t * +g.dataset.v % 390))} 0)`); },
+  dunes(el, t) { for (const g of el._l || (el._l = el.querySelectorAll('.lay'))) g.setAttribute('transform', `translate(${f1(-(t * +g.dataset.v % 390))} 0)`); },
+  map(el, t) {
+    const s = el._s || (el._s = el.querySelector('.ship')); const p = s._p || (s._p = el.querySelector('#' + s.dataset.path)); const L = p._L || (p._L = p.getTotalLength());
+    const pt = p.getPointAtLength((t * .00006 % 1) * L); s.setAttribute('cx', f1(pt.x)); s.setAttribute('cy', f1(pt.y));
+  },
+  balance(el, t) { setBalance(el, -6 + 3 * Math.sin(t * .0009)); },
+};
+
+// ---------- cards ----------
+const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const HEART = 'M12 20.3s-7.6-4.6-7.6-10.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.6c0 5.7-7.6 10.3-7.6 10.3z', BOOK = 'M6.5 3.8h11v16.7L12 16.6l-5.5 3.9z', XMARK = 'M6.5 6.5l11 11M17.5 6.5l-11 11', CHEV = 'M6 15l6-6 6 6';
+const bsize = s => [0, 120, 120, 108, 100, 84, 72, 64, 60][Math.min(8, [...s].length)];
+const ALL = [], TILES = {};
+for (const g of G) {
+  TILES[g.id] = [];
+  for (const it of g.items) {
+    const src = it.card ? CARDS[it.card] : it.sample, famId = TOPICS[src.topic] || 'business', fam = FAM[famId];
+    const base = { ...it, ...src, group: g.id, fam: famId, c: fam.c, t: fam.t || '#fff', dark: fam.dark, look: g.look || fam.look, seed: it.d + (it.card || src.big), isSample: !it.card };
+    const tile = { i: ALL.length, vars: [] };
+    if (g.variants) for (const v of VARS) { tile.vars.push(ALL.length); ALL.push({ ...base, v, p: pal(fam.c, famId, v), vname: VNAME[v] }); }
+    else ALL.push(base);
+    TILES[g.id].push(tile);
+  }
+}
+const btn = (act, label, d) => `<button class="rb" data-act="${act}" aria-pressed="false"><span class="ic glass">${ico(d)}</span>${label}</button>`;
+const cardHTML = x => `<article class="card ${x.look}${x.dark ? ' ink-dark' : ''}" data-d="${x.d}" style="--c:${x.c};--t:${x.t};--bs:${bsize(x.big)}px${GRAIN[x.d] ? `;--g:${GRAIN[x.d]}` : ''}">
+<div class="world" aria-hidden="true">${D[x.d](x, rng(x.seed))}</div><div class="scrim"></div><div class="grain"></div>
+<p class="note">${esc(x.name)}${x.vname ? ', ' + x.vname.toLowerCase() : ''}${x.isSample ? ', sample card' : ''}</p>
+<div class="body"><span class="big">${esc(x.big)}</span><span class="chip glass">${esc(x.topic)} · 2 min</span><h2>${esc(x.title)}</h2>${x.hook ? `<p class="hook">${esc(x.hook)}</p>` : ''}<p class="hint">${ico(CHEV)}Tap for the deep dive</p></div>
+<div class="rail">${btn('more', 'More', HEART)}${btn('save', 'Save', BOOK)}${btn('less', 'Less', XMARK)}</div></article>`;
+
+document.getElementById('nav').innerHTML = G.map(g => `<a href="#${g.id}">${esc(g.h)}</a>`).join('');
+const miniHTML = x => `<div class="card" style="--c:${x.c}"><div class="world" aria-hidden="true">${D[x.d](x, rng(x.seed))}</div><div class="grain"></div></div>`;
+const tags = x => [x.isNew && 'New in this batch', x.isSample && 'sample card'].filter(Boolean).join(', ').replace(/^s/, 'S');
+document.getElementById('groups').innerHTML = G.map(g => `<section id="${g.id}"><h2>${esc(g.h)}</h2>${g.note ? `<p class="gnote">${esc(g.note)}</p>` : ''}<div class="grid">${TILES[g.id].map(tl => { const x = ALL[tl.i]; return `<div class="tile"><div class="tw"><div class="tc" inert>${cardHTML(x)}</div><button class="open" data-i="${tl.i}" aria-label="Open ${esc(x.name)} full-screen"></button></div><div class="cap"><b>${esc(x.name)}</b>${x.fits ? `<span>${esc(x.fits)}</span>` : ''}${tl.vars.length ? `<div class="minis">${tl.vars.map(k => `<button class="mini" data-i="${k}" aria-label="Open ${esc(x.name)}, ${ALL[k].vname.toLowerCase()}"><span class="mw"><span class="mc" inert>${miniHTML(ALL[k])}</span></span>${ALL[k].vname}</button>`).join('')}</div>` : ''}${tags(x) ? `<i>${tags(x)}</i>` : ''}</div></div>`; }).join('')}</div></section>`).join('');
+
+const noise = `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`;
+document.documentElement.style.setProperty('--noise', `url("data:image/svg+xml,${encodeURIComponent(noise)}")`);
+for (const el of document.querySelectorAll('.tc .card[data-d=balance]')) setBalance(el, -6);
+
+const groups = document.getElementById('groups');
+const scaler = new ResizeObserver(() => { const tw = groups.querySelector('.tw'), mw = groups.querySelector('.mw'); if (tw) groups.style.setProperty('--k', (tw.clientWidth / 390).toFixed(4)); if (mw) groups.style.setProperty('--km', (mw.clientWidth / 390).toFixed(4)); });
+scaler.observe(groups);
+
+// ---------- full-screen viewer ----------
+const viewer = document.getElementById('viewer'), vfeed = document.getElementById('vfeed'), closeBtn = document.getElementById('close');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let motion = !reduce.matches, raf = 0, vcards = [], opener = null;
+const watcher = new IntersectionObserver(es => { for (const e of es) e.target.classList.toggle('live', e.isIntersecting); }, { root: vfeed, threshold: .6 });
+const frame = t => { raf = 0; if (!motion || viewer.hidden) return; for (const el of vfeed.querySelectorAll('.card.live')) A[el.dataset.d]?.(el, t); raf = requestAnimationFrame(frame); };
+let queued = false;
+const parallax = () => {
+  queued = false; const H = vfeed.clientHeight, top = vfeed.scrollTop;
+  for (const c of vcards) { const p = (c.parentElement.offsetTop - top) / H; if (Math.abs(p) > 1.2) continue; c.querySelector('.big').style.transform = motion ? `translate3d(0,${f1(p * H * .3)}px,0)` : ''; c.querySelector('.world').style.transform = motion ? `translate3d(0,${f1(p * H * .12)}px,0)` : ''; }
+};
+vfeed.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(parallax); } }, { passive: true });
+const onKey = e => { if (e.key === 'Escape') close(); };
+const open = (i, from) => {
+  if (!vcards.length) { vfeed.innerHTML = ALL.map(x => `<section class="slot">${cardHTML(x)}</section>`).join(''); vcards = [...vfeed.querySelectorAll('.card')]; vcards.forEach(c => { watcher.observe(c); if (c.dataset.d === 'balance') setBalance(c, -6); }); }
+  opener = from; viewer.hidden = false; document.body.classList.add('lock');
+  vfeed.scrollTop = vfeed.children[i].offsetTop; parallax();
+  motion = !reduce.matches; if (motion && !raf) raf = requestAnimationFrame(frame);
+  document.addEventListener('keydown', onKey); closeBtn.focus();
+};
+const close = () => { viewer.hidden = true; document.body.classList.remove('lock'); document.removeEventListener('keydown', onKey); if (raf) { cancelAnimationFrame(raf); raf = 0; } opener?.focus(); };
+groups.addEventListener('click', e => { const b = e.target.closest('.open, .mini'); if (b) open(+b.dataset.i, b); });
+closeBtn.addEventListener('click', close);
+vfeed.addEventListener('click', e => { const b = e.target.closest('.rb'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); const s = b.querySelector('svg'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); });
+reduce.addEventListener('change', () => { motion = !reduce.matches; parallax(); if (motion && !viewer.hidden && !raf) raf = requestAnimationFrame(frame); });
+}
+</script>
+</body>
+</html>

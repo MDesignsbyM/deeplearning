@@ -69,6 +69,7 @@
   --fs-deep-head: 21px;
   --fs-deep-head-serif: 23px;
   --hero-big: .62;
+  --hero-peek: 76px;  /* the strip of drawing above the deep dive's chip */
   --fs-rail: 12px;
   --short-big: .66;
 

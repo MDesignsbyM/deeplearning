@@ -4,11 +4,12 @@ import { svg } from './icons.js';
 import { chipText } from './card.js';
 import { resolveArt, artSVG, bigSize } from '../art/render.js';
 import { GRAIN } from '../art/core.js';
+import { LOW } from '../art/lows.js';
 import { setBalance } from '../art/motion.js';
 
 const DEEP_TIMEOUT_MS = 10000;
 const DRAG_CLOSE_PX = 90;
-// The hero shows a full card (390 wide) scaled to the sheet's width, never below 80%.
+// The hero's drawing is a full card (390 wide) scaled to the sheet's width, never below 80%, behind the text.
 const CARD_W = 390, HERO_MIN_SCALE = .8;
 const GLOSSARY = /^words to know$/i;
 let ui = null, token = 0, current = null;
@@ -81,11 +82,11 @@ export function openSheet(card, meta, deepPromise, handlers) {
   current = { id: card.id, handlers };
   const art = resolveArt(card, meta);
   const look = [art.look, art.dark && 'ink-dark'].filter(Boolean).join(' ');
-  const vars = `--c:${esc(meta.color)};--t:${esc(meta.ink)};--bs:${bigSize(card.big)}px${GRAIN[art.d] ? `;--g:${GRAIN[art.d]}` : ''}`;
+  const vars = `--c:${esc(meta.color)};--t:${esc(meta.ink)};--bs:${bigSize(card.big)}px${GRAIN[art.d] ? `;--g:${GRAIN[art.d]}` : ''}${art.d in LOW ? `;--low:${LOW[art.d]}` : ''}`;
   // The hero's art is a still card: no .live, so nothing in it moves.
   ui.body.innerHTML = `<div class="hero sq ${look}" style="${vars}">
       <div class="hart" aria-hidden="true"><div class="mc"><div class="c" data-d="${art.d}" style="${vars}"><div class="world">${artSVG(art)}</div></div></div></div>
-      <div class="grain"></div>
+      <div class="grain"></div><div class="hshade"></div>
       <div class="htext"><span class="chip glass">${esc(chipText(card, meta))}</span><div class="big" aria-hidden="true">${esc(card.big)}</div><h2 id="shtitle">${esc(card.title)}</h2></div>
     </div>
     <div class="deep ${look}"><p class="note">Loading the details</p></div>

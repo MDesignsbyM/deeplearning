@@ -281,11 +281,16 @@ a.row{color:var(--blue);text-decoration:none}
 
 /* Hero: the card's art (a still, scaled card), grain, then chip, big word and title */
 .hero{position:relative;overflow:hidden;background:var(--c);color:var(--t);--r:var(--r-hero);--hbs:calc(var(--bs) * var(--hero-big));isolation:isolate}
-.hart{position:relative;height:230px;overflow:hidden}
-.hart .mc{position:absolute;left:50%;top:-48px;width:390px;height:844px;transform:translateX(-50%) scale(var(--hk,.9));transform-origin:50% 0;pointer-events:none}
+/* The hero is as tall as its text plus a strip of drawing (owner feedback: a full drawing left too little text).
+   The drawing fills it from behind, placed so its lowest shape (--low from lows.js) ends just below the
+   strip, behind the chip: the strip shows the lower part of the subject and the big word stays clear.
+   A shade keeps the text readable. */
+.hart{position:absolute;inset:0;overflow:hidden}
+.hart .mc{position:absolute;left:50%;top:calc(var(--hero-peek) + 34px - var(--low, 330) * var(--hk, .9) * 1px);width:390px;height:844px;transform:translateX(-50%) scale(var(--hk,.9));transform-origin:50% 0;pointer-events:none}
+.hero>.hshade{position:absolute;inset:0;z-index:1;background:linear-gradient(to bottom,transparent 8%,color-mix(in srgb,var(--c) 82%,transparent) 62%);pointer-events:none}
 .hart .c{height:100%;cursor:default}
 .hero>.grain{position:absolute;inset:0;z-index:1;background-image:var(--noise);background-size:200px;opacity:var(--g,var(--grain));pointer-events:none}
-.htext{position:relative;z-index:2;padding:4px 18px 20px}
+.htext{position:relative;z-index:2;padding:var(--hero-peek) 18px 20px}
 .hero .chip{margin-bottom:10px;padding:6px 11px}
 .hero .big{display:block;flex:none;font-size:var(--hbs);line-height:.92;letter-spacing:-.04em;margin:0 0 10px}
 .hero h2{margin:0;font-size:var(--fs-hero-title);line-height:1.14;font-weight:700;letter-spacing:-.01em}

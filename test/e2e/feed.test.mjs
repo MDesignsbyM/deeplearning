@@ -236,6 +236,22 @@ async function openDeep(opts = {}) {
   return app;
 }
 
+// Owner feedback after going live: the hero was a full drawing above the title, leaving little text on a phone.
+test('the deep dive hero is as tall as its text plus a strip of art, with the drawing behind the text', async () => {
+  const { page, errors, close } = await openDeep({ viewport: { width: 390, height: 664 } });
+  const m = await page.evaluate(() => {
+    const r = s => document.querySelector(s).getBoundingClientRect();
+    const hero = r('.sheet .hero'), text = r('.sheet .hero .htext'), art = r('.sheet .hero .hart'), deep = r('.sheet .deep'), bar = r('.sheet .shbtns');
+    return { hero: hero.height, text: text.height, artTop: art.top - hero.top, artH: art.height, textLeft: bar.top - deep.top };
+  });
+  assert.ok(m.hero <= m.text + 1, `hero ${m.hero} taller than its text ${m.text}`);
+  assert.ok(m.hero <= 300, `hero ${m.hero}px tall`);
+  assert.ok(m.artTop <= 0 && m.artH >= m.hero - 1, 'the drawing fills the hero, behind the text');
+  assert.ok(m.textLeft >= 200, `only ${m.textLeft}px of reading text shows above the buttons (about 50 with the old hero)`);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
 test('the deep dive opens on the card art, and Words to know becomes a glossary', async () => {
   const { page, errors, close } = await openDeep();
   assert.ok(await page.locator('.sheet .hero .hart .mc .c .world > *').count() > 0, 'hero art drawn');

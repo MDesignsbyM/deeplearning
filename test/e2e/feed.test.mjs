@@ -35,6 +35,7 @@ test('tap opens the deep dive with sections and sources', async () => {
   for (const h of ['What anchoring is', 'The evidence', 'How to use it']) await page.locator('.shbody h3', { hasText: h }).waitFor({ timeout: 2000 });
   assert.equal(await page.locator('.shbody .src a').count(), 2);
   for (const name of ['Save', 'Research more on this tonight', 'Less']) assert.equal(await page.locator('.shbody').getByRole('button', { name, exact: true }).count(), 1, name);
+  assert.deepEqual(await page.locator('.shbtns button').allInnerTexts(), ['More', 'Save', 'Less']);
   await close();
 });
 
@@ -211,5 +212,75 @@ test('coming back after a long absence rebuilds the feed: read cards above, new 
   const order = await until(async () => { const r = await ids(); return r[0]?.[1] === 'read' && r; });
   assert.deepEqual(order, [[C1, 'read'], [C3, 'fresh'], [C2, 'fresh'], [n1, 'fresh'], [n2, 'fresh']]);
   assert.equal(await until(async () => (await topId(page)) === C3 && C3), C3);
+  await close();
+});
+
+// Task 6: the deep dive sheet.
+function deepSeed() {
+  const s = fixture('seed-basic');
+  const long = 'This paragraph is long on purpose so the sheet has to scroll. '.repeat(6).trim();
+  s[`deep/${C1}`] = { sections: [
+    { heading: 'What anchoring is', body: `${long}\n${long}` },
+    { heading: 'The evidence', body: `${long}\n${long}` },
+    { heading: 'Words to know', body: 'Anchor: the first number named.\nBATNA: your best plan B.' },
+  ], sources: [{ title: 'A source', url: 'https://example.com/a' }] };
+  return s;
+}
+async function openDeep(opts = {}) {
+  const app = await openApp({ seed: deepSeed(), ...opts });
+  await ready(app.page);
+  await card(app.page, C1).locator('h2').click();
+  await app.page.locator('.sheet.on dl.gloss').waitFor({ timeout: 3000 });
+  // Measure once the sheet has finished sliding up.
+  await app.page.waitForFunction(() => document.querySelector('.sheet').getAnimations().length === 0, null, { timeout: 3000 });
+  return app;
+}
+
+test('the deep dive opens on the card art, and Words to know becomes a glossary', async () => {
+  const { page, errors, close } = await openDeep();
+  assert.ok(await page.locator('.sheet .hero .hart .mc .c .world > *').count() > 0, 'hero art drawn');
+  assert.equal(await page.locator('.sheet .hero .c.live').count(), 0, 'hero art stays still');
+  assert.equal(await page.locator('.sheet .hero #shtitle').textContent(), 'The first number anchors the whole talk');
+  assert.deepEqual(await page.locator('dl.gloss dt').allTextContents(), ['Anchor', 'BATNA']);
+  assert.deepEqual(await page.locator('dl.gloss dd').allTextContents(), ['the first number named.', 'your best plan B.']);
+  assert.equal(await page.locator('.deep h3', { hasText: 'Words to know' }).count(), 1);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test('the three deep dive buttons sit in one row that stays in view while reading', async () => {
+  const { page, close } = await openDeep();
+  const rowIn = async () => {
+    const boxes = await Promise.all([0, 1, 2].map(i => page.locator('.shbtns button').nth(i).boundingBox()));
+    const vh = page.viewportSize().height;
+    return { ys: [...new Set(boxes.map(b => Math.round(b.y)))].length, inView: boxes.every(b => b.y >= 0 && b.y + b.height <= vh) };
+  };
+  assert.ok(await page.locator('.shbody').evaluate(el => el.scrollHeight > el.clientHeight + 200), 'the sheet scrolls');
+  assert.deepEqual(await rowIn(), { ys: 1, inView: true }, 'at the top');
+  await page.locator('.shbody').evaluate(el => { el.scrollTop = el.scrollHeight / 2; });
+  assert.deepEqual(await rowIn(), { ys: 1, inView: true }, 'mid-way');
+  await page.locator('.shbody').evaluate(el => { el.scrollTop = el.scrollHeight; });
+  assert.deepEqual(await rowIn(), { ys: 1, inView: true }, 'at the bottom');
+  await close();
+});
+
+test('the sheet top bar is frosted and the reading scrolls under it', async () => {
+  const { page, close } = await openDeep();
+  assert.match(await page.locator('.shtop').evaluate(el => getComputedStyle(el).backdropFilter), /blur\(20px\)/);
+  const top = await page.locator('.shtop').boundingBox(), body = await page.locator('.shbody').boundingBox();
+  assert.ok(body.y < top.y + top.height, 'the reading area starts under the bar');
+  await close();
+});
+
+test('deep dive buttons: More is pressed with a toast, Save turns to Saved, Less closes the sheet', async () => {
+  const { page, close } = await openDeep();
+  await page.locator('.shbtns [data-sheet=deeper]').click();
+  assert.equal(await page.locator('.shbtns [data-sheet=deeper]').getAttribute('aria-pressed'), 'true');
+  await page.locator('#toast', { hasText: 'tonight' }).waitFor({ timeout: 2000 });
+  await page.locator('.shbtns [data-sheet=save]').click();
+  assert.equal(await page.locator('.shbtns [data-sheet=save]').innerText(), 'Saved');
+  await page.locator('.shbtns [data-sheet=less]').click();
+  await until(async () => (await page.locator('.sheet.on').count()) === 0);
+  assert.equal(await page.locator('.sheet.on').count(), 0);
   await close();
 });

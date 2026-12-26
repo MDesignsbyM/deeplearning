@@ -1,10 +1,16 @@
-// The deep-dive sheet: hero, sections, sources and actions.
+// The deep-dive sheet: the card's art as a hero, sections (Words to know as a glossary), sources, one pinned row of actions.
 import { esc, safeUrl } from '../util.js';
 import { svg } from './icons.js';
 import { chipText } from './card.js';
+import { resolveArt, artSVG, bigSize } from '../art/render.js';
+import { GRAIN } from '../art/core.js';
+import { setBalance } from '../art/motion.js';
 
 const DEEP_TIMEOUT_MS = 10000;
 const DRAG_CLOSE_PX = 90;
+// The hero shows a full card (390 wide) scaled to the sheet's width, never below 80%.
+const CARD_W = 390, HERO_MIN_SCALE = .8;
+const GLOSSARY = /^words to know$/i;
 let ui = null, token = 0, current = null;
 
 function build() {
@@ -38,23 +44,32 @@ function build() {
   return { sheet, scrim, body: sheet.querySelector('.shbody') };
 }
 
+// One row, pinned to the bottom of the sheet (the owner's mockup change).
 function buttonsHTML(card) {
-  const liked = card.reaction === 'like';
   return `<div class="shbtns">
-    <button class="primary" data-sheet="deeper" aria-pressed="${liked}">${liked ? 'Queued for tonight' : 'Research more on this tonight'}</button>
-    <button class="secondary" data-sheet="save" aria-pressed="${!!card.saved}">${card.saved ? 'Saved' : 'Save'}</button>
-    <button class="secondary" data-sheet="less">Less</button>
+    <button class="sq" data-sheet="deeper" aria-pressed="${card.reaction === 'like'}" aria-label="Research more on this tonight">${svg('heart')}More</button>
+    <button class="sq" data-sheet="save" aria-pressed="${!!card.saved}">${svg('save')}${card.saved ? 'Saved' : 'Save'}</button>
+    <button class="sq" data-sheet="less">${svg('less')}Less</button>
   </div>`;
+}
+
+// "Term: what it means." per line (night-run.md); a line without a colon stays a plain line.
+function glossHTML(body) {
+  const rows = String(body ?? '').split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => {
+    const i = l.indexOf(':');
+    return i > 0 ? `<div><dt>${esc(l.slice(0, i).trim())}</dt><dd>${esc(l.slice(i + 1).trim())}</dd></div>` : `<div><dd>${esc(l)}</dd></div>`;
+  });
+  return `<dl class="gloss sq">${rows.join('')}</dl>`;
 }
 
 function deepHTML(deep) {
   if (!deep || !Array.isArray(deep.sections)) return `<p class="note">Details aren't available for this card.</p>`;
   // Each line of a body is its own paragraph (the run writes blank lines between paragraphs).
   const paras = body => String(body ?? '').split(/\n+/).map(t => t.trim()).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('');
-  const sections = deep.sections.map(s => `<h3>${esc(s?.heading)}</h3>${paras(s?.body)}`).join('');
+  const sections = deep.sections.map(s => `<h3>${esc(s?.heading)}</h3>${GLOSSARY.test(String(s?.heading ?? '').trim()) ? glossHTML(s?.body) : paras(s?.body)}`).join('');
   const sources = (Array.isArray(deep.sources) ? deep.sources : []).map(s => {
     const url = safeUrl(s?.url);
-    return `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(s.title || url)}</a>` : esc(s?.title || 'Source')}</li>`;
+    return `<li>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${svg('link')}<span>${esc(s.title || url)}</span></a>` : `<span>${esc(s?.title || 'Source')}</span>`}</li>`;
   }).join('');
   return sections + (sources ? `<h3>Sources</h3><ul class="src">${sources}</ul>` : '');
 }
@@ -64,13 +79,20 @@ export function openSheet(card, meta, deepPromise, handlers) {
   ui ||= build();
   const mine = ++token;
   current = { id: card.id, handlers };
-  ui.body.innerHTML = `<div class="hero" style="--c:${esc(meta.color)};--t:${esc(meta.ink)}">
-      <span class="chip">${esc(chipText(card, meta))}</span>
-      <div class="big" aria-hidden="true">${esc(card.big)}</div>
-      <h2 id="shtitle">${esc(card.title)}</h2>
+  const art = resolveArt(card, meta);
+  const look = [art.look, art.dark && 'ink-dark'].filter(Boolean).join(' ');
+  const vars = `--c:${esc(meta.color)};--t:${esc(meta.ink)};--bs:${bigSize(card.big)}px${GRAIN[art.d] ? `;--g:${GRAIN[art.d]}` : ''}`;
+  // The hero's art is a still card: no .live, so nothing in it moves.
+  ui.body.innerHTML = `<div class="hero sq ${look}" style="${vars}">
+      <div class="hart" aria-hidden="true"><div class="mc"><div class="c" data-d="${art.d}" style="${vars}"><div class="world">${artSVG(art)}</div></div></div></div>
+      <div class="grain"></div>
+      <div class="htext"><span class="chip glass">${esc(chipText(card, meta))}</span><div class="big" aria-hidden="true">${esc(card.big)}</div><h2 id="shtitle">${esc(card.title)}</h2></div>
     </div>
-    <div class="deep"><p class="note">Loading the details</p></div>
+    <div class="deep ${look}"><p class="note">Loading the details</p></div>
     ${buttonsHTML(card)}`;
+  const hart = ui.body.querySelector('.hart');
+  hart.style.setProperty('--hk', Math.max(HERO_MIN_SCALE, hart.clientWidth / CARD_W).toFixed(3));
+  if (art.d === 'balance') setBalance(hart, -6);
   ui.body.scrollTop = 0;
   ui.scrim.classList.add('on');
   ui.sheet.classList.add('on');

@@ -26,8 +26,6 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .snap{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
 .snap::-webkit-scrollbar{display:none}
 .c{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:var(--c);color:var(--t);overflow:hidden;isolation:isolate;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none;--bsz:var(--bs)}
-.hero::before{content:"";position:absolute;aspect-ratio:1;border-radius:var(--r-round);background:color-mix(in srgb,var(--c) 84%,var(--shade))}
-.hero>*{position:relative}
 .big{flex:1;display:flex;align-items:center;font-size:var(--fs-big);font-weight:800;line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
 .big svg{width:96px;height:96px;stroke-width:1.4}
 .chip{display:inline-flex;align-self:flex-start;align-items:center;font-size:var(--fs-xs);font-weight:600;background:color-mix(in srgb,var(--t) 16%,transparent);padding:5px 10px;border-radius:var(--r-pill)}
@@ -49,8 +47,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .body .hint svg{width:18px;height:18px}
 
 /* Frosted glass on the card's chip and buttons, the swipe buttons, and the feed header */
-:is(.c,.sc) .glass,.sbtns .glass,.fhead .glass{background:var(--glass-fill);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-edge)}
-:is(.c,.sc).ink-dark .glass{background:var(--glass-fill-ink);box-shadow:var(--glass-edge-ink)}
+:is(.c,.sc,.hero) .glass,.sbtns .glass,.fhead .glass{background:var(--glass-fill);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-edge)}
+:is(.c,.sc,.hero).ink-dark .glass{background:var(--glass-fill-ink);box-shadow:var(--glass-edge-ink)}
 /* The header sits over every card color, yellow included: dark frosted glass keeps its white text readable */
 .fhead .glass{background:var(--glass)}
 
@@ -235,19 +233,50 @@ a.row{color:var(--blue);text-decoration:none}
 .sheet{position:absolute;left:0;right:0;bottom:0;height:calc(100% - 40px - env(safe-area-inset-top));z-index:31;background:var(--card);color:var(--ink);border-radius:var(--r-sheet) var(--r-sheet) 0 0;transform:translateY(102%);visibility:hidden;transition:transform var(--dur-sheet) var(--ease),visibility var(--dur-sheet);display:flex;flex-direction:column}
 .sheet.on{transform:none;visibility:visible}
 .sheet.drag{transition:none}
-.shtop{position:relative;display:flex;justify-content:flex-end;padding:6px 8px 4px;touch-action:none;cursor:grab}
-.grab{position:absolute;left:50%;top:7px;width:40px;height:5px;margin-left:-20px;border-radius:var(--r-thin);background:var(--line)}
-.shtop button{width:44px;height:44px;display:grid;place-items:center;color:var(--sub)}
-.shbody{flex:1;overflow-y:auto;padding:0 20px calc(34px + env(safe-area-inset-bottom));overscroll-behavior:contain}
-.hero{position:relative;overflow:hidden;background:var(--c);color:var(--t);border-radius:var(--r-sheet);padding:16px 18px 20px}
-.hero::before{width:90%;top:-50%;right:-35%}
-.hero .big{display:block;font-size:var(--fs-hero-big);margin:16px 0 10px}
-.hero h2{font-size:var(--fs-h2);line-height:1.12;margin:0}
-.shbody h3{font-size:var(--fs-xl);line-height:1.25;margin:22px 0 6px}
-.shbody p{margin:0;font-size:var(--fs-lg);line-height:1.55}
-.src{margin:0;padding-left:18px;color:var(--sub);font-size:var(--fs-sm)}
-.src a{color:var(--blue)}
-.shbtns{display:grid;gap:10px;margin-top:26px}
+/* Top bar: frosted, over the reading, which scrolls under it */
+.shtop{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:flex-end;align-items:center;padding:4px 6px 2px;background:var(--sheetbar);-webkit-backdrop-filter:var(--bar-blur);backdrop-filter:var(--bar-blur);touch-action:none;cursor:grab}
+.grab{position:absolute;left:50%;top:6px;width:38px;height:5px;margin-left:-19px;border-radius:var(--r-thin);background:var(--line)}
+.shclose{width:44px;height:44px;display:grid;place-items:center;color:var(--sub)}
+.shclose svg{width:32px;height:32px;padding:8px;border-radius:var(--r-round);background:var(--fill);stroke-width:2.6}
+.shbody{flex:1;overflow-y:auto;padding:52px 18px 0;overscroll-behavior:contain}
+
+/* Hero: the card's art (a still, scaled card), grain, then chip, big word and title */
+.hero{position:relative;overflow:hidden;background:var(--c);color:var(--t);--r:var(--r-hero);--hbs:calc(var(--bs) * var(--hero-big));isolation:isolate}
+.hart{position:relative;height:230px;overflow:hidden}
+.hart .mc{position:absolute;left:50%;top:-48px;width:390px;height:844px;transform:translateX(-50%) scale(var(--hk,.9));transform-origin:50% 0;pointer-events:none}
+.hart .c{height:100%;cursor:default}
+.hero>.grain{position:absolute;inset:0;z-index:1;background-image:var(--noise);background-size:200px;opacity:var(--g,var(--grain));pointer-events:none}
+.htext{position:relative;z-index:2;padding:4px 18px 20px}
+.hero .chip{margin-bottom:10px;padding:6px 11px}
+.hero .big{display:block;flex:none;font-size:var(--hbs);line-height:.92;letter-spacing:-.04em;margin:0 0 10px}
+.hero h2{margin:0;font-size:var(--fs-hero-title);line-height:1.14;font-weight:700;letter-spacing:-.01em}
+.hero.archive h2,.hero.gallery h2{font-weight:600;letter-spacing:0}
+
+/* Reading: headings in the card's look font */
+.deep{max-width:62ch;margin:0 auto}
+.deep h3{font-size:var(--fs-deep-head);line-height:1.25;margin:28px 0 8px;font-weight:700;letter-spacing:-.01em}
+.deep.archive h3,.deep.gallery h3{font-family:var(--font-serif);font-weight:600;font-size:var(--fs-deep-head-serif)}
+.deep.soft h3{font-family:var(--font-round);font-weight:800}
+.deep p{margin:0 0 12px;font-size:var(--fs-lg);line-height:1.55}
+.deep .note{font-size:var(--fs-xs);color:var(--sub);margin:18px 4px 0}
+.gloss{margin:6px 0 0;background:var(--soft);--r:var(--r-gloss);padding:4px 16px}
+.gloss div{padding:12px 0;border-bottom:.5px solid var(--line)}
+.gloss div:last-child{border-bottom:0}
+.gloss dt{font-weight:700;font-size:var(--fs-md)}
+.gloss dd{margin:2px 0 0;font-size:var(--fs-md);line-height:1.45;color:var(--sub)}
+.src{list-style:none;margin:0;padding:0}
+.src li{border-bottom:.5px solid var(--line);display:flex;align-items:center;min-height:48px;font-size:var(--fs-sm);color:var(--sub)}
+.src li:last-child{border-bottom:0}
+.src a{display:flex;align-items:center;gap:10px;min-height:48px;width:100%;color:var(--blue);text-decoration:none}
+.src svg{width:18px;height:18px}
+
+/* Actions: one row pinned to the bottom of the sheet, frosted */
+.shbtns{position:sticky;bottom:0;z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:28px -18px 0;padding:10px 18px calc(10px + env(safe-area-inset-bottom));background:var(--sheetbar);-webkit-backdrop-filter:var(--bar-blur);backdrop-filter:var(--bar-blur);border-top:.5px solid var(--line)}
+.shbtns button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;font-weight:600;font-size:var(--fs-md);background:var(--soft);color:var(--ink);--r:var(--r-sheet-btn)}
+.shbtns svg{width:20px;height:20px}
+.shbtns [data-sheet=deeper][aria-pressed=true]{background:var(--like);color:var(--on-dark)}
+.shbtns [data-sheet=save][aria-pressed=true]{background:var(--ink);color:var(--card)}
+.shbtns [aria-pressed=true] svg{fill:currentColor}
 
 .toast{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top));z-index:40;transform:translate(-50%,-8px);background:var(--toast-bg);color:var(--on-dark);font-size:var(--fs-sm);font-weight:600;padding:10px 16px;border-radius:var(--r-pill);opacity:0;transition:opacity var(--dur-toast),transform var(--dur-toast);pointer-events:none;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
 .toast.on{opacity:1;transform:translate(-50%,0)}

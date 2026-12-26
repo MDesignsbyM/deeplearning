@@ -36,6 +36,11 @@ export function resolveArt(card, meta, { force, variant } = {}) {
 // The art's markup. On yellow (dark ink) the white lines and the stamp's cream turn dark.
 export function artSVG(art) {
   let s = D[art.d](art.x, rng(art.seed));
-  if (art.dark) s = s.replace(/"#fff"/g, '"#141414"').replace(/#ffe7d6/gi, '#3a2410');
+  // The mint accent turns the yellow cards' red, pale token text turns dark, and the class lets
+  // art.css darken colors it sets itself (digits, the lit token).
+  if (art.dark) {
+    s = s.replace(/"#fff"/g, '"#141414"').replace(/#ffe7d6/gi, '#3a2410').replace(/#8fe3c0/gi, '#C93A22').replace(/#e6edf3/gi, '#141414')
+      .replace('<svg ', '<svg class="ink-dark-art" ');
+  }
   return s;
 }

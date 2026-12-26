@@ -13,6 +13,11 @@
 .dg.hi{fill:#8fe3c0;fill-opacity:.62}
 .tok.on rect{fill:#8fe3c0;fill-opacity:.92}
 .tok.on .w{fill:#0d1117}
+/* Yellow cards (dark ink): colors set here darken too. */
+.ink-dark-art .dg{fill:#141414;fill-opacity:.22}
+.ink-dark-art .dg.hi{fill:#C93A22;fill-opacity:.85}
+.ink-dark-art .tok.on rect{fill:#C93A22}
+.ink-dark-art .tok.on .w{fill:#fff}
 .pp{fill-opacity:.26;transition:fill-opacity .4s}.pp.on{fill-opacity:.95}
 .win{fill-opacity:.12;transition:fill-opacity .5s}.win.on{fill-opacity:.95}
 .sweep{left:0;right:0;top:-26%;height:26%;background:linear-gradient(transparent,rgba(143,227,192,.1),transparent);animation:sweep 9s linear infinite}

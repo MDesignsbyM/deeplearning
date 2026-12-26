@@ -36,6 +36,13 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 
 /* Card layers (feed .c and swipe .sc): art (art.css), a shade under the text, grain, then the text.
    The shade shares its class with the deep dive's backdrop (.scrim, below): undo that rule's hiding here. */
+/* Lift on short screens: the text block is anchored to the bottom and climbs as the screen gets
+   shorter. The drawing moves up by however far its lowest shape (--low, in drawing units, from
+   lows.js) would reach past the big word's top, plus a margin. The drawing frame starts 14% above
+   the card at y -118 and scales to cover (S in core.js); --bh is the text block's height, set by
+   feed-scroll.js. Zero on regular screens, and no lift without both values. */
+.c{container-type:size}
+.c>.world>svg{translate:0 calc(-1 * max(0px, -14cqh + (var(--low) + 118) * max(100cqw / 390, 128cqh / 1080) + 20px - (100cqh - 26px - env(safe-area-inset-bottom) - var(--bh))))}
 :is(.c,.sc)>.scrim{position:absolute;inset:0;z-index:auto;opacity:1;visibility:visible;transition:none;background:linear-gradient(to bottom,transparent 36%,color-mix(in srgb,var(--c) 84%,transparent) 72%);pointer-events:none}
 :is(.c,.sc)>.grain{position:absolute;inset:0;background-image:var(--noise);background-size:200px;opacity:var(--g,var(--grain));pointer-events:none}
 :is(.c,.sc)>.body{position:absolute;z-index:2;left:20px;right:20px;bottom:calc(26px + env(safe-area-inset-bottom))}

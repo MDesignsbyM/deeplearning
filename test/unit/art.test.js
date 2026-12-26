@@ -6,6 +6,7 @@ import { VARS, GRAIN } from '../../app/js/art/core.js';
 import { A } from '../../app/js/art/motion.js';
 import { resolveArt, artSVG, lookFor, bigSize, hash } from '../../app/js/art/render.js';
 import { topicMeta } from '../../app/js/catalog.js';
+import { cardHTML } from '../../app/js/ui/card.js';
 
 const ORANGE = topicMeta({ id: 'negotiation' });
 const YELLOW = topicMeta({ id: 'business-rules' });
@@ -41,8 +42,13 @@ test('on yellow, white lines turn dark (ink rule)', () => {
     const s = artSVG(art);
     assert.ok(!s.includes('"#fff"'), `${art.d} keeps a white line`);
     assert.doesNotMatch(s, /ffe7d6/i, art.d);
+    // The mint accent and the pale token text vanish on yellow: they turn red and dark.
+    assert.doesNotMatch(s, /8fe3c0|e6edf3/i, `${art.d} keeps mint or pale text`);
+    // Colors set in art.css (digits, the lit token) switch through this class on the drawing.
+    if (s.includes('<svg ')) assert.ok(s.includes('<svg class="ink-dark-art" '), `${art.d} lacks the dark-ink class`);
   }
   assert.equal(resolveArt({ id: 'a' }, ORANGE).dark, false);
+  assert.ok(!artSVG(resolveArt({ id: 'a', drawing: 'digits' }, ORANGE)).includes('ink-dark-art'));
 });
 
 test('ink rule palettes: culture accent on yellow, dark lines for tone and glass', () => {
@@ -100,4 +106,16 @@ test('card text a drawing prints stays text (Review Focus 1)', () => {
     assert.ok(!s.includes('<img'), drawing); assert.ok(!s.includes('<b>'), drawing);
   }
   assert.match(artSVG(resolveArt({ id: 'h', drawing: 'stamp', big: '1974' }, meta)), /&lt;B&gt;X&lt;\/B&gt;/);
+});
+
+test('every shape drawing knows how low it reaches, so short screens can lift it clear of the big word', async () => {
+  const { LOW } = await import('../../app/js/art/lows.js');
+  const free = ['digits', 'painted', 'soft', 'letter'];
+  for (const id of SUBJECT_IDS) {
+    if (free.includes(id)) { assert.equal(LOW[id], undefined, id); continue; }
+    assert.ok(Number.isInteger(LOW[id]) && LOW[id] > 100 && LOW[id] < 500, `${id}: ${LOW[id]}`);
+  }
+  const html = cardHTML({ id: 'c1', topicId: 'negotiation', big: '3', drawing: 'stacks', title: 'T', hook: 'H', minutes: 3 }, topicMeta('negotiation'));
+  assert.match(html, /--low:384\b/);
+  assert.doesNotMatch(cardHTML({ id: 'c2', topicId: 'negotiation', big: '3', drawing: 'digits', title: 'T', hook: 'H', minutes: 3 }, topicMeta('negotiation')), /--low/);
 });

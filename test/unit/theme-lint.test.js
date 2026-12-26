@@ -6,7 +6,7 @@ const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '');
 const app = strip(readFileSync('app/css/app.css', 'utf8'));
 const theme = strip(readFileSync('app/css/theme.css', 'utf8'));
 // Set per element by the page's script (category colors, swipe stamps, big word size, grain, hero scale).
-const RUNTIME_VARS = ['--c', '--t', '--yes', '--no', '--bs', '--g', '--hk'];
+const RUNTIME_VARS = ['--c', '--t', '--yes', '--no', '--bs', '--g', '--hk', '--low', '--bh'];
 
 test('app.css uses theme variables only', () => {
   assert.doesNotMatch(app, /#[0-9a-fA-F]{3,8}\b/, 'literal hex color');

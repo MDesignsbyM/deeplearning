@@ -16,6 +16,9 @@ import { likePatch, unlikePatch, savePatch, unsavePatch, lessPatch, shownPatch, 
 const SEEN_MS = 1500, SEEN_RATIO = 0.6, LIVE_RATIO = 0.6, TAP_MS = 250, BURST_MS = 750;
 // Parallax while scrolling: the big word and the drawing move by these shares of the card's offset.
 const BIG_SHIFT = .3, WORLD_SHIFT = .12, PARALLAX_REACH = 1.2;
+// A busy drawing (digits, halftone) can take a whole frame on a slow phone: while the feed scrolls,
+// drawings off screen wait until no scroll event has come for this long.
+const SETTLE_MS = 120;
 const reduceQuery = matchMedia('(prefers-reduced-motion: reduce)');
 const reduceMotion = () => reduceQuery.matches;
 const quiet = p => Promise.resolve(p).catch(() => {});
@@ -74,42 +77,68 @@ export function mountScroll(root, ctx) {
   // Art near the screen only (design 7.4): the card on screen and two each side; cleared beyond four.
   // Motion functions keep handles to drawing parts on the card (el._ds, el._p...): forget them when the drawing changes.
   const forgetMotion = el => { for (const k of Object.keys(el)) if (k.startsWith('_')) delete el[k]; };
+  // The text block's height feeds the short-screen lift (app.css). Watched only on cards with art;
+  // it fires once when watched, then only if the text changes size (fonts, rotation).
+  const textSize = new ResizeObserver(entries => {
+    for (const e of entries) e.target.parentElement?.style.setProperty('--bh', `${f1(e.borderBoxSize?.[0]?.blockSize ?? e.target.offsetHeight)}px`);
+  });
   function drawArt(el) {
     const id = el.dataset.id, card = id && getCard(id), world = el.querySelector('.world');
     if (!world || (!card && !el.classList.contains('end'))) return;
     forgetMotion(el);
+    const text = el.querySelector(':scope>.body');
+    if (text) textSize.observe(text);
     world.innerHTML = card ? artSVG(resolveArt({ ...card, id }, metaFor(ctx, card))) : endArtSVG();
     el.dataset.art = '';
     if (el.dataset.d === 'balance') setBalance(el, -6);
   }
-  function clearArt(el) { forgetMotion(el); el.querySelector('.world')?.replaceChildren(); delete el.dataset.art; }
-  function paintArt() {
+  function clearArt(el) {
+    forgetMotion(el); el.querySelector('.world')?.replaceChildren(); delete el.dataset.art;
+    const text = el.querySelector(':scope>.body');
+    if (text) textSize.unobserve(text);
+  }
+  // Off-screen drawings wait in a queue: drawn one per frame, nearest card first.
+  let queue = [], queueRaf = 0, settleTimer = 0;
+  function drawQueued() {
+    queueRaf = 0;
+    const el = queue.shift();
+    if (el?.isConnected && !('art' in el.dataset)) drawArt(el);
+    if (queue.length) queueRaf = requestAnimationFrame(drawQueued);
+  }
+  // now: draw the whole window at once (opening, cards added or removed). Otherwise (scrolling) only the
+  // card on screen draws at once; the rest wait for the scroll to settle.
+  function paintArt({ now = true } = {}) {
     const kids = [...snap.children];
     const current = Math.round(snap.scrollTop / (snap.clientHeight || 1));
     const drawn = new Set(kids.flatMap((el, i) => ('art' in el.dataset ? [i] : [])));
     const { add, remove } = artWindow(current, kids.length, drawn);
     remove.forEach(i => clearArt(kids[i]));
-    add.forEach(i => drawArt(kids[i]));
+    cancelAnimationFrame(queueRaf); queueRaf = 0; clearTimeout(settleTimer);
+    if (now) { add.forEach(i => drawArt(kids[i])); queue = []; return; }
+    const later = add.filter(i => i !== current).sort((a, b) => Math.abs(a - current) - Math.abs(b - current));
+    if (add.includes(current)) drawArt(kids[current]);
+    queue = later.map(i => kids[i]);
+    if (queue.length) settleTimer = setTimeout(() => { queueRaf = requestAnimationFrame(drawQueued); }, SETTLE_MS);
   }
   // Parallax (design 7.4): cards near the screen shift their big word and drawing as they scroll. None under Reduce Motion.
+  // All positions are read before any style is written, so the frame lays out once.
   function parallax() {
     if (reduceMotion()) return;
     const H = snap.clientHeight || 1, top = snap.scrollTop;
-    for (const el of snap.children) {
-      const p = (el.offsetTop - top) / H;
-      if (Math.abs(p) > PARALLAX_REACH) continue;
+    const near = [...snap.children].map(el => [el, (el.offsetTop - top) / H]).filter(([, p]) => Math.abs(p) <= PARALLAX_REACH);
+    for (const [el, p] of near) {
       const big = el.querySelector('.body .big'), world = el.querySelector('.world');
       if (big) big.style.transform = `translate3d(0,${f1(p * H * BIG_SHIFT)}px,0)`;
       if (world) world.style.transform = `translate3d(0,${f1(p * H * WORLD_SHIFT)}px,0)`;
     }
   }
   function stillParallax() { for (const el of snap.querySelectorAll('.body .big, .world')) el.style.removeProperty('transform'); }
-  snap.addEventListener('scroll', () => { artRaf ||= requestAnimationFrame(() => { artRaf = 0; paintArt(); parallax(); }); }, { passive: true });
+  snap.addEventListener('scroll', () => { artRaf ||= requestAnimationFrame(() => { artRaf = 0; parallax(); paintArt({ now: false }); }); }, { passive: true });
 
   // One motion loop for the live card (the one at least 60% on screen). It stops behind the deep dive,
   // in the background and under Reduce Motion.
   const loop = createArtLoop({
-    current: () => snap.querySelector('.c.live'),
+    current: () => snap.querySelector('.c.live[data-art]'), // a card whose drawing still waits has nothing to move
     active: () => alive && !reduceMotion() && !sheetOpenFor() && document.visibilityState === 'visible',
   });
   const live = new IntersectionObserver(entries => {
@@ -261,7 +290,7 @@ export function mountScroll(root, ctx) {
     has: id => els.has(id),
     unread: () => [...els.keys()].filter(id => kinds.get(id) === 'fresh' && !getCard(id)?.seen).length,
     unmount() {
-      alive = false; loop.stop(); io.disconnect(); live.disconnect(); timers.forEach(clearTimeout); clearTimeout(tap?.timer); cancelAnimationFrame(artRaf);
+      alive = false; loop.stop(); io.disconnect(); live.disconnect(); textSize.disconnect(); cancelAnimationFrame(queueRaf); clearTimeout(settleTimer); timers.forEach(clearTimeout); clearTimeout(tap?.timer); cancelAnimationFrame(artRaf);
       document.removeEventListener('visibilitychange', onVisible); reduceQuery.removeEventListener('change', onReduce);
       closeSheet();
     },

@@ -22,6 +22,8 @@ const frames = page => page.evaluate(() => new Promise(r => requestAnimationFram
 const jumpTo = async (page, i) => { await page.evaluate(i => { const s = document.querySelector('.snap'); s.scrollTop = s.children[i].offsetTop; }, i); await frames(page); };
 const drawn = page => page.evaluate(() => [...document.querySelector('.snap').children].flatMap((el, i) => (el.querySelector('.world')?.children.length ? [i] : [])));
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+// Drawings off screen wait for the scroll to settle (feed-scroll.js), then draw one per frame.
+const settle = async page => { await page.waitForTimeout(400); await frames(page); };
 
 test('every drawing renders in the feed: 47 subject drawings and the 12 backdrops', async () => {
   const meta = topicMeta({ id: 'negotiation' });
@@ -50,7 +52,7 @@ test('art is drawn only near the screen', async () => {
   const { page, close } = await openApp({ seed: many(20), viewport: { width: 390, height: 844 } });
   await ready(page); await frames(page);
   assert.deepEqual(await drawn(page), [0, 1, 2]);
-  await jumpTo(page, 10);
+  await jumpTo(page, 10); await settle(page);
   assert.deepEqual(await drawn(page), range(8, 12));
   await close();
 });
@@ -96,10 +98,29 @@ test('on a tall screen the big word is full size and the hook is whole', async (
   await close();
 });
 
+test('while the feed scrolls, the card on screen draws at once and the others wait, then draw one per frame', async () => {
+  const { page, close } = await openApp({ seed: many(20), viewport: { width: 390, height: 844 } });
+  await ready(page); await frames(page);
+  await page.evaluate(() => {
+    window.__tick = 0; window.__fills = [];
+    const tick = () => { window.__tick++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    new MutationObserver(list => { for (const m of list) if (m.target.classList?.contains('world') && m.target.children.length) window.__fills.push(window.__tick); })
+      .observe(document.querySelector('.snap'), { childList: true, subtree: true });
+  });
+  await jumpTo(page, 10);
+  assert.deepEqual(await drawn(page), [10]);
+  await settle(page);
+  assert.deepEqual(await drawn(page), range(8, 12));
+  const fills = await page.evaluate(() => window.__fills);
+  assert.equal(fills.length, 5, `fills ${fills}`);
+  assert.equal(new Set(fills.slice(1)).size, 4, `the four waiting drawings share a frame: ${fills}`);
+  await close();
+});
+
 test('Review Focus 4: a jump far down, then a new card at the end, keeps art near the screen', async () => {
   const { page, write, close } = await openApp({ seed: many(60), viewport: { width: 390, height: 844 } });
   await ready(page); await frames(page);
-  await jumpTo(page, 40);
+  await jumpTo(page, 40); await settle(page);
   assert.deepEqual(await drawn(page), range(38, 42));
   await jumpTo(page, 59);
   await write(`cards/${idOf(60)}`, cardDoc(60, { drawing: 'tokens', createdAt: '2026-12-26T02:00:00.000Z' }));
@@ -232,4 +253,57 @@ test('the shade under the card text shows (it is not the deep dive backdrop)', a
   const st = await page.locator('.snap .c[data-id] > .scrim').evaluate(el => { const c = getComputedStyle(el); return [c.opacity, c.visibility, c.zIndex]; });
   assert.deepEqual(st, ['1', 'visible', 'auto']);
   await close();
+});
+
+test('on a yellow card, the digits and the lit token are dark or red, not pale or mint', async () => {
+  const seed = { 'settings/main': { feedMode: 'scroll', pileTarget: 120, nightlyCap: 30, pausedUntil: null, onboarded: true, taskUrl: null, timeZone: 'Asia/Jerusalem' },
+    'topics/business-rules': { name: 'Business rules', category: 'culture', rank: 1, custom: false, addedAt: '2026-12-24T20:00:00.000Z', likedAt: [], lessAt: [] } };
+  ['digits', 'tokens'].forEach((d, i) => { seed[`cards/business-rules-2026122601000${i}-00`] = { topicId: 'business-rules', big: '12', drawing: d, minutes: 3, title: 'T', hook: 'H', angle: 'a' + i, createdAt: `2026-12-26T01:00:0${i}.000Z`, runId: 'r', seen: false }; });
+  const { page, close } = await openApp({ seed });
+  await page.locator('.snap .c[data-d=digits] .world .dg').first().waitFor({ timeout: 5000 });
+  const fills = await page.evaluate(() => {
+    const f = sel => { const el = document.querySelector(sel); return el && getComputedStyle(el).fill; };
+    const tok = document.querySelector('.snap .c[data-d=tokens] .world .tok');
+    tok?.classList.add('on');
+    return { dg: f('.snap .c[data-d=digits] .dg:not(.hi)'), tok: tok && getComputedStyle(tok.querySelector('rect')).fill };
+  });
+  assert.equal(fills.dg, 'rgb(20, 20, 20)');
+  assert.equal(fills.tok, 'rgb(201, 58, 34)');
+  await close();
+});
+
+// On short screens (the Claude app's viewer on a phone is about 390×664) the drawing lifts so it never touches the big word.
+test('on short screens, no drawing touches the big word', async () => {
+  const cards = [['personal-finance', 'stacks', '50/30/20'], ['business-rules', 'timeline', '1974'], ['artificial-intelligence', 'tokens', '¾'], ['science', 'molecule', 'C₆H₆'], ['history', 'stamp', 'Middle'], ['economics', 'growth', '2%']];
+  const seed = { 'settings/main': { feedMode: 'scroll', pileTarget: 120, nightlyCap: 30, pausedUntil: null, onboarded: true, taskUrl: null, timeZone: 'Asia/Jerusalem' } };
+  cards.forEach(([t, d, big], i) => {
+    seed[`topics/${t}`] = { name: t, rank: i + 1, custom: false, addedAt: '2026-12-24T20:00:00.000Z', likedAt: [], lessAt: [] };
+    seed[`cards/${t}-20261226010000-0${i}`] = { topicId: t, big, drawing: d, minutes: 3, angle: 'a' + i, createdAt: `2026-12-26T01:00:0${i}.000Z`, runId: 'r', seen: false,
+      title: 'A title long enough to run onto three lines on a small phone screen', hook: 'A hook long enough to fill the three lines it is allowed on a short screen, and then some more words so it clamps.' };
+  });
+  for (const viewport of [{ width: 375, height: 667 }, { width: 390, height: 664 }, { width: 430, height: 700 }]) {
+    const { page, close } = await openApp({ seed, viewport, reducedMotion: 'reduce' });
+    const all = page.locator('.snap .c[data-id]');
+    await all.first().waitFor({ timeout: 5000 });
+    for (let i = 0; i < cards.length; i++) {
+      await page.evaluate(k => { const s = document.querySelector('.snap'); s.scrollTop = k * s.clientHeight; }, i);
+      await page.waitForFunction(k => document.querySelectorAll('.snap .c[data-id]')[k].querySelector('.world svg'), i);
+      const hit = await all.nth(i).evaluate(card => {
+        // The big word's line box: with its tight line height, letters start at or below its top.
+        const big = card.querySelector('.big').getBoundingClientRect(), c = card.getBoundingClientRect();
+        const skip = 'defs,clipPath,mask,pattern,filter,linearGradient,radialGradient,symbol,marker';
+        let low = -Infinity;
+        for (const el of card.querySelectorAll('.world svg :is(path,circle,ellipse,rect,line,polyline,polygon,text,use,image)')) {
+          if (el.closest(skip)) continue;
+          const r = el.getBoundingClientRect();
+          if (!r.width && !r.height) continue;
+          if (r.width > c.width * .9 && (r.height > c.height * .4 || r.height < 1)) continue; // full-card backgrounds and grid rules
+          if (r.right > big.left && r.left < big.right && r.top < big.bottom) low = Math.max(low, r.bottom);
+        }
+        return { d: card.dataset.d, gap: Math.round(big.top - low) };
+      });
+      assert.ok(hit.gap >= 8, `${viewport.width}×${viewport.height} ${hit.d}: drawing ends ${-hit.gap}px below the big word's top`);
+    }
+    await close();
+  }
 });

@@ -3,6 +3,7 @@ import { esc, safeUrl } from '../util.js';
 import { svg } from './icons.js';
 import { resolveArt, artSVG, bigSize } from '../art/render.js';
 import { GRAIN, S } from '../art/core.js';
+import { LOW } from '../art/lows.js';
 
 const KIND_LABEL = { read: 'Read', review: 'Review', encore: 'Seen before' };
 
@@ -21,7 +22,8 @@ export function cardHTML(card, meta, kind = 'fresh') {
   const art = resolveArt(card, meta);
   const cls = ['c', art.look, art.dark && 'ink-dark'].filter(Boolean).join(' ');
   const grain = GRAIN[art.d] ? `;--g:${GRAIN[art.d]}` : '';
-  return `<article class="${cls}" data-id="${esc(card.id)}" data-kind="${esc(kind)}" data-d="${art.d}" style="--c:${esc(meta.color)};--t:${esc(meta.ink)};--bs:${bigSize(card.big)}px${grain}">
+  const low = art.d in LOW ? `;--low:${LOW[art.d]}` : '';
+  return `<article class="${cls}" data-id="${esc(card.id)}" data-kind="${esc(kind)}" data-d="${art.d}" style="--c:${esc(meta.color)};--t:${esc(meta.ink)};--bs:${bigSize(card.big)}px${grain}${low}">
     <div class="world" aria-hidden="true"></div><div class="scrim"></div><div class="grain"></div>
     <div class="body">
       <div class="big" aria-hidden="true">${esc(card.big)}</div>

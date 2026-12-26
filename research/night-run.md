@@ -88,6 +88,7 @@ The format:
 The drawing:
 - `drawing`: one id from MENU, picked for what the card is about, not just its topic. A negotiation card about a famous 1970s deal can take stamp or timeline.
 - A card built around a dated past event may take a history drawing (stamp, timeline, engraving, map, column), whatever its topic.
+- Pick stamp or timeline only when `big` is a four-digit year, such as 1913. Both drawings read their year from `big`: with anything else, the stamp shows no year and the timeline marks the wrong one. A dated card whose `big` is not a year can take engraving, map or column, or a subject drawing.
 - If nothing clearly fits, write "none". A general backdrop is better than a forced match.
 - Use one drawing at most 3 times in a night. When two fit, pick the one used less tonight.
 

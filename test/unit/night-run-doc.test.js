@@ -82,3 +82,8 @@ test('task-prompt.md is short, clones the branch and carries both placeholders',
   for (const must of ['{KIND}', '{BRANCH}', 'git clone --depth 1', 'https://github.com/MDesignsbyM/deeplearning', 'research/night-run.md']) assert.ok(text.includes(must), must);
   assert.match(text, /notification/i);
 });
+
+// A timeline on "93 min" marked 1974: both drawings read their year from big only (art/core.js year()).
+test('night-run.md gives stamp and timeline only to cards whose big is a year', () => {
+  assert.match(md(), /Pick stamp or timeline only when `big` is a four-digit year/);
+});

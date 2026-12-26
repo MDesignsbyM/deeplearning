@@ -26,8 +26,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .snap{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
 .snap::-webkit-scrollbar{display:none}
 .c{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:var(--c);color:var(--t);overflow:hidden;isolation:isolate;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none;--bsz:var(--bs)}
-.sc::before,.hero::before{content:"";position:absolute;aspect-ratio:1;border-radius:var(--r-round);background:color-mix(in srgb,var(--c) 84%,var(--shade))}
-.sc>*,.hero>*{position:relative}
+.hero::before{content:"";position:absolute;aspect-ratio:1;border-radius:var(--r-round);background:color-mix(in srgb,var(--c) 84%,var(--shade))}
+.hero>*{position:relative}
 .big{flex:1;display:flex;align-items:center;font-size:var(--fs-big);font-weight:800;line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
 .big svg{width:96px;height:96px;stroke-width:1.4}
 .chip{display:inline-flex;align-self:flex-start;align-items:center;font-size:var(--fs-xs);font-weight:600;background:color-mix(in srgb,var(--t) 16%,transparent);padding:5px 10px;border-radius:var(--r-pill)}
@@ -36,10 +36,11 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .hint{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:12px;min-height:44px;font-size:var(--fs-sm);font-weight:600}
 .hint svg{width:20px;height:20px}
 
-/* Card layers: art (art.css), a shade under the text, grain, then the text */
-.c>.scrim{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 36%,color-mix(in srgb,var(--c) 84%,transparent) 72%);pointer-events:none}
-.c>.grain{position:absolute;inset:0;background-image:var(--noise);background-size:200px;opacity:var(--g,var(--grain));pointer-events:none}
-.c>.body{position:absolute;z-index:2;left:20px;right:20px;bottom:calc(26px + env(safe-area-inset-bottom))}
+/* Card layers (feed .c and swipe .sc): art (art.css), a shade under the text, grain, then the text.
+   The shade shares its class with the deep dive's backdrop (.scrim, below): undo that rule's hiding here. */
+:is(.c,.sc)>.scrim{position:absolute;inset:0;z-index:auto;opacity:1;visibility:visible;transition:none;background:linear-gradient(to bottom,transparent 36%,color-mix(in srgb,var(--c) 84%,transparent) 72%);pointer-events:none}
+:is(.c,.sc)>.grain{position:absolute;inset:0;background-image:var(--noise);background-size:200px;opacity:var(--g,var(--grain));pointer-events:none}
+:is(.c,.sc)>.body{position:absolute;z-index:2;left:20px;right:20px;bottom:calc(26px + env(safe-area-inset-bottom))}
 .body .big{display:block;flex:none;font-size:var(--bsz);line-height:.92;letter-spacing:-.04em;margin:0 0 20px}
 .body .chip{display:inline-block;padding:6px 11px;margin-bottom:12px}
 .body h2{margin:0 80px 10px 0;line-height:1.12}
@@ -47,9 +48,9 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .body .hint{margin-top:0}
 .body .hint svg{width:18px;height:18px}
 
-/* Frosted glass on the card's chip and buttons, and the feed header */
-.c .glass,.fhead .glass{background:var(--glass-fill);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-edge)}
-.c.ink-dark .glass{background:var(--glass-fill-ink);box-shadow:var(--glass-edge-ink)}
+/* Frosted glass on the card's chip and buttons, the swipe buttons, and the feed header */
+:is(.c,.sc) .glass,.sbtns .glass,.fhead .glass{background:var(--glass-fill);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-edge)}
+:is(.c,.sc).ink-dark .glass{background:var(--glass-fill-ink);box-shadow:var(--glass-edge-ink)}
 /* The header sits over every card color, yellow included: dark frosted glass keeps its white text readable */
 .fhead .glass{background:var(--glass)}
 
@@ -75,13 +76,18 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 
 /* Short screens (small iPhones, or the Claude app's viewer with its own bar): smaller big word, 3-line hook */
 @media (max-height:760px){
-  .c{--bsz:calc(var(--bs) * var(--short-big))}
+  :is(.c,.sc){--bsz:calc(var(--bs) * var(--short-big))}
   .body .big{margin-bottom:12px}
   .body h2{font-size:var(--fs-card-title-short)}
   .body .hook{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .sc .body .hook{-webkit-line-clamp:2}
   .rail{gap:10px}
   .rail .ic{width:48px;height:48px}
 }
+
+/* Squircle corners (design 7.2): a superellipse mask where WebKit/Blink support it, a plain radius elsewhere */
+.sq{border-radius:var(--r)}
+@supports (-webkit-mask-box-image:none){.sq{border-radius:0;-webkit-mask-box-image:var(--sqmask) 46 fill / var(--r) stretch}}
 
 /* End card: a night sky, the text in the middle */
 .c.end{--c:var(--end-bg);--t:var(--on-dark);cursor:default}
@@ -96,22 +102,23 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 /* Swipe */
 .swipe{position:absolute;inset:0;padding:calc(66px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
 .stack{position:relative;flex:1}
-.sc{position:absolute;inset:0;border-radius:var(--r-stack);background:var(--c);color:var(--t);padding:20px;display:flex;flex-direction:column;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;transition:transform var(--dur-swipe) ease;cursor:grab}
-.sc::before{width:120%;top:-30%;right:-60%}
+.sc{position:absolute;inset:0;--r:var(--r-stack);--bsz:var(--bs);background:var(--c);color:var(--t);overflow:hidden;isolation:isolate;touch-action:none;-webkit-user-select:none;user-select:none;transition:transform var(--dur-swipe) ease;cursor:grab}
 .sc.s1{transform:translateY(12px) scale(.95)}
 .sc.s2{transform:translateY(24px) scale(.9)}
 .sc.drag{transition:none;cursor:grabbing}
-.sc h2{font-size:var(--fs-swipe-title);line-height:1.1;margin:10px 0 8px}
-.sc p{margin:0;font-size:var(--fs-lg);line-height:1.45}
-.sc .hint{min-height:0;margin-top:12px}
-.stamp{position:absolute!important;top:20px;z-index:3;font-weight:800;font-size:var(--fs-xl);padding:4px 10px;border:3px solid currentColor;border-radius:var(--r-field);background:var(--c)}
+.sc>.body{left:18px;right:18px;bottom:18px}
+.sc .body .big{margin-bottom:14px}
+.sc .body h2,.sc .body .hook{margin-right:0}
+/* A swipe card is shorter than the screen: its shade starts 96px above the text block and is full where the text starts */
+.sc>.body::before{content:"";position:absolute;z-index:-1;top:-96px;left:-18px;right:-18px;bottom:-18px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--c) 88%,transparent) 96px);pointer-events:none}
+.stamp{position:absolute;top:22px;z-index:4;font-weight:800;font-size:var(--fs-xl);padding:4px 10px;border:3px solid currentColor;border-radius:var(--r-field);background:var(--c)}
 .stamp.yes{left:16px;transform:rotate(-9deg);opacity:var(--yes,0)}
 .stamp.no{right:16px;transform:rotate(9deg);opacity:var(--no,0)}
-.sbtns{display:flex;justify-content:center;gap:16px}
-.sbtns button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:var(--fs-xs);font-weight:600;color:var(--on-dark);width:72px}
-.sbtns .ic{--t:var(--on-dark);width:58px;height:58px;background:var(--swipe-btn)}
-.sbtns [data-sb=like] .ic{background:var(--like)}
-.sbtns [aria-pressed=true] .ic{background:var(--on-dark);color:var(--feed-bg)}
+.sbtns{display:flex;justify-content:center;gap:14px}
+.sbtns button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:var(--fs-rail);font-weight:600;color:var(--on-dark);width:68px}
+.sbtns .ic{--t:var(--on-dark);width:56px;height:56px}
+.sbtns [data-sb=like] .ic{background:var(--like);box-shadow:none}
+.sbtns [aria-pressed=true] .ic{background:var(--on-dark);color:var(--feed-bg);box-shadow:none}
 .sbtns [aria-pressed=true] svg{fill:currentColor}
 .sbtns button:disabled{opacity:.35}
 .sempty .primary{width:auto}

@@ -1,15 +1,18 @@
 // Swipe mode: a stack of three cards. Right is More, left is Less, a tap opens the deep dive.
 // Back steps to the previous card: one swiped here, or one read in the last 48 hours.
 import { swipeCardHTML } from './card.js';
-import { openSheet, closeSheet, refreshSheet } from './sheet.js';
+import { openSheet, closeSheet, refreshSheet, sheetOpenFor } from './sheet.js';
 import { reactions, metaFor } from './feed-scroll.js';
 import { svg } from './icons.js';
 import { esc, safeUrl } from '../util.js';
 import { buildFeed } from '../logic/feed.js';
 import { shownPatch } from '../logic/actions.js';
+import { setBalance } from '../art/motion.js';
+import { createArtLoop } from '../art/loop.js';
 
 const THRESHOLD_PX = 90, TAP_PX = 6, FLY_MS = 260;
-const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduceQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const reduceMotion = () => reduceQuery.matches;
 const quiet = p => Promise.resolve(p).catch(() => {});
 
 export function mountSwipe(root, ctx) {
@@ -17,10 +20,10 @@ export function mountSwipe(root, ctx) {
   box.className = 'swipe';
   box.innerHTML = `<div class="stack"></div>
     <div class="sbtns">
-      <button data-sb="back"><span class="ic">${svg('back')}</span>Back</button>
-      <button data-sb="less"><span class="ic">${svg('less')}</span>Less</button>
-      <button data-sb="save" aria-pressed="false"><span class="ic">${svg('save')}</span>Save</button>
-      <button data-sb="like"><span class="ic">${svg('heart')}</span>More</button>
+      <button data-sb="back"><span class="ic glass">${svg('back')}</span>Back</button>
+      <button data-sb="less"><span class="ic glass">${svg('less')}</span>Less</button>
+      <button data-sb="save" aria-pressed="false"><span class="ic glass">${svg('save')}</span>Save</button>
+      <button data-sb="like"><span class="ic glass">${svg('heart')}</span>More</button>
     </div>`;
   root.append(box);
   const stack = box.querySelector('.stack'), btns = box.querySelector('.sbtns'), saveBtn = btns.querySelector('[data-sb=save]'), backBtn = btns.querySelector('[data-sb=back]');
@@ -29,7 +32,16 @@ export function mountSwipe(root, ctx) {
   const bodies = new Map(), shown = new Set();
   const getCard = id => bodies.get(id) ?? ctx.store.state().cards.get(id);
   const act = reactions(ctx, { getCard, onLocal: (id, body) => { bodies.set(id, body); sync(id); } });
-  let queue = [], at = 0, flying = false;
+  let queue = [], at = 0, flying = false, alive = true;
+
+  // One motion loop for the top card (design 7.4); it stops behind the deep dive, in the background and under Reduce Motion.
+  const loop = createArtLoop({
+    current: () => stack.querySelector('.sc.s0.live'),
+    active: () => alive && !reduceMotion() && !sheetOpenFor() && document.visibilityState === 'visible',
+  });
+  const onVisible = () => loop.kick();
+  document.addEventListener('visibilitychange', onVisible);
+  reduceQuery.addEventListener('change', onVisible);
 
   const topId = () => queue[at]?.id ?? null;
 
@@ -61,7 +73,10 @@ export function mountSwipe(root, ctx) {
     }
     btns.hidden = false;
     stack.innerHTML = visible.map(({ id, kind }, depth) => swipeCardHTML({ ...getCard(id), id }, metaFor(ctx, getCard(id)), kind, depth)).reverse().join('');
+    stack.querySelectorAll('.sc[data-d=balance]').forEach(el => setBalance(el, -6));
     const topEl = stack.querySelector('.sc.s0');
+    topEl.classList.add('live');
+    loop.kick();
     drag(topEl);
     sync(topEl.dataset.id);
     markShown(topEl.dataset.id);
@@ -92,6 +107,7 @@ export function mountSwipe(root, ctx) {
       like: () => act.like(id), unlike: () => act.unlike(id),
       save: () => act.save(id), unsave: () => act.unsave(id),
       less: () => { act.less(id); if (topId() === id) { flying = true; advance(); } },
+      onClose: () => loop.kick(),
     });
   }
 
@@ -165,6 +181,10 @@ export function mountSwipe(root, ctx) {
     },
     has: id => queue.some(q => q.id === id),
     unread: () => queue.slice(at).filter(q => q.kind === 'fresh' && !getCard(q.id)?.seen).length,
-    unmount() { closeSheet(); },
+    unmount() {
+      alive = false; loop.stop();
+      document.removeEventListener('visibilitychange', onVisible); reduceQuery.removeEventListener('change', onVisible);
+      closeSheet();
+    },
   };
 }

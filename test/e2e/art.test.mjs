@@ -225,3 +225,11 @@ test('the unread pill and settings button stay readable over a yellow card (dark
   for (const sel of ['.fhead .pill', '.fhead .gear']) assert.equal(await page.locator(sel).evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0.5)', sel);
   await close();
 });
+
+test('the shade under the card text shows (it is not the deep dive backdrop)', async () => {
+  const { page, close } = await openApp({ seed: many(1) });
+  await ready(page);
+  const st = await page.locator('.snap .c[data-id] > .scrim').evaluate(el => { const c = getComputedStyle(el); return [c.opacity, c.visibility, c.zIndex]; });
+  assert.deepEqual(st, ['1', 'visible', 'auto']);
+  await close();
+});

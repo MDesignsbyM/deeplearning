@@ -137,3 +137,94 @@ test('a card swiped left is still reachable with Back after a trip to settings (
   assert.equal(await until(async () => (await top(page)) === C1 && C1), C1);
   await close();
 });
+
+// Task 5: swipe cards with art.
+const SUBJECTS = ['digits', 'timeline', 'stamp', 'map', 'balance', 'orbits'];
+const artSeed = (n, extra = () => ({})) => {
+  const s = { 'settings/main': { feedMode: 'swipe', pileTarget: 120, nightlyCap: 30, pausedUntil: null, onboarded: true, taskUrl: null, timeZone: 'Asia/Jerusalem' },
+    'topics/negotiation': { name: 'Negotiation', category: 'business', rank: 1, custom: false, addedAt: '2026-12-24T20:00:00.000Z', likedAt: [], lessAt: [] } };
+  for (let i = 0; i < n; i++) s[`cards/negotiation-20261226${String(i).padStart(6, '0')}-00`] = {
+    topicId: 'negotiation', big: '1974', minutes: 2, title: `Card ${i}`, hook: 'A short hook for this card.', angle: `a${i}`, drawing: SUBJECTS[i % SUBJECTS.length],
+    createdAt: new Date(Date.UTC(2026, 11, 26, 0, 0, i)).toISOString(), runId: 'r', requestId: null, seen: false, seenAt: null, lastShownAt: null,
+    reaction: null, reactedAt: null, saved: false, savedAt: null, inReview: false, review: null, ...extra(i) };
+  return s;
+};
+const openArt = async (opts) => { const app = await openApp(opts); await app.page.locator('.stack .sc.s0 .world > *').first().waitFor({ timeout: 5000 }); return app; };
+const stackState = page => page.locator('.stack .sc').evaluateAll(els => els.map(el => ({ s: [...el.classList].find(c => /^s\d$/.test(c)), d: el.dataset.d, art: el.querySelector('.world')?.children.length > 0, live: el.classList.contains('live') })));
+
+test('the top card and the two under it have their drawings; only the top one is live', async () => {
+  const { page, close } = await openArt({ seed: artSeed(5) });
+  const st = await stackState(page);
+  assert.deepEqual(st.map(x => [x.s, x.d, x.art, x.live]), [['s2', 'stamp', true, false], ['s1', 'timeline', true, false], ['s0', 'digits', true, true]]);
+  const shade = await page.locator('.stack .sc.s0 > .scrim').evaluate(el => [getComputedStyle(el).opacity, getComputedStyle(el).visibility]);
+  assert.deepEqual(shade, ['1', 'visible'], 'the shade under the text shows');
+  await close();
+});
+
+test('after a swipe the new top card has its drawing and is live', async () => {
+  const { page, close } = await openArt({ seed: artSeed(5) });
+  await drag(page, 120);
+  await until(async () => (await page.locator('.stack .sc.s0').getAttribute('data-d')) === 'timeline');
+  const st = await stackState(page);
+  assert.deepEqual(st.map(x => [x.s, x.d, x.art, x.live]), [['s2', 'map', true, false], ['s1', 'stamp', true, false], ['s0', 'timeline', true, true]]);
+  await close();
+});
+
+test('the top drawing moves, and stops behind the deep dive and under Reduce Motion', async () => {
+  const { page, close } = await openArt({ seed: artSeed(3), testHooks: { countFrames: true } });
+  const world = page.locator('.stack .sc.s0 .world');
+  const before = await world.innerHTML();
+  await sleep(600);
+  assert.notEqual(await world.innerHTML(), before, 'the digits change');
+  await page.locator('.stack .sc.s0 h2').click();
+  await page.locator('.sheet.on').waitFor({ timeout: 2000 }); await sleep(100);
+  const held = await page.evaluate(() => window.__artFrames);
+  await sleep(500);
+  assert.equal(await page.evaluate(() => window.__artFrames), held, 'no frames while the sheet is open');
+  await page.locator('.shclose').click(); await sleep(300);
+  assert.ok(await page.evaluate(() => window.__artFrames) > held, 'frames resume');
+  await close();
+  const still = await openArt({ seed: artSeed(3), testHooks: { countFrames: true }, reducedMotion: 'reduce' });
+  const w2 = still.page.locator('.stack .sc.s0 .world'), b2 = await w2.innerHTML();
+  await sleep(600);
+  assert.equal(await w2.innerHTML(), b2);
+  assert.equal(await still.page.evaluate(() => window.__artFrames || 0), 0);
+  await still.close();
+});
+
+test('swipe buttons and the chip are frosted glass; the stack has 28px squircle corners', async () => {
+  const { page, close } = await openArt({ seed: artSeed(3) });
+  for (const sel of ['.sbtns [data-sb=back] .ic', '.sbtns [data-sb=save] .ic', '.stack .sc.s0 .chip']) {
+    assert.match(await page.locator(sel).evaluate(el => getComputedStyle(el).backdropFilter), /blur\(20px\)/, sel);
+  }
+  const sq = await page.locator('.stack .sc.s0').evaluate(el => ({ r: getComputedStyle(el).getPropertyValue('--r').trim(), mask: getComputedStyle(el).webkitMaskBoxImage }));
+  assert.equal(sq.r, '28px');
+  assert.match(sq.mask, /svg/);
+  assert.match(sq.mask, /28px/);
+  await close();
+});
+
+test('Review Focus 3: on a small screen the swipe hook stops at 2 lines and the big word fits', async () => {
+  const hook = 'This hook is long on purpose. It runs past two lines on a small phone, so the swipe card has to cut it short.';
+  const { page, close } = await openArt({ seed: artSeed(3, () => ({ big: '50/30/20', hook })), viewport: { width: 375, height: 667 } });
+  const m = await page.locator('.stack .sc.s0').evaluate(el => ({ clamp: getComputedStyle(el.querySelector('.hook')).webkitLineClamp, fits: el.querySelector('.big').scrollWidth <= el.querySelector('.big').clientWidth }));
+  assert.deepEqual(m, { clamp: '2', fits: true });
+  await close();
+});
+
+test('Review Focus 1: markup in the big word stays text on a swipe stamp drawing', async () => {
+  const { page, errors, close } = await openArt({ seed: artSeed(3, () => ({ drawing: 'stamp', big: '<img src=x onerror=1>' })) });
+  assert.equal(await page.locator('.stack img').count(), 0);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test('on a swipe card the shade follows the text block, so a short card keeps the drawing out from under the text', async () => {
+  const { page, close } = await openArt({ seed: artSeed(3), viewport: { width: 375, height: 667 } });
+  const sh = await page.locator('.stack .sc.s0 > .body').evaluate(el => { const c = getComputedStyle(el, '::before'); return { content: c.content, top: c.top, bg: c.backgroundImage, z: c.zIndex }; });
+  assert.equal(sh.content, '""');
+  assert.equal(sh.top, '-96px');
+  assert.match(sh.bg, /^linear-gradient/);
+  assert.equal(sh.z, '-1');
+  await close();
+});

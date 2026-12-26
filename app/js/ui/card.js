@@ -1,7 +1,7 @@
 // Card markup. Every value from storage goes through esc().
 import { esc, safeUrl } from '../util.js';
 import { svg } from './icons.js';
-import { resolveArt, bigSize } from '../art/render.js';
+import { resolveArt, artSVG, bigSize } from '../art/render.js';
 import { GRAIN, S } from '../art/core.js';
 
 const KIND_LABEL = { read: 'Read', review: 'Review', encore: 'Seen before' };
@@ -50,13 +50,20 @@ export const endArtSVG = () => S(STARS.map(([x, y], i) =>
   + '<circle cx="236" cy="250" r="56" fill="#fff" fill-opacity=".92"/><circle cx="262" cy="232" r="52" fill="#151517"/><circle cx="236" cy="250" r="96" fill="#fff" fill-opacity=".04"/>');
 
 // Swipe-stack card: stamps instead of the rail. depth 0 is the top card.
+// A swipe card: the same layers as a feed card, with stamps and no rail. Only three exist at once, so the art is drawn here.
 export function swipeCardHTML(card, meta, kind, depth) {
-  return `<article class="sc s${depth}" data-id="${esc(card.id)}" style="--c:${esc(meta.color)};--t:${esc(meta.ink)}">
+  const art = resolveArt(card, meta);
+  const cls = ['sc', 'sq', `s${depth}`, art.look, art.dark && 'ink-dark'].filter(Boolean).join(' ');
+  const grain = GRAIN[art.d] ? `;--g:${GRAIN[art.d]}` : '';
+  return `<article class="${cls}" data-id="${esc(card.id)}" data-d="${art.d}" style="--c:${esc(meta.color)};--t:${esc(meta.ink)};--bs:${bigSize(card.big)}px${grain}">
     <span class="stamp yes" aria-hidden="true">More like this</span><span class="stamp no" aria-hidden="true">Less</span>
-    <span class="chip">${esc(chipText(card, meta, kind))}</span>
-    <div class="big" aria-hidden="true">${esc(card.big)}</div>
-    <h2>${esc(card.title)}</h2>
-    <p>${esc(card.hook)}</p>
-    <span class="hint">${svg('up')}Tap for the deep dive</span>
+    <div class="world" aria-hidden="true">${artSVG(art)}</div><div class="scrim"></div><div class="grain"></div>
+    <div class="body">
+      <div class="big" aria-hidden="true">${esc(card.big)}</div>
+      <span class="chip glass">${esc(chipText(card, meta, kind))}</span>
+      <h2>${esc(card.title)}</h2>
+      <p class="hook">${esc(card.hook)}</p>
+      <span class="hint">${svg('up')}Tap for the deep dive</span>
+    </div>
   </article>`;
 }

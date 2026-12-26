@@ -27,7 +27,6 @@
   --switch-on: #248a3d;
   --switch-knob: #fff;
   --shadow-knob: 0 2px 4px rgba(0, 0, 0, .25);
-  --swipe-btn: #1c1c1e;
   --moon: #1F4FD1;
   --scrim: rgba(0, 0, 0, .5);
   --toast-bg: rgba(28, 28, 30, .95);
@@ -62,12 +61,11 @@
   --fs-end-title: 30px;
   --fs-rail: 12px;
   --short-big: .66;
-  --fs-swipe-title: clamp(24px, 6.6vw, 30px);
 
   /* Shape */
   --r-pill: 999px;
   --r-round: 50%;
-  --r-stack: 22px;
+  --r-stack: 28px;
   --r-sheet: 16px;
   --r-btn: 14px;
   --r-group: 12px;

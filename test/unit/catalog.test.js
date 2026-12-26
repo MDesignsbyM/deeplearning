@@ -35,12 +35,20 @@ test('every category and topic color passes WCAG AA with its ink', () => {
 });
 
 test('topicMeta: catalog colors, per-topic colors, neutral for custom and unknown', () => {
-  assert.deepEqual(topicMeta({ id: 'negotiation' }), { name: 'Negotiation', color: '#C2401F', ink: '#fff', categoryName: 'Business & work' });
+  assert.deepEqual(topicMeta({ id: 'negotiation' }), { name: 'Negotiation', color: '#C2401F', ink: '#fff', categoryName: 'Business & work', fam: 'business' });
   assert.equal(topicMeta({ id: 'business-rules' }).color, '#F2B600');
   assert.equal(topicMeta({ id: 'business-rules' }).ink, '#000');
-  assert.deepEqual(topicMeta({ id: 'custom-x', name: 'X', custom: true }), { name: 'X', color: '#3D3D3D', ink: '#fff', categoryName: 'Your topics' });
+  assert.deepEqual(topicMeta({ id: 'custom-x', name: 'X', custom: true }), { name: 'X', color: '#3D3D3D', ink: '#fff', categoryName: 'Your topics', fam: 'custom' });
   assert.equal(topicMeta({ id: 'gone-topic', name: 'Gone' }).color, '#3D3D3D');
   assert.equal(topicMeta({ id: 'gone-topic', name: 'Gone' }).name, 'Gone');
+});
+
+test('topicMeta names the topic family the art looks follow (aesthetic pass)', () => {
+  assert.equal(topicMeta({ id: 'negotiation' }).fam, 'business');
+  assert.equal(topicMeta({ id: 'artificial-intelligence' }).fam, 'tech');
+  assert.equal(topicMeta({ id: 'x', custom: true, name: 'X' }).fam, 'custom');
+  assert.equal(topicMeta({ id: 'gone-topic', name: 'Gone' }).fam, 'custom');
+  assert.equal(topicMeta({ id: 'retired-topic', name: 'Retired', category: 'science' }).fam, 'science');
 });
 
 test('slug', () => {
@@ -51,6 +59,6 @@ test('slug', () => {
 
 test('a topic no longer in the catalog keeps its stored category color', () => {
   assert.deepEqual(topicMeta({ id: 'retired-topic', name: 'Retired', category: 'science' }),
-    { name: 'Retired', color: '#3A3F9E', ink: '#fff', categoryName: 'Science' });
+    { name: 'Retired', color: '#3A3F9E', ink: '#fff', categoryName: 'Science', fam: 'science' });
   assert.equal(topicMeta({ id: 'custom-y', name: 'Y', custom: true, category: 'science' }).color, '#3D3D3D');
 });

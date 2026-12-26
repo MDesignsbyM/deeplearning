@@ -94,7 +94,8 @@ const TOPIC_COLORS = {
   'learning-how-to-learn': ['#0B6E7A', '#fff'],
 };
 
-const CUSTOM = Object.freeze({ color: '#3D3D3D', ink: '#fff', categoryName: 'Your topics' });
+// fam: the topic family the card looks and art palettes follow (aesthetic pass).
+const CUSTOM = Object.freeze({ color: '#3D3D3D', ink: '#fff', categoryName: 'Your topics', fam: 'custom' });
 
 export function slug(name) {
   return String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -126,9 +127,9 @@ export function topicMeta(topic) {
   const known = !t.custom && TOPIC_BY_ID.get(t.id);
   if (known) {
     const c = CAT_BY_ID.get(known.cat);
-    return { name: known.name, color: known.color || c.color, ink: known.ink || c.ink, categoryName: c.name };
+    return { name: known.name, color: known.color || c.color, ink: known.ink || c.ink, categoryName: c.name, fam: c.id };
   }
   const name = t.name || t.id || 'Topic';
   const c = !t.custom && CAT_BY_ID.get(t.category);
-  return c ? { name, color: c.color, ink: c.ink, categoryName: c.name } : { name, ...CUSTOM };
+  return c ? { name, color: c.color, ink: c.ink, categoryName: c.name, fam: c.id } : { name, ...CUSTOM };
 }

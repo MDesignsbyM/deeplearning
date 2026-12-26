@@ -1,0 +1,42 @@
+/* Drawing styles, copied from the approved mockup (docs/superpowers/specs/reference/new-look-mockup.html).
+   Literal values live here, not in app.css: theme-lint keeps app.css on theme variables. */
+
+/* the art layer: taller than the card, so parallax never shows an edge */
+.world{position:absolute;inset:-14% 0;overflow:hidden}
+.world>*{position:absolute}
+.world>svg,.paper,.paint,.sheen{inset:0;width:100%;height:100%}
+
+/* drawing details */
+.dg{font:500 15px var(--font-mono,ui-monospace,"SF Mono","JetBrains Mono",Menlo,monospace);fill:#e6edf3;fill-opacity:.16}
+.dg.hi{fill:#8fe3c0;fill-opacity:.62}
+.tok.on rect{fill:#8fe3c0;fill-opacity:.92}
+.tok.on .w{fill:#0d1117}
+.pp{fill-opacity:.26;transition:fill-opacity .4s}.pp.on{fill-opacity:.95}
+.win{fill-opacity:.12;transition:fill-opacity .5s}.win.on{fill-opacity:.95}
+.sweep{left:0;right:0;top:-26%;height:26%;background:linear-gradient(transparent,rgba(143,227,192,.1),transparent);animation:sweep 9s linear infinite}
+.giant{font:900 780px/.78 var(--font);letter-spacing:-.06em;color:color-mix(in srgb,var(--c),#000 17%);right:-34%;top:2%}
+.paper{background:radial-gradient(ellipse 80% 70% at 50% 42%,transparent 55%,rgba(50,12,0,.38)),linear-gradient(90deg,transparent 46px,rgba(255,226,206,.4) 46px 47px,transparent 47px),repeating-linear-gradient(to bottom,transparent 0 29px,rgba(60,18,0,.2) 29px 30px)}
+.ink-dark .paper{background:radial-gradient(ellipse 80% 70% at 50% 42%,transparent 55%,rgba(80,50,0,.22)),linear-gradient(90deg,transparent 46px,rgba(58,36,16,.35) 46px 47px,transparent 47px),repeating-linear-gradient(to bottom,transparent 0 29px,rgba(58,36,16,.16) 29px 30px)}
+.blob{border-radius:50%;background:radial-gradient(closest-side,var(--b),transparent);animation:drift var(--d) ease-in-out infinite alternate}
+.paint{background:radial-gradient(55% 40% at 22% 22%,#ffe28f,transparent 70%),radial-gradient(50% 38% at 82% 30%,#e3812f,transparent 72%),radial-gradient(65% 45% at 62% 60%,#8a6417,transparent 72%),radial-gradient(40% 30% at 14% 52%,#a3b36a,transparent 70%)}
+.sheen{background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.2) 50%,transparent 62%);animation:sheen 11s ease-in-out infinite;transform:translateX(-100%)}
+.an,.sweep,.blob,.sheen{animation-play-state:paused!important}
+.live .an,.live .sweep,.live .blob,.live .sheen{animation-play-state:running!important}
+@keyframes sweep{to{transform:translateY(520%)}}
+@keyframes drift{to{transform:translate(var(--dx),var(--dy)) scale(1.2)}}
+@keyframes sheen{to{transform:translateX(100%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes float{from{transform:translateY(-9px)}to{transform:translateY(9px)}}
+@keyframes flow{to{stroke-dashoffset:-210}}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes slide{0%,15%{transform:translate(0,0)}42%,58%{transform:translate(110px,-88px)}85%,100%{transform:translate(220px,-44px)}}
+@keyframes scan{from{transform:translateY(0)}to{transform:translateY(252px)}}
+@keyframes shimmer{from{opacity:.5}to{opacity:.9}}
+@keyframes draw{0%{stroke-dashoffset:100}70%,100%{stroke-dashoffset:0}}
+@keyframes lsway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes vote{0%{transform:translateY(-24px);opacity:0}15%{transform:translateY(-24px);opacity:1}70%{transform:translateY(64px);opacity:1}100%{transform:translateY(64px);opacity:0}}
+@keyframes osc{from{transform:rotate(-13deg)}to{transform:rotate(-23deg)}}
+
+/* Reduce Motion: drawings stay still */
+@media(prefers-reduced-motion:reduce){.an,.sweep,.blob,.sheen{animation:none!important}.pp,.win{transition:none!important}}

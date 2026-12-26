@@ -53,13 +53,14 @@
   --font-serif: ui-serif, "New York", Newsreader, Georgia, serif;
   --font-round: ui-rounded, "SF Pro Rounded", Nunito, -apple-system, Inter, sans-serif;
   --fs-xs: 13px;
-  --fs-thumb: 14px;
+  --fs-rank: 15px;
   --fs-sm: 15px;
   --fs-md: 16px;
   --fs-lg: 17px;
   --fs-xl: 19px;
   --fs-h2: 26px;
   --fs-title: 34px;
+  --fs-title-ios: 40px;
   --fs-big: clamp(56px, 20vw, 104px);
   --fs-card-title: 27px;
   --fs-card-title-short: 24px;
@@ -83,6 +84,10 @@
   --r-seg: 8px;
   --r-bar: 6px;
   --r-thin: 3px;
+  --r-mark: 2px;
+  --r-rank: 10px;
+  --r-mini: 9px;
+  --r-thumb: 14px;
   --shadow-seg: 0 1px 3px rgba(0, 0, 0, .18);
 
   /* Motion */
@@ -92,7 +97,31 @@
   --dur-scrim: .25s;
   --dur-sheet: .32s;
   --dur-toast: .2s;
+  --dur-bar: .2s;
   --dur-burst: .7s;
+}
+.ios {
+  /* Settings, Saved and the topic browser: monochrome and matte. Topic colors stay, muted toward gray. */
+  --bg: light-dark(#e8e8ea, #0b0b0c);
+  --card: light-dark(#f7f7f8, #1c1c1e);
+  --line: light-dark(#d6d6da, #313134);
+  --fill: light-dark(#dcdcdf, #2c2c2e);
+  --blue: var(--ink);
+  --btn: var(--ink);
+  --switch-on: var(--ink);
+  --on-btn: var(--bg);
+  /* Darker gray in light mode, lighter in dark mode, so near-black and near-yellow topics keep contrast. */
+  --matte-gray: light-dark(#6e6e73, #b8b8bd);
+  --matte-gray-night: #b8b8bd;
+  --matte-pct: 54%;
+  --rank-dark: #000;
+  --ui-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  .16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
+  --night-bg: light-dark(#151517, #1f1f21);
+  --night-ink: #f2f2f4;
+  --night-sub: #a1a1a6;
+  --night-text: #d1d1d6;
+  --night-moon: rgba(255, 255, 255, .1);
+  --night-stars: radial-gradient(1.2px 1.2px at 80% 20%, #ffffffb0, transparent), radial-gradient(1px 1px at 91% 44%, #ffffff80, transparent), radial-gradient(1.4px 1.4px at 68% 11%, #ffffffa0, transparent), radial-gradient(1px 1px at 95% 12%, #ffffff70, transparent);
 }
 :root[data-theme=light] { color-scheme: light; }
 :root[data-theme=dark] { color-scheme: dark; }

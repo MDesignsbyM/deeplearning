@@ -50,6 +50,12 @@ export const endArtSVG = () => S(STARS.map(([x, y], i) =>
   + '<circle cx="236" cy="250" r="56" fill="#fff" fill-opacity=".92"/><circle cx="262" cy="232" r="52" fill="#151517"/><circle cx="236" cy="250" r="96" fill="#fff" fill-opacity=".04"/>');
 
 // Swipe-stack card: stamps instead of the rail. depth 0 is the top card.
+// A still, scaled-down card (Saved thumbnails and the Settings peek): its drawing only, never animated.
+export function miniCardHTML(card, meta, cls) {
+  const art = resolveArt(card, meta);
+  return `<span class="${cls} sq" style="--c:${esc(meta.color)};--t:${esc(meta.ink)}" aria-hidden="true"><span class="mc"><span class="c" data-d="${art.d}" style="--c:${esc(meta.color)};--t:${esc(meta.ink)}${GRAIN[art.d] ? `;--g:${GRAIN[art.d]}` : ''}"><span class="world">${artSVG(art)}</span><span class="grain"></span></span></span></span>`;
+}
+
 // A swipe card: the same layers as a feed card, with stamps and no rail. Only three exist at once, so the art is drawn here.
 export function swipeCardHTML(card, meta, kind, depth) {
   const art = resolveArt(card, meta);

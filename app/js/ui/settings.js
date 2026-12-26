@@ -8,8 +8,12 @@ import { planRun, RECENT_WINDOW_MS } from '../logic/allocation.js';
 import { isPaused, pauseFor24h, remainingMs, formatRemaining } from '../logic/settings.js';
 import { lessPrompt } from '../logic/feed.js';
 import { mountTopics } from './topics.js';
+import { miniCardHTML } from './card.js';
+import { setBalance } from '../art/motion.js';
+import { navBar } from './nav.js';
 
-const COUNTDOWN_MS = 30e3;
+const COUNTDOWN_MS = 30e3, PEEK = 3;
+const savedMs = c => { const t = Date.parse(c.savedAt ?? ''); return Number.isNaN(t) ? 0 : t; };
 const quiet = p => Promise.resolve(p).catch(() => {});
 const byRank = topics => [...topics].sort((a, b) => a.rank - b.rank);
 
@@ -30,17 +34,17 @@ registerScreen('settings', {
     const { store } = ctx;
     root.classList.add('ios');
     root.setAttribute('aria-labelledby', 'sett');
-    root.innerHTML = `<div class="nav"><button class="back" data-go="feed">${svg('back')}Cards</button></div>
+    root.innerHTML = `<div class="nav"><button class="back" data-go="feed">${svg('back')}Cards</button><span class="t" aria-hidden="true">Settings</span><span></span></div>
       <h1 id="sett">Settings</h1>
       <div class="lessbox"></div>
       <h2 class="sec">Saved</h2>
-      <ul class="group"><li class="rowli"><button class="row" data-go="saved">Saved cards<span class="val scount">0</span>${svg('chev')}</button></li></ul>
+      <ul class="group sq"><li class="rowli"><button class="row" data-go="saved">Saved cards<span class="peek" aria-hidden="true"></span><span class="val scount">0</span>${svg('chev')}</button></li></ul>
       <div class="sech"><h2 class="sec">Your topics</h2><span class="sechx"></span></div>
       <div id="topics-slot"></div>
-      <ul class="group gap"><li class="rowli"><button class="row addrow" data-go="browse">${svg('plus')}Add topics</button></li></ul>
+      <ul class="group sq gap"><li class="rowli"><button class="row addrow" data-go="browse">${svg('plus')}Add topics</button></li></ul>
       <h2 class="sec">Research</h2>
       <div class="night"></div>
-      <ul class="group gap"><li class="rowli"><div class="row swrow"><span class="swtext"><span>Pause research for 24 hours</span><span class="ts pausets"></span></span><button class="switch" role="switch" aria-checked="false" aria-label="Pause research for 24 hours"></button></div></li></ul>
+      <ul class="group sq gap"><li class="rowli"><div class="row swrow"><span class="swtext"><span>Pause research for 24 hours</span><span class="ts pausets"></span></span><button class="switch" role="switch" aria-checked="false" aria-label="Pause research for 24 hours"></button></div></li></ul>
       <div class="links"></div>
       <h2 class="sec">Feed style</h2>
       <div class="iseg" role="group" aria-label="Feed style"><button data-mode="scroll" aria-pressed="false">Scroll</button><button data-mode="swipe" aria-pressed="false">Swipe</button></div>`;
@@ -50,7 +54,11 @@ registerScreen('settings', {
     const settings = () => ({ ...store.state().settings, ...(pendingPause !== undefined ? { pausedUntil: pendingPause } : {}) });
 
     function drawSaved() {
-      $('.scount').textContent = [...store.state().cards.values()].filter(c => c.saved).length;
+      const saved = [...store.state().cards.values()].filter(c => c.saved).sort((a, b) => savedMs(b) - savedMs(a));
+      $('.scount').textContent = saved.length;
+      const peek = $('.peek');
+      peek.innerHTML = saved.slice(0, PEEK).map(c => miniCardHTML(c, topicMeta(store.state().topics.find(t => t.id === c.topicId) || { id: c.topicId }), 'mini')).join('');
+      peek.querySelectorAll('.c[data-d=balance]').forEach(el => setBalance(el, -6));
     }
 
     function drawLess() {
@@ -81,8 +89,8 @@ registerScreen('settings', {
         for (const b of plan.batches) add[b.topicId] = (add[b.topicId] || 0) + b.count;
         const used = byRank(s.topics).filter(t => add[t.id] > 0);
         body = `<p>Tonight: up to ${plan.total} new card${plan.total === 1 ? '' : 's'}, the biggest share for your top topics.</p>
-          <div class="nbar">${used.map(t => `<i style="width:${(add[t.id] / plan.total) * 100}%;background:${esc(topicMeta(t).color)}"></i>`).join('')}</div>
-          <div class="nleg">${used.map(t => `<span><span class="dot" style="--c:${esc(topicMeta(t).color)}"></span>${esc(topicMeta(t).name)} +${add[t.id]}</span>`).join('')}</div>`;
+          <div class="nbar">${used.map(t => `<i style="width:${(add[t.id] / plan.total) * 100}%;--c:${esc(topicMeta(t).color)}"></i>`).join('')}</div>
+          <div class="nleg">${used.map(t => `<span><span class="mdot" style="--c:${esc(topicMeta(t).color)}"></span>${esc(topicMeta(t).name)} +${add[t.id]}</span>`).join('')}</div>`;
       } else {
         body = `<p>${{
           'paused': 'Research is paused.',
@@ -94,7 +102,7 @@ registerScreen('settings', {
       $('.night').innerHTML = `<div class="nh"><span class="moon">${svg('moon')}</span><div><strong>${esc(formatRun(s.runs[0], now))}</strong><span>${paused ? 'Starts again by itself when the pause ends' : 'Next run tonight, while you sleep'}</span></div></div>${body}`;
       const url = safeUrl(set.taskUrl);
       $('.links').innerHTML = url
-        ? `<ul class="group gap"><li class="rowli"><a class="row" href="${esc(url)}" target="_blank" rel="noopener">Research now${svg('chev')}</a></li>
+        ? `<ul class="group sq gap"><li class="rowli"><a class="row" href="${esc(url)}" target="_blank" rel="noopener">Research now${svg('chev')}</a></li>
            <li class="rowli"><a class="row" href="${esc(url)}" target="_blank" rel="noopener">Turn research off or on${svg('chev')}</a></li></ul>
            <p class="note">Both open the research task in Claude. Tap Run now there for cards within the hour.</p>`
         : `<p class="note">Research link isn't set up yet.</p>`;
@@ -106,6 +114,7 @@ registerScreen('settings', {
     }
 
     const slot = mountTopics($('#topics-slot'), ctx, { header: $('.sechx') });
+    navBar(root);
 
     root.addEventListener('click', e => {
       const b = e.target.closest('button');

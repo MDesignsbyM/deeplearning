@@ -53,8 +53,10 @@ test('Popular comes first with its 20 topics, each in its category color', async
   assert.equal(await page.locator('.bres h2.sec').first().textContent(), 'Popular');
   const popular = page.locator('.bres .chips').first();
   assert.equal(await popular.locator('button').count(), 20);
-  const dot = await popular.locator('button', { hasText: /^Negotiation$/ }).locator('.dot').evaluate(el => getComputedStyle(el).backgroundColor);
-  assert.equal(dot, 'rgb(194, 64, 31)');
+  // The dot carries the category color; the screen shows it matte (mixed with gray).
+  const dot = await popular.locator('button', { hasText: /^Negotiation$/ }).locator('.dot').evaluate(el => [el.style.getPropertyValue('--c'), getComputedStyle(el).backgroundColor]);
+  assert.equal(dot[0], '#C2401F');
+  assert.notEqual(dot[1], 'rgb(194, 64, 31)');
   await close();
 });
 

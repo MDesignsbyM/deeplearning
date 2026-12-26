@@ -59,7 +59,7 @@ function deepHTML(deep) {
   return sections + (sources ? `<h3>Sources</h3><ul class="src">${sources}</ul>` : '');
 }
 
-// handlers: { getCard(), like(), unlike(), save(), unsave(), less() }
+// handlers: { getCard(), like(), unlike(), save(), unsave(), less(), onClose()? }
 export function openSheet(card, meta, deepPromise, handlers) {
   ui ||= build();
   const mine = ++token;
@@ -94,7 +94,9 @@ export const sheetOpenFor = () => (ui?.sheet.classList.contains('on') ? current?
 export function closeSheet() {
   if (!ui) return;
   token++;
+  const onClose = current?.handlers.onClose;
   current = null;
   ui.scrim.classList.remove('on');
   ui.sheet.classList.remove('on');
+  onClose?.();
 }

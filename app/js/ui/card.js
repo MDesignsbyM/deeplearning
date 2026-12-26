@@ -2,7 +2,7 @@
 import { esc, safeUrl } from '../util.js';
 import { svg } from './icons.js';
 import { resolveArt, bigSize } from '../art/render.js';
-import { GRAIN } from '../art/core.js';
+import { GRAIN, S } from '../art/core.js';
 
 const KIND_LABEL = { read: 'Read', review: 'Review', encore: 'Seen before' };
 
@@ -40,8 +40,14 @@ export function endCardHTML({ hasAnyCards, taskUrl }) {
   const body = hasAnyCards
     ? `<h2>You're all caught up</h2><p>New cards arrive tonight. Want some sooner?</p>${link}`
     : `<h2>Your first cards arrive tonight.</h2><p>Claude researches your topics while you sleep.</p>${link}`;
-  return `<article class="c end"><div class="big" aria-hidden="true">${svg('moon')}</div>${body}</article>`;
+  return `<article class="c end"><div class="world" aria-hidden="true"></div><div class="grain"></div><div class="body">${body}</div></article>`;
 }
+
+// The end card's night sky (drawn near the screen, like card art). Stars twinkle only while the card is live.
+const STARS = [[60, 120], [140, 90], [250, 140], [310, 70], [200, 60], [96, 210], [330, 200]];
+export const endArtSVG = () => S(STARS.map(([x, y], i) =>
+  `<circle class="an" cx="${x}" cy="${y}" r="2" fill="#fff" style="animation:blink ${(2 + i * .5).toFixed(1)}s ease-in-out ${(-i * .4).toFixed(1)}s infinite"/>`).join('')
+  + '<circle cx="236" cy="250" r="56" fill="#fff" fill-opacity=".92"/><circle cx="262" cy="232" r="52" fill="#151517"/><circle cx="236" cy="250" r="96" fill="#fff" fill-opacity=".04"/>');
 
 // Swipe-stack card: stamps instead of the rail. depth 0 is the top card.
 export function swipeCardHTML(card, meta, kind, depth) {

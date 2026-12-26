@@ -4,6 +4,8 @@
 /* the art layer: taller than the card, so parallax never shows an edge */
 .world{position:absolute;inset:-14% 0;overflow:hidden}
 .world>*{position:absolute}
+/* The app's icon style (svg{fill:none;stroke:currentColor...}) must not reach the drawings: they expect SVG's own defaults. */
+.world svg{fill:initial;stroke:initial;stroke-width:initial;stroke-linecap:initial;stroke-linejoin:initial}
 .world>svg,.paper,.paint,.sheen{inset:0;width:100%;height:100%}
 
 /* drawing details */

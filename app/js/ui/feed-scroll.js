@@ -1,18 +1,23 @@
 // Scroll mode: one full-screen card per snap point, built once per mount.
 // Cards read in the last 48 hours sit above the first unread card, where the feed opens.
 // Snapshots patch cards in place and append new ones; the feed never rebuilds.
-import { cardHTML, endCardHTML, pressed } from './card.js';
-import { openSheet, closeSheet, refreshSheet } from './sheet.js';
+import { cardHTML, endCardHTML, endArtSVG, pressed } from './card.js';
+import { openSheet, closeSheet, refreshSheet, sheetOpenFor } from './sheet.js';
 import { svg } from './icons.js';
 import { topicMeta } from '../catalog.js';
 import { buildFeed } from '../logic/feed.js';
 import { artWindow } from '../logic/art-window.js';
 import { resolveArt, artSVG } from '../art/render.js';
 import { setBalance } from '../art/motion.js';
+import { createArtLoop } from '../art/loop.js';
+import { f1 } from '../art/core.js';
 import { likePatch, unlikePatch, savePatch, unsavePatch, lessPatch, shownPatch, topicReactionPatch } from '../logic/actions.js';
 
-const SEEN_MS = 1500, SEEN_RATIO = 0.6, TAP_MS = 250, BURST_MS = 750;
-const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SEEN_MS = 1500, SEEN_RATIO = 0.6, LIVE_RATIO = 0.6, TAP_MS = 250, BURST_MS = 750;
+// Parallax while scrolling: the big word and the drawing move by these shares of the card's offset.
+const BIG_SHIFT = .3, WORLD_SHIFT = .12, PARALLAX_REACH = 1.2;
+const reduceQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const reduceMotion = () => reduceQuery.matches;
 const quiet = p => Promise.resolve(p).catch(() => {});
 
 export const metaFor = (ctx, card) => topicMeta(ctx.store.state().topics.find(t => t.id === card.topicId) || { id: card.topicId });
@@ -64,17 +69,20 @@ export function mountScroll(root, ctx) {
   const els = new Map(), kinds = new Map(), bodies = new Map(), shown = new Set(), timers = new Map();
   const getCard = id => bodies.get(id) ?? ctx.store.state().cards.get(id);
   const act = reactions(ctx, { getCard, onLocal: (id, body) => { bodies.set(id, body); sync(id); } });
-  let tap = null, endEl = null, artRaf = 0;
+  let tap = null, endEl = null, artRaf = 0, alive = true;
 
   // Art near the screen only (design 7.4): the card on screen and two each side; cleared beyond four.
+  // Motion functions keep handles to drawing parts on the card (el._ds, el._p...): forget them when the drawing changes.
+  const forgetMotion = el => { for (const k of Object.keys(el)) if (k.startsWith('_')) delete el[k]; };
   function drawArt(el) {
     const id = el.dataset.id, card = id && getCard(id), world = el.querySelector('.world');
-    if (!card || !world) return;
-    world.innerHTML = artSVG(resolveArt({ ...card, id }, metaFor(ctx, card)));
+    if (!world || (!card && !el.classList.contains('end'))) return;
+    forgetMotion(el);
+    world.innerHTML = card ? artSVG(resolveArt({ ...card, id }, metaFor(ctx, card))) : endArtSVG();
     el.dataset.art = '';
     if (el.dataset.d === 'balance') setBalance(el, -6);
   }
-  function clearArt(el) { el.querySelector('.world')?.replaceChildren(); delete el.dataset.art; }
+  function clearArt(el) { forgetMotion(el); el.querySelector('.world')?.replaceChildren(); delete el.dataset.art; }
   function paintArt() {
     const kids = [...snap.children];
     const current = Math.round(snap.scrollTop / (snap.clientHeight || 1));
@@ -83,7 +91,35 @@ export function mountScroll(root, ctx) {
     remove.forEach(i => clearArt(kids[i]));
     add.forEach(i => drawArt(kids[i]));
   }
-  snap.addEventListener('scroll', () => { artRaf ||= requestAnimationFrame(() => { artRaf = 0; paintArt(); }); }, { passive: true });
+  // Parallax (design 7.4): cards near the screen shift their big word and drawing as they scroll. None under Reduce Motion.
+  function parallax() {
+    if (reduceMotion()) return;
+    const H = snap.clientHeight || 1, top = snap.scrollTop;
+    for (const el of snap.children) {
+      const p = (el.offsetTop - top) / H;
+      if (Math.abs(p) > PARALLAX_REACH) continue;
+      const big = el.querySelector('.body .big'), world = el.querySelector('.world');
+      if (big) big.style.transform = `translate3d(0,${f1(p * H * BIG_SHIFT)}px,0)`;
+      if (world) world.style.transform = `translate3d(0,${f1(p * H * WORLD_SHIFT)}px,0)`;
+    }
+  }
+  function stillParallax() { for (const el of snap.querySelectorAll('.body .big, .world')) el.style.removeProperty('transform'); }
+  snap.addEventListener('scroll', () => { artRaf ||= requestAnimationFrame(() => { artRaf = 0; paintArt(); parallax(); }); }, { passive: true });
+
+  // One motion loop for the live card (the one at least 60% on screen). It stops behind the deep dive,
+  // in the background and under Reduce Motion.
+  const loop = createArtLoop({
+    current: () => snap.querySelector('.c.live'),
+    active: () => alive && !reduceMotion() && !sheetOpenFor() && document.visibilityState === 'visible',
+  });
+  const live = new IntersectionObserver(entries => {
+    for (const e of entries) e.target.classList.toggle('live', e.intersectionRatio >= LIVE_RATIO);
+    loop.kick();
+  }, { root: snap, threshold: LIVE_RATIO });
+  const onVisible = () => loop.kick();
+  const onReduce = () => { if (reduceMotion()) stillParallax(); else parallax(); loop.kick(); };
+  document.addEventListener('visibilitychange', onVisible);
+  reduceQuery.addEventListener('change', onReduce);
 
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
@@ -105,13 +141,14 @@ export function mountScroll(root, ctx) {
     root.dispatchEvent(new CustomEvent('feed:counts'));
   }
 
-  function register(el) { els.set(el.dataset.id, el); io.observe(el); }
+  function register(el) { els.set(el.dataset.id, el); io.observe(el); live.observe(el); }
 
   function renderEnd() {
     const s = ctx.store.state();
     const html = endCardHTML({ hasAnyCards: s.cards.size > 0 || els.size > 0, taskUrl: s.settings.taskUrl });
-    if (endEl) endEl.outerHTML = html; else snap.insertAdjacentHTML('beforeend', html);
+    if (endEl) { live.unobserve(endEl); endEl.outerHTML = html; } else snap.insertAdjacentHTML('beforeend', html);
     endEl = snap.querySelector('.c.end');
+    live.observe(endEl);
   }
 
   function sync(id) {
@@ -134,6 +171,7 @@ export function mountScroll(root, ctx) {
       like: () => act.like(id), unlike: () => act.unlike(id),
       save: () => act.save(id), unsave: () => act.unsave(id),
       less: () => { act.less(id); next(); },
+      onClose: () => loop.kick(),
     });
   }
 
@@ -185,7 +223,7 @@ export function mountScroll(root, ctx) {
   const jump = () => { const el = snap.querySelector('.c:not([data-kind=read])'); if (el && snap.scrollTop !== el.offsetTop) snap.scrollTop = el.offsetTop; };
   jump();
   paintArt();
-  requestAnimationFrame(() => { jump(); paintArt(); });
+  requestAnimationFrame(() => { jump(); paintArt(); parallax(); });
 
   return {
     patch(id) {
@@ -209,17 +247,23 @@ export function mountScroll(root, ctx) {
         renderEnd();
       });
       paintArt();
+      parallax();
     },
     // Review Focus 5: unread and encore cards of a removed topic leave; review cards stay.
     dropUnlisted() {
       const listed = new Set(ctx.store.state().topics.map(t => t.id));
       const gone = [...els.keys()].filter(id => kinds.get(id) !== 'review' && !listed.has(getCard(id)?.topicId));
       if (!gone.length) return;
-      keepPosition(() => gone.forEach(id => { io.unobserve(els.get(id)); els.get(id).remove(); els.delete(id); }));
+      keepPosition(() => gone.forEach(id => { io.unobserve(els.get(id)); live.unobserve(els.get(id)); els.get(id).remove(); els.delete(id); }));
       paintArt();
+      parallax();
     },
     has: id => els.has(id),
     unread: () => [...els.keys()].filter(id => kinds.get(id) === 'fresh' && !getCard(id)?.seen).length,
-    unmount() { io.disconnect(); timers.forEach(clearTimeout); clearTimeout(tap?.timer); cancelAnimationFrame(artRaf); closeSheet(); },
+    unmount() {
+      alive = false; loop.stop(); io.disconnect(); live.disconnect(); timers.forEach(clearTimeout); clearTimeout(tap?.timer); cancelAnimationFrame(artRaf);
+      document.removeEventListener('visibilitychange', onVisible); reduceQuery.removeEventListener('change', onReduce);
+      closeSheet();
+    },
   };
 }

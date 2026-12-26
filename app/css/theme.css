@@ -59,6 +59,7 @@
   --fs-big: clamp(56px, 20vw, 104px);
   --fs-card-title: 27px;
   --fs-card-title-short: 24px;
+  --fs-end-title: 30px;
   --fs-rail: 12px;
   --short-big: .66;
   --fs-swipe-title: clamp(24px, 6.6vw, 30px);

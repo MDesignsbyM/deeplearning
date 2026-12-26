@@ -120,3 +120,108 @@ test('the unread pill and the settings button are frosted glass, like the card b
   }
   await close();
 });
+
+// Task 4: motion on the card on screen only.
+const digitsFirst = n => many(n, i => (i === 0 ? { drawing: 'digits' } : {}));
+const liveIndex = page => page.evaluate(() => [...document.querySelector('.snap').children].flatMap((el, i) => (el.classList.contains('live') ? [i] : [])));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+test('only the card on screen is live, and live follows the scroll', async () => {
+  const { page, close } = await openApp({ seed: many(5), viewport: { width: 390, height: 844 } });
+  await ready(page); await sleep(200);
+  assert.deepEqual(await liveIndex(page), [0]);
+  await jumpTo(page, 1); await sleep(200);
+  assert.deepEqual(await liveIndex(page), [1]);
+  await close();
+});
+
+test('the drawing on screen moves from one loop, which pauses behind the deep dive', async () => {
+  const { page, close } = await openApp({ seed: digitsFirst(3), testHooks: { countFrames: true }, viewport: { width: 390, height: 844 } });
+  await ready(page); await sleep(200);
+  const world = page.locator('.snap .c[data-id]').first().locator('.world');
+  const before = await world.innerHTML();
+  const f0 = await page.evaluate(() => window.__artFrames || 0);
+  await sleep(600);
+  assert.ok(await page.evaluate(() => window.__artFrames || 0) > f0 + 5, 'frames advance');
+  assert.notEqual(await world.innerHTML(), before, 'the digits change');
+  await page.locator('.snap .c[data-id] h2').first().click();
+  await page.locator('.sheet.on').waitFor({ timeout: 2000 }); await sleep(100);
+  const held = await page.evaluate(() => window.__artFrames);
+  await sleep(500);
+  assert.equal(await page.evaluate(() => window.__artFrames), held, 'no frames while the sheet is open');
+  await page.locator('.shclose').click(); await sleep(300);
+  assert.ok(await page.evaluate(() => window.__artFrames) > held, 'frames resume after the sheet closes');
+  await close();
+});
+
+test('Reduce Motion: drawings stay still, nothing animates, no parallax', async () => {
+  const { page, close } = await openApp({ seed: digitsFirst(3), reducedMotion: 'reduce', testHooks: { countFrames: true }, viewport: { width: 390, height: 844 } });
+  await ready(page); await sleep(200);
+  const world = page.locator('.snap .c[data-id]').first().locator('.world');
+  const before = await world.innerHTML();
+  await sleep(800);
+  assert.equal(await world.innerHTML(), before);
+  assert.equal(await page.evaluate(() => window.__artFrames || 0), 0, 'no loop');
+  assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length), 0);
+  await page.evaluate(() => { document.querySelector('.snap').scrollTop = 300; }); await frames(page);
+  assert.deepEqual(await page.locator('.snap .c[data-id] .body .big').evaluateAll(els => [...new Set(els.map(e => getComputedStyle(e).transform))]), ['none']);
+  await close();
+});
+
+test('parallax: the big word and the drawing slide at different speeds while scrolling', async () => {
+  const { page, close } = await openApp({ seed: many(3), viewport: { width: 390, height: 844 } });
+  await ready(page); await frames(page);
+  const shifts = i => page.locator('.snap .c[data-id]').nth(i).evaluate(el => [el.querySelector('.big').style.transform, el.querySelector('.world').style.transform]);
+  // At rest: the card on screen is not shifted; the next one (one screen down, 844px) is.
+  assert.deepEqual(await shifts(0), ['translate3d(0px, 0px, 0px)', 'translate3d(0px, 0px, 0px)']);
+  assert.deepEqual(await shifts(1), ['translate3d(0px, 253.2px, 0px)', 'translate3d(0px, 101.3px, 0px)']);
+  // Mid-scroll (snapping off so the position holds): 633px away.
+  await page.evaluate(() => { const s = document.querySelector('.snap'); s.style.scrollSnapType = 'none'; s.scrollTop = 211; }); await frames(page);
+  assert.deepEqual(await shifts(1), ['translate3d(0px, 189.9px, 0px)', 'translate3d(0px, 76px, 0px)']);
+  await close();
+});
+
+test('the end card shows the moon and stars, and its stars twinkle only on screen', async () => {
+  const { page, close } = await openApp({ seed: many(1), viewport: { width: 390, height: 844 } });
+  await ready(page);
+  const end = page.locator('.snap .c.end');
+  assert.ok(await end.locator('.world svg circle').count() >= 9, 'moon and stars');
+  await jumpTo(page, 1); await sleep(200);
+  assert.ok(await end.evaluate(el => el.classList.contains('live')));
+  assert.equal(await end.locator('h2').textContent(), "You're all caught up");
+  await close();
+});
+
+test('a drawing cleared far away and drawn again still moves when back on screen', async () => {
+  const { page, close } = await openApp({ seed: digitsFirst(8), viewport: { width: 390, height: 844 } });
+  await ready(page); await sleep(300);
+  await jumpTo(page, 6); await sleep(200);
+  assert.ok(!(await drawn(page)).includes(0), 'card 0 art cleared');
+  await jumpTo(page, 0); await sleep(200);
+  const world = page.locator('.snap .c[data-id]').first().locator('.world');
+  const before = await world.innerHTML();
+  await sleep(600);
+  assert.notEqual(await world.innerHTML(), before, 'the digits change after the redraw');
+  await close();
+});
+
+test('drawings use plain SVG defaults, not the icon style (no stray outlines, shapes filled)', async () => {
+  const { page, close } = await openApp({ seed: many(1), viewport: { width: 390, height: 844 } });
+  await ready(page); await frames(page);
+  for (const sel of ['.snap .c[data-id] .world > svg', '.snap .c.end .world > svg', '.snap .c.end .world circle:not(.an)']) {
+    const st = await page.locator(sel).first().evaluate(el => { const c = getComputedStyle(el); return [c.fill, c.stroke, c.strokeWidth]; });
+    assert.equal(st[1], 'none', `${sel} stroke`);
+    if (sel.endsWith('svg')) assert.deepEqual(st, ['rgb(0, 0, 0)', 'none', '1px'], sel);
+  }
+  await close();
+});
+
+test('the unread pill and settings button stay readable over a yellow card (dark frosted glass)', async () => {
+  assert.equal(topicMeta({ id: 'business-rules' }).ink, '#000', 'Business rules cards are yellow with dark ink');
+  const seed = { 'settings/main': SETTINGS, 'topics/business-rules': { ...TOPIC, name: 'Business rules' },
+    [`cards/business-rules-20261226000000-00`]: cardDoc(0, { topicId: 'business-rules', drawing: 'timeline' }) };
+  const { page, close } = await openApp({ seed });
+  await ready(page);
+  for (const sel of ['.fhead .pill', '.fhead .gear']) assert.equal(await page.locator(sel).evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0.5)', sel);
+  await close();
+});

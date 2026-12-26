@@ -1,7 +1,7 @@
 // Scroll mode: one full-screen card per snap point, built once per mount.
 // Cards read in the last 48 hours sit above the first unread card, where the feed opens.
 // Snapshots patch cards in place and append new ones; the feed never rebuilds.
-import { cardHTML, endCardHTML, endArtSVG, pressed } from './card.js';
+import { cardHTML, endCardHTML, endArtSVG, pressed, syncCardArt } from './card.js';
 import { openSheet, closeSheet, refreshSheet, sheetOpenFor } from './sheet.js';
 import { svg } from './icons.js';
 import { topicMeta } from '../catalog.js';
@@ -72,7 +72,7 @@ export function mountScroll(root, ctx) {
   const els = new Map(), kinds = new Map(), bodies = new Map(), shown = new Set(), timers = new Map();
   const getCard = id => bodies.get(id) ?? ctx.store.state().cards.get(id);
   const act = reactions(ctx, { getCard, onLocal: (id, body) => { bodies.set(id, body); sync(id); } });
-  let tap = null, endEl = null, artRaf = 0, alive = true;
+  let tap = null, endEl = null, artRaf = 0, alive = true, kickLoop = () => {};
 
   // Art near the screen only (design 7.4): the card on screen and two each side; cleared beyond four.
   // Motion functions keep handles to drawing parts on the card (el._ds, el._p...): forget them when the drawing changes.
@@ -88,9 +88,14 @@ export function mountScroll(root, ctx) {
     forgetMotion(el);
     const text = el.querySelector(':scope>.body');
     if (text) textSize.observe(text);
-    world.innerHTML = card ? artSVG(resolveArt({ ...card, id }, metaFor(ctx, card))) : endArtSVG();
+    if (card) {
+      const art = resolveArt({ ...card, id }, metaFor(ctx, card));
+      syncCardArt(el, art);
+      world.innerHTML = artSVG(art);
+    } else world.innerHTML = endArtSVG();
     el.dataset.art = '';
     if (el.dataset.d === 'balance') setBalance(el, -6);
+    kickLoop(); // the loop stops on still drawings, so a redraw restarts it
   }
   function clearArt(el) {
     forgetMotion(el); el.querySelector('.world')?.replaceChildren(); delete el.dataset.art;
@@ -141,6 +146,7 @@ export function mountScroll(root, ctx) {
     current: () => snap.querySelector('.c.live[data-art]'), // a card whose drawing still waits has nothing to move
     active: () => alive && !reduceMotion() && !sheetOpenFor() && document.visibilityState === 'visible',
   });
+  kickLoop = () => loop.kick();
   const live = new IntersectionObserver(entries => {
     for (const e of entries) e.target.classList.toggle('live', e.intersectionRatio >= LIVE_RATIO);
     loop.kick();

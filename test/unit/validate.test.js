@@ -43,3 +43,12 @@ for (const [patch, code] of [
   [{ hook: 'A point \u2014 with a dash' }, 'dash'],
   [{ sections: [good.sections[0], { heading: 'Why \u2014 now', body: 'x' }] }, 'dash'],
 ]) test(`rejects ${code}: ${JSON.stringify(patch).slice(0, 40)}`, () => assert.ok(validateCard({ ...good, ...patch }, opts).includes(code)));
+
+// Final review, finding 3: the year rule was only in the night-run prompt; the run broke it once (the Ford card).
+test('stamp and timeline need a four-digit year in big, as the drawings read it', () => {
+  assert.ok(validateCard({ ...good, drawing: 'timeline', big: '93 min' }, opts).includes('drawing-year'));
+  assert.ok(validateCard({ ...good, drawing: 'stamp', big: '1913s' }, opts).includes('drawing-year'));
+  assert.deepEqual(validateCard({ ...good, drawing: 'timeline', big: '1913' }, opts), []);
+  assert.deepEqual(validateCard({ ...good, drawing: 'stamp', big: '1885' }, opts), []);
+  assert.deepEqual(validateCard({ ...good, drawing: 'map', big: '93 min' }, opts), []);
+});

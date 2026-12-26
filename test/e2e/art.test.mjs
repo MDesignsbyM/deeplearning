@@ -307,3 +307,31 @@ test('on short screens, no drawing touches the big word', async () => {
     await close();
   }
 });
+
+// Final review, finding 1: the loop stopped behind the deep dive, but CSS-animated drawings kept turning.
+test('drawings animated by CSS also pause behind the deep dive', async () => {
+  const { page, close } = await openApp({ seed: many(3, i => (i === 0 ? { drawing: 'gears' } : {})), viewport: { width: 390, height: 844 } });
+  await ready(page); await sleep(300);
+  const running = () => page.evaluate(() => document.getAnimations().filter(a => a instanceof CSSAnimation && a.playState === 'running' && a.effect?.target?.closest?.('.snap')).length);
+  assert.ok(await running() > 0, 'the gears turn');
+  await page.locator('.snap .c[data-id] h2').first().click();
+  await page.locator('.sheet.on').waitFor({ timeout: 2000 }); await sleep(300);
+  assert.equal(await running(), 0, 'nothing turns behind the sheet');
+  await page.locator('.shclose').click(); await sleep(300);
+  assert.ok(await running() > 0, 'the gears turn again after the sheet closes');
+  await close();
+});
+
+// Final review, finding 4: a drawing changed in storage (a retag) while the feed is open.
+test('a card whose drawing changes while the feed is open takes the new drawing, with no error', async () => {
+  const { page, close, write } = await openApp({ seed: many(8, i => (i === 0 ? { drawing: 'signal' } : {})), viewport: { width: 390, height: 844 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await ready(page); await sleep(300);
+  await write(`cards/${idOf(0)}`, cardDoc(0, { drawing: 'flow' })); await sleep(300);
+  await jumpTo(page, 7); await settle(page);
+  await jumpTo(page, 0); await settle(page); await sleep(400);
+  assert.equal(await page.locator(`.snap .c[data-id="${idOf(0)}"]`).getAttribute('data-d'), 'flow');
+  assert.deepEqual(errors, []);
+  await close();
+});

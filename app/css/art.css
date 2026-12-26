@@ -29,6 +29,8 @@
 .sheen{background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.2) 50%,transparent 62%);animation:sheen 11s ease-in-out infinite;transform:translateX(-100%)}
 .an,.sweep,.blob,.sheen{animation-play-state:paused!important}
 .live .an,.live .sweep,.live .blob,.live .sheen{animation-play-state:running!important}
+/* Behind the deep dive nothing moves (design 7.4; final review: CSS motion kept running under the sheet). */
+:root:has(.sheet.on) :is(.an,.sweep,.blob,.sheen){animation-play-state:paused!important}
 @keyframes sweep{to{transform:translateY(520%)}}
 @keyframes drift{to{transform:translate(var(--dx),var(--dy)) scale(1.2)}}
 @keyframes sheen{to{transform:translateX(100%)}}

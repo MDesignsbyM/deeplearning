@@ -119,3 +119,12 @@ test('every shape drawing knows how low it reaches, so short screens can lift it
   assert.match(html, /--low:384\b/);
   assert.doesNotMatch(cardHTML({ id: 'c2', topicId: 'negotiation', big: '3', drawing: 'digits', title: 'T', hook: 'H', minutes: 3 }, topicMeta('negotiation')), /--low/);
 });
+
+// Final review, finding 3: a stored timeline card without a year would mark 1974.
+test('a timeline card whose big is not a year gets a backdrop instead of a wrong date', () => {
+  const at = big => resolveArt({ id: 'ford-1', drawing: 'timeline', big }, ORANGE);
+  assert.ok(GENERAL_IDS.includes(at('93 min').d), 'no year: a general backdrop');
+  assert.equal(at('1913').d, 'timeline');
+  assert.equal(resolveArt({ id: 'ford-1', drawing: 'stamp', big: '93 min' }, ORANGE).d, 'stamp', 'a stamp without a year shows no year, which is not wrong');
+  assert.equal(resolveArt({ id: 'ford-1', big: '93 min' }, ORANGE, { force: 'timeline' }).d, 'timeline', 'a forced preview keeps its drawing');
+});

@@ -23,10 +23,16 @@ registerScreen('saved', {
     const act = reactions(ctx);
     const getCard = id => ctx.store.state().cards.get(id);
 
+    let shownKey = null;
     function draw() {
       const cards = [...ctx.store.state().cards.values()].filter(c => c.saved).sort((a, b) => savedMs(b) - savedMs(a));
+      const metas = new Map(cards.map(c => [c.id, metaFor(ctx, c)]));
+      // Each row is a full card drawing: rebuild only when what the rows show changes, not on every card change.
+      const key = JSON.stringify(cards.map(c => { const m = metas.get(c.id); return [c.id, c.title, c.big, c.drawing, m.name, m.color, m.ink, m.fam]; }));
+      if (key === shownKey) return;
+      shownKey = key;
       list.innerHTML = cards.map(c => {
-        const m = metaFor(ctx, c);
+        const m = metas.get(c.id);
         return `<li><button data-id="${esc(c.id)}">${miniCardHTML(c, m, 'thumb')}<span class="sm"><span class="sn">${esc(c.title)}</span><span class="ss">${esc(m.name)}</span></span>${svg('chev')}</button></li>`;
       }).join('');
       list.querySelectorAll('.c[data-d=balance]').forEach(el => setBalance(el, -6));

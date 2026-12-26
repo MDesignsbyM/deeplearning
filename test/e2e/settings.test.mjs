@@ -251,3 +251,24 @@ test('in Add topics, the back button scrolls away and never covers the search bo
   assert.equal(overlap, false, `back ${JSON.stringify(back)} search ${JSON.stringify(search)}`);
   await close();
 });
+
+// Final review, finding 2: Saved rebuilt every thumbnail on every card change (289 ms with 30 saved at 4x throttle).
+test('Saved keeps its rows when a change does not touch them, and still drops an unsaved card', async () => {
+  const seed = fixture('seed-basic');
+  Object.assign(seed[`cards/${C1}`], { saved: true, savedAt: '2026-12-25T08:00:00.000Z', inReview: true });
+  Object.assign(seed[`cards/${C3}`], { saved: true, savedAt: '2026-12-25T09:00:00.000Z', inReview: true });
+  const { page, close } = await openSettings(seed);
+  await page.getByRole('button', { name: /Saved cards/ }).click();
+  await page.getByRole('heading', { name: 'Saved', level: 1 }).waitFor({ timeout: 2000 });
+  await page.evaluate(() => { document.querySelector('.slist li').__kept = true; });
+  await page.locator('.saved .sn', { hasText: 'The first number' }).click();
+  await page.locator('.sheet.on .shbody h3', { hasText: 'What anchoring is' }).waitFor({ timeout: 2000 });
+  await page.locator('.shbtns [data-sheet=deeper]').click();
+  await until(async () => (await page.locator('.shbtns [data-sheet=deeper]').getAttribute('aria-pressed')) === 'true');
+  await sleep(300);
+  assert.equal(await page.evaluate(() => document.querySelector('.slist li').__kept === true), true, 'More does not rebuild the list');
+  await page.locator('.shbody').getByRole('button', { name: 'Saved', exact: true }).click();
+  await until(async () => (await page.locator('.saved .sn').count()) === 1);
+  assert.equal(await page.locator('.saved .sn').count(), 1);
+  await close();
+});

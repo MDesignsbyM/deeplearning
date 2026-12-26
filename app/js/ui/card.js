@@ -1,7 +1,7 @@
 // Card markup. Every value from storage goes through esc().
 import { esc, safeUrl } from '../util.js';
 import { svg } from './icons.js';
-import { resolveArt, artSVG, bigSize } from '../art/render.js';
+import { resolveArt, artSVG, bigSize, LOOKS } from '../art/render.js';
 import { GRAIN, S } from '../art/core.js';
 import { LOW } from '../art/lows.js';
 
@@ -74,4 +74,15 @@ export function swipeCardHTML(card, meta, kind, depth) {
       <span class="hint">${svg('up')}Tap for the deep dive</span>
     </div>
   </article>`;
+}
+
+// A card built with one drawing and redrawn with another (a retag while the feed is open): the attributes
+// cardHTML set from the old drawing follow the new one, so the motion loop and the styles see the drawing shown.
+export function syncCardArt(el, art) {
+  if (el.dataset.d === art.d) return;
+  el.classList.remove(...LOOKS, 'ink-dark');
+  for (const c of [art.look, art.dark && 'ink-dark']) if (c) el.classList.add(c);
+  el.dataset.d = art.d;
+  if (GRAIN[art.d]) el.style.setProperty('--g', String(GRAIN[art.d])); else el.style.removeProperty('--g');
+  if (art.d in LOW) el.style.setProperty('--low', String(LOW[art.d])); else el.style.removeProperty('--low');
 }

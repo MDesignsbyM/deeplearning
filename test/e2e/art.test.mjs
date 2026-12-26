@@ -98,7 +98,7 @@ test('on a tall screen the big word is full size and the hook is whole', async (
   await close();
 });
 
-test('while the feed scrolls, the card on screen draws at once and the others wait, then draw one per frame', async () => {
+test('while the feed scrolls, the card on screen and the next one draw at once and the others wait, then draw one per frame', async () => {
   const { page, close } = await openApp({ seed: many(20), viewport: { width: 390, height: 844 } });
   await ready(page); await frames(page);
   await page.evaluate(() => {
@@ -108,12 +108,13 @@ test('while the feed scrolls, the card on screen draws at once and the others wa
       .observe(document.querySelector('.snap'), { childList: true, subtree: true });
   });
   await jumpTo(page, 10);
-  assert.deepEqual(await drawn(page), [10]);
+  assert.deepEqual(await drawn(page), [10, 11], 'going down, the card ahead draws with the one on screen');
   await settle(page);
   assert.deepEqual(await drawn(page), range(8, 12));
   const fills = await page.evaluate(() => window.__fills);
   assert.equal(fills.length, 5, `fills ${fills}`);
-  assert.equal(new Set(fills.slice(1)).size, 4, `the four waiting drawings share a frame: ${fills}`);
+  assert.equal(fills[0], fills[1], `the card on screen and the next one draw in the same frame: ${fills}`);
+  assert.equal(new Set(fills.slice(2)).size, 3, `the three waiting drawings share a frame: ${fills}`);
   await close();
 });
 
@@ -250,7 +251,7 @@ test('the unread pill and settings button stay readable over a yellow card (dark
 test('the shade under the card text shows (it is not the deep dive backdrop)', async () => {
   const { page, close } = await openApp({ seed: many(1) });
   await ready(page);
-  const st = await page.locator('.snap .c[data-id] > .scrim').evaluate(el => { const c = getComputedStyle(el); return [c.opacity, c.visibility, c.zIndex]; });
+  const st = await page.locator('.snap .c[data-id] > .cshade').evaluate(el => { const c = getComputedStyle(el); return [c.opacity, c.visibility, c.zIndex]; });
   assert.deepEqual(st, ['1', 'visible', 'auto']);
   await close();
 });
@@ -333,5 +334,70 @@ test('a card whose drawing changes while the feed is open takes the new drawing,
   await jumpTo(page, 0); await settle(page); await sleep(400);
   assert.equal(await page.locator(`.snap .c[data-id="${idOf(0)}"]`).getAttribute('data-d'), 'flow');
   assert.deepEqual(errors, []);
+  await close();
+});
+
+// Small issues after the final review: the big word wrapped anywhere, so "fits" could never fail, and MOMENTUM broke mid-word.
+const bigLine = el => {
+  const b = el.querySelector('.big'), fs = parseFloat(getComputedStyle(b).fontSize), lh = parseFloat(getComputedStyle(b).lineHeight) || fs;
+  return { lines: Math.round(b.getBoundingClientRect().height / lh), inside: b.scrollWidth <= b.clientWidth + 1 };
+};
+test('a long big word stays on one line and inside the card, in the feed and the deep dive', async () => {
+  for (const viewport of [{ width: 375, height: 667 }, { width: 390, height: 844 }]) {
+    const { page, close } = await openApp({ seed: many(3, () => ({ big: 'MOMENTUM' })), viewport });
+    await ready(page); await sleep(300);
+    assert.deepEqual(await page.locator('.snap .c[data-id]').first().evaluate(bigLine), { lines: 1, inside: true }, `feed ${viewport.width}×${viewport.height}`);
+    // The letters stop before the button column (More, Save, Less), as the title and hook do.
+    const clear = await page.locator('.snap .c[data-id]').first().evaluate(el => {
+      const r = document.createRange(); r.selectNodeContents(el.querySelector('.big'));
+      return { text: Math.round(r.getBoundingClientRect().right), rail: Math.round(el.querySelector('.rail button').getBoundingClientRect().left) };
+    });
+    assert.ok(clear.text <= clear.rail, `big word ends at ${clear.text}px, buttons start at ${clear.rail}px (${viewport.width}×${viewport.height})`);
+    await page.locator('.snap .c[data-id] h2').first().click();
+    await page.locator('.sheet.on').waitFor({ timeout: 2000 }); await sleep(400);
+    assert.deepEqual(await page.locator('.sheet.on .hero').evaluate(bigLine), { lines: 1, inside: true }, `deep dive ${viewport.width}×${viewport.height}`);
+    await close();
+  }
+});
+
+// Small issues after the final review: while flicking, the card ahead waited for the scroll to settle and showed blank.
+test('while flicking, the next card in the scroll direction is drawn at once, before the scroll settles', async () => {
+  const { page, close } = await openApp({ seed: many(12), viewport: { width: 390, height: 844 } });
+  await ready(page); await settle(page);
+  await jumpTo(page, 3);
+  const down = await drawn(page);
+  assert.ok(down.includes(3) && down.includes(4), `down: drawn ${down}`);
+  await settle(page);
+  await jumpTo(page, 9); await settle(page);
+  await jumpTo(page, 6);
+  const up = await drawn(page);
+  assert.ok(up.includes(6) && up.includes(5), `up: drawn ${up}`);
+  await close();
+});
+
+// Small issues after the final review: after a rotation the deep dive kept its old scale and parallax its old offsets.
+test('after the screen changes size, the deep dive hero and the feed parallax follow it', async () => {
+  const { page, close } = await openApp({ seed: many(4), viewport: { width: 390, height: 844 } });
+  await ready(page); await settle(page);
+  const shift = () => page.locator('.snap').evaluate(s => new DOMMatrix(getComputedStyle(s.children[1].querySelector('.world')).transform).m42);
+  const before = await shift();
+  await page.setViewportSize({ width: 390, height: 600 }); await settle(page);
+  const after = await shift();
+  assert.ok(before > 0 && Math.abs(after / before - 600 / 844) < 0.03, `parallax ${before} -> ${after}`);
+  await page.locator('.snap .c[data-id] h2').first().click();
+  await page.locator('.sheet.on').waitFor({ timeout: 2000 }); await sleep(400);
+  await page.setViewportSize({ width: 430, height: 800 }); await settle(page);
+  const hk = await page.locator('.sheet.on .hart').evaluate(h => ({ hk: parseFloat(h.style.getPropertyValue('--hk')), want: h.clientWidth / 390 }));
+  assert.ok(Math.abs(hk.hk - hk.want) < 0.002, `hero scale ${hk.hk}, width wants ${hk.want}`);
+  await close();
+});
+
+// Fitting the big word inside the size watcher raised "ResizeObserver loop" errors while scrolling.
+test('fitting long big words while scrolling raises no resize-loop error', async () => {
+  const { page, close } = await openApp({ seed: many(6, () => ({ big: 'MOMENTUM' })), viewport: { width: 390, height: 844 } });
+  await ready(page);
+  await page.evaluate(() => { window.__errs = []; addEventListener('error', e => window.__errs.push(e.message)); });
+  for (const i of [1, 2, 3]) { await jumpTo(page, i); await sleep(250); }
+  assert.deepEqual(await page.evaluate(() => window.__errs), []);
   await close();
 });

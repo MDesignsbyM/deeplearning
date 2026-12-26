@@ -3,6 +3,7 @@ import { esc, safeUrl } from '../util.js';
 import { svg } from './icons.js';
 import { chipText } from './card.js';
 import { resolveArt, artSVG, bigSize } from '../art/render.js';
+import { fitBig } from './fit.js';
 import { GRAIN } from '../art/core.js';
 import { LOW } from '../art/lows.js';
 import { setBalance } from '../art/motion.js';
@@ -42,6 +43,7 @@ function build() {
     if (b.dataset.sheet === 'save') card.saved ? h.unsave() : h.save();
     if (b.dataset.sheet === 'less') { if (card.reaction !== 'less') h.less(); closeSheet(); }
   });
+  addEventListener('resize', () => { if (sheet.classList.contains('on')) sizeHero(); });
   return { sheet, scrim, body: sheet.querySelector('.shbody') };
 }
 
@@ -75,6 +77,15 @@ function deepHTML(deep) {
   return sections + (sources ? `<h3>Sources</h3><ul class="src">${sources}</ul>` : '');
 }
 
+// The hero's drawing scale and big word follow the sheet's width: on open, and when the phone rotates.
+function sizeHero() {
+  const hart = ui?.body.querySelector('.hart'), big = ui?.body.querySelector('.hero .big');
+  if (!hart) return;
+  hart.style.setProperty('--hk', Math.max(HERO_MIN_SCALE, hart.clientWidth / CARD_W).toFixed(3));
+  big?.style.removeProperty('font-size'); // start again from the styled size, then shrink only if it overflows
+  fitBig(big);
+}
+
 // handlers: { getCard(), like(), unlike(), save(), unsave(), less(), onClose()? }
 export function openSheet(card, meta, deepPromise, handlers) {
   ui ||= build();
@@ -92,7 +103,7 @@ export function openSheet(card, meta, deepPromise, handlers) {
     <div class="deep ${look}"><p class="note">Loading the details</p></div>
     ${buttonsHTML(card)}`;
   const hart = ui.body.querySelector('.hart');
-  hart.style.setProperty('--hk', Math.max(HERO_MIN_SCALE, hart.clientWidth / CARD_W).toFixed(3));
+  sizeHero();
   if (art.d === 'balance') setBalance(hart, -6);
   ui.body.scrollTop = 0;
   ui.scrim.classList.add('on');

@@ -34,8 +34,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .hint{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:12px;min-height:44px;font-size:var(--fs-sm);font-weight:600}
 .hint svg{width:20px;height:20px}
 
-/* Card layers (feed .c and swipe .sc): art (art.css), a shade under the text, grain, then the text.
-   The shade shares its class with the deep dive's backdrop (.scrim, below): undo that rule's hiding here. */
+/* Card layers (feed .c and swipe .sc): art (art.css), a shade under the text (.cshade), grain, then the text. */
 /* Lift on short screens: the text block is anchored to the bottom and climbs as the screen gets
    shorter. The drawing moves up by however far its lowest shape (--low, in drawing units, from
    lows.js) would reach past the big word's top, plus a margin. The drawing frame starts 14% above
@@ -43,12 +42,15 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
    feed-scroll.js. Zero on regular screens, and no lift without both values. */
 .c{container-type:size}
 .c>.world>svg{translate:0 calc(-1 * max(0px, -14cqh + (var(--low) + 118) * max(100cqw / 390, 128cqh / 1080) + 20px - (100cqh - 26px - env(safe-area-inset-bottom) - var(--bh))))}
-:is(.c,.sc)>.scrim{position:absolute;inset:0;z-index:auto;opacity:1;visibility:visible;transition:none;background:linear-gradient(to bottom,transparent 36%,color-mix(in srgb,var(--c) 84%,transparent) 72%);pointer-events:none}
+:is(.c,.sc)>.cshade{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 36%,color-mix(in srgb,var(--c) 84%,transparent) 72%);pointer-events:none}
 :is(.c,.sc)>.grain{position:absolute;inset:0;background-image:var(--noise);background-size:200px;opacity:var(--g,var(--grain));pointer-events:none}
 :is(.c,.sc)>.body{position:absolute;z-index:2;left:20px;right:20px;bottom:calc(26px + env(safe-area-inset-bottom))}
-.body .big{display:block;flex:none;font-size:var(--bsz);line-height:.92;letter-spacing:-.04em;margin:0 0 20px}
+.body .big{display:block;flex:none;font-size:var(--bsz);line-height:.92;letter-spacing:-.04em;margin:0 0 20px;white-space:nowrap;overflow-wrap:normal}
 .body .chip{display:inline-block;padding:6px 11px;margin-bottom:12px}
 .body h2{margin:0 80px 10px 0;line-height:1.12}
+/* A feed card's big word stops where the button column starts (rail right 10px + button 64px - text inset 20px):
+   a word that is wider shrinks to fit (fit.js). */
+.c .body .big{margin-right:calc(10px + 64px - 20px)}
 .body .hook{margin:0 80px 6px 0;line-height:1.42;opacity:.93}
 .body .hint{margin-top:0}
 .body .hint svg{width:18px;height:18px}
@@ -292,7 +294,7 @@ a.row{color:var(--blue);text-decoration:none}
 .hero>.grain{position:absolute;inset:0;z-index:1;background-image:var(--noise);background-size:200px;opacity:var(--g,var(--grain));pointer-events:none}
 .htext{position:relative;z-index:2;padding:var(--hero-peek) 18px 20px}
 .hero .chip{margin-bottom:10px;padding:6px 11px}
-.hero .big{display:block;flex:none;font-size:var(--hbs);line-height:.92;letter-spacing:-.04em;margin:0 0 10px}
+.hero .big{display:block;flex:none;font-size:var(--hbs);line-height:.92;letter-spacing:-.04em;margin:0 0 10px;white-space:nowrap;overflow-wrap:normal}
 .hero h2{margin:0;font-size:var(--fs-hero-title);line-height:1.14;font-weight:700;letter-spacing:-.01em}
 .hero.archive h2,.hero.gallery h2{font-weight:600;letter-spacing:0}
 

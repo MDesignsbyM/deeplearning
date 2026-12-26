@@ -300,3 +300,18 @@ test('deep dive buttons: More is pressed with a toast, Save turns to Saved, Less
   assert.equal(await page.locator('.sheet.on').count(), 0);
   await close();
 });
+
+// The cards' text shade used the deep dive backdrop's class, so the sheet found a card's shade first:
+// the feed behind the sheet never dimmed, and tapping above the sheet did not close it.
+test('the deep dive dims the feed behind it, and tapping that dim strip closes it', async () => {
+  const { page, close } = await openApp({ seed: fixture('seed-basic'), viewport: { width: 390, height: 844 } });
+  await ready(page);
+  await card(page, C1).locator('h2').click();
+  await page.locator('.sheet.on').waitFor({ timeout: 2000 }); await sleep(400);
+  const dim = await page.locator('#app > .scrim').evaluate(el => [getComputedStyle(el).opacity, getComputedStyle(el).visibility]);
+  assert.deepEqual(dim, ['1', 'visible'], 'the backdrop shows');
+  await page.mouse.click(195, 12);
+  await sleep(400);
+  assert.equal(await page.locator('.sheet.on').count(), 0, 'the sheet closed');
+  await close();
+});

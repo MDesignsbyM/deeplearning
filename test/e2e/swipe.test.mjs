@@ -156,7 +156,7 @@ test('the top card and the two under it have their drawings; only the top one is
   const { page, close } = await openArt({ seed: artSeed(5) });
   const st = await stackState(page);
   assert.deepEqual(st.map(x => [x.s, x.d, x.art, x.live]), [['s2', 'stamp', true, false], ['s1', 'timeline', true, false], ['s0', 'digits', true, true]]);
-  const shade = await page.locator('.stack .sc.s0 > .scrim').evaluate(el => [getComputedStyle(el).opacity, getComputedStyle(el).visibility]);
+  const shade = await page.locator('.stack .sc.s0 > .cshade').evaluate(el => [getComputedStyle(el).opacity, getComputedStyle(el).visibility]);
   assert.deepEqual(shade, ['1', 'visible'], 'the shade under the text shows');
   await close();
 });
@@ -226,5 +226,16 @@ test('on a swipe card the shade follows the text block, so a short card keeps th
   assert.equal(sh.top, '-96px');
   assert.match(sh.bg, /^linear-gradient/);
   assert.equal(sh.z, '-1');
+  await close();
+});
+
+// Small issues after the final review: the big word must stay on one line on swipe cards too.
+test('a long big word stays on one line and inside the swipe card', async () => {
+  const { page, close } = await openArt({ seed: artSeed(3, () => ({ big: 'MOMENTUM' })), viewport: { width: 375, height: 667 } });
+  const m = await page.locator('.stack .sc.s0').evaluate(el => {
+    const b = el.querySelector('.big'), lh = parseFloat(getComputedStyle(b).lineHeight) || parseFloat(getComputedStyle(b).fontSize);
+    return { lines: Math.round(b.getBoundingClientRect().height / lh), inside: b.scrollWidth <= b.clientWidth + 1 };
+  });
+  assert.deepEqual(m, { lines: 1, inside: true });
   await close();
 });

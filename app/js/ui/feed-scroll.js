@@ -2,6 +2,7 @@
 // Cards read in the last 48 hours sit above the first unread card, where the feed opens.
 // Snapshots patch cards in place and append new ones; the feed never rebuilds.
 import { cardHTML, endCardHTML, endArtSVG, pressed, syncCardArt } from './card.js';
+import { fitBig } from './fit.js';
 import { openSheet, closeSheet, refreshSheet, sheetOpenFor } from './sheet.js';
 import { svg } from './icons.js';
 import { topicMeta } from '../catalog.js';
@@ -79,8 +80,30 @@ export function mountScroll(root, ctx) {
   const forgetMotion = el => { for (const k of Object.keys(el)) if (k.startsWith('_')) delete el[k]; };
   // The text block's height feeds the short-screen lift (app.css). Watched only on cards with art;
   // it fires once when watched, then only if the text changes size (fonts, rotation).
+  // The big word is fitted to its width in the next frame: resizing it inside this callback would make the
+  // observer report a loop error. A word shrunk on a narrow screen starts again from full size on a wider one.
+  const toFit = new Set();
+  let fitRaf = 0;
+  const fitSoon = big => {
+    if (!big) return;
+    toFit.add(big);
+    fitRaf ||= requestAnimationFrame(() => {
+      fitRaf = 0;
+      for (const b of toFit) {
+        if (!b.isConnected) continue;
+        const w = b.clientWidth;
+        if (b.style.fontSize && Number(b.dataset.fitw) < w) b.style.removeProperty('font-size');
+        fitBig(b);
+        b.dataset.fitw = String(w);
+      }
+      toFit.clear();
+    });
+  };
   const textSize = new ResizeObserver(entries => {
-    for (const e of entries) e.target.parentElement?.style.setProperty('--bh', `${f1(e.borderBoxSize?.[0]?.blockSize ?? e.target.offsetHeight)}px`);
+    for (const e of entries) {
+      fitSoon(e.target.querySelector('.big'));
+      e.target.parentElement?.style.setProperty('--bh', `${f1(e.borderBoxSize?.[0]?.blockSize ?? e.target.offsetHeight)}px`);
+    }
   });
   function drawArt(el) {
     const id = el.dataset.id, card = id && getCard(id), world = el.querySelector('.world');
@@ -103,25 +126,29 @@ export function mountScroll(root, ctx) {
     if (text) textSize.unobserve(text);
   }
   // Off-screen drawings wait in a queue: drawn one per frame, nearest card first.
-  let queue = [], queueRaf = 0, settleTimer = 0;
+  let queue = [], queueRaf = 0, settleTimer = 0, lastTop = 0;
   function drawQueued() {
     queueRaf = 0;
     const el = queue.shift();
     if (el?.isConnected && !('art' in el.dataset)) drawArt(el);
     if (queue.length) queueRaf = requestAnimationFrame(drawQueued);
   }
-  // now: draw the whole window at once (opening, cards added or removed). Otherwise (scrolling) only the
-  // card on screen draws at once; the rest wait for the scroll to settle.
+  // now: draw the whole window at once (opening, cards added or removed). Otherwise (scrolling) the card on
+  // screen and the next one in the scroll direction draw at once, so a fast flick never meets a blank card;
+  // the rest wait for the scroll to settle.
   function paintArt({ now = true } = {}) {
     const kids = [...snap.children];
-    const current = Math.round(snap.scrollTop / (snap.clientHeight || 1));
+    const top = snap.scrollTop, dir = Math.sign(top - lastTop);
+    lastTop = top;
+    const current = Math.round(top / (snap.clientHeight || 1));
     const drawn = new Set(kids.flatMap((el, i) => ('art' in el.dataset ? [i] : [])));
     const { add, remove } = artWindow(current, kids.length, drawn);
     remove.forEach(i => clearArt(kids[i]));
     cancelAnimationFrame(queueRaf); queueRaf = 0; clearTimeout(settleTimer);
     if (now) { add.forEach(i => drawArt(kids[i])); queue = []; return; }
-    const later = add.filter(i => i !== current).sort((a, b) => Math.abs(a - current) - Math.abs(b - current));
-    if (add.includes(current)) drawArt(kids[current]);
+    const first = [current, dir ? current + dir : -1].filter(i => add.includes(i));
+    first.forEach(i => drawArt(kids[i]));
+    const later = add.filter(i => !first.includes(i)).sort((a, b) => Math.abs(a - current) - Math.abs(b - current));
     queue = later.map(i => kids[i]);
     if (queue.length) settleTimer = setTimeout(() => { queueRaf = requestAnimationFrame(drawQueued); }, SETTLE_MS);
   }
@@ -139,6 +166,9 @@ export function mountScroll(root, ctx) {
   }
   function stillParallax() { for (const el of snap.querySelectorAll('.body .big, .world')) el.style.removeProperty('transform'); }
   snap.addEventListener('scroll', () => { artRaf ||= requestAnimationFrame(() => { artRaf = 0; parallax(); paintArt({ now: false }); }); }, { passive: true });
+  // A rotation changes the card height that parallax offsets are measured in, without a scroll event.
+  const onResize = () => { artRaf ||= requestAnimationFrame(() => { artRaf = 0; parallax(); paintArt(); }); };
+  addEventListener('resize', onResize);
 
   // One motion loop for the live card (the one at least 60% on screen). It stops behind the deep dive,
   // in the background and under Reduce Motion.
@@ -296,8 +326,8 @@ export function mountScroll(root, ctx) {
     has: id => els.has(id),
     unread: () => [...els.keys()].filter(id => kinds.get(id) === 'fresh' && !getCard(id)?.seen).length,
     unmount() {
-      alive = false; loop.stop(); io.disconnect(); live.disconnect(); textSize.disconnect(); cancelAnimationFrame(queueRaf); clearTimeout(settleTimer); timers.forEach(clearTimeout); clearTimeout(tap?.timer); cancelAnimationFrame(artRaf);
-      document.removeEventListener('visibilitychange', onVisible); reduceQuery.removeEventListener('change', onReduce);
+      alive = false; loop.stop(); io.disconnect(); live.disconnect(); textSize.disconnect(); cancelAnimationFrame(queueRaf); clearTimeout(settleTimer); timers.forEach(clearTimeout); clearTimeout(tap?.timer); cancelAnimationFrame(artRaf); cancelAnimationFrame(fitRaf);
+      document.removeEventListener('visibilitychange', onVisible); reduceQuery.removeEventListener('change', onReduce); removeEventListener('resize', onResize);
       closeSheet();
     },
   };

@@ -30,7 +30,7 @@ export function resolveArt(card, meta, { force, variant } = {}) {
   let p;
   if (v) {
     p = pal(meta.color, dark ? 'culture' : fam, v);
-    if (dark && (v === 'tone' || v === 'glass')) p = { ...p, line: '#141414' };
+    if (dark && (v === 'tone' || v === 'glass' || v === 'chrome')) p = { ...p, line: '#141414' };
   }
   const x = { c: meta.color, fam, p, big: String(card.big ?? ''), topic: String(meta.name ?? ''), dark };
   return { d, v, look: lookFor(fam, d), dark, seed: d + id, x };

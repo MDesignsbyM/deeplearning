@@ -89,7 +89,7 @@ D.dunes = (x, r) => {
     const base = 110 + k * 52, amp = 30 - k * 2, p1 = r() * 6.28, p2 = r() * 6.28; let top = '';
     for (let X = 0; X <= 780; X += 6) top += (X ? 'L' : 'M') + X + ' ' + f1(base + amp * Math.sin(6.2832 * X / 390 + p1) + amp * .5 * Math.sin(6.2832 * 2 * X / 390 + p2));
     let col = mix(lt(b0, .2), dk(b0, .42), k / 5); if (P.v === 'accent') col = mix(col, P.mid, .55 * (1 - k / 5));
-    s += `<g class="lay" data-v="${(.004 + k * .004).toFixed(3)}"><path d="${top}L780 1000L0 1000Z" fill="${col}"${P.op < 1 ? ' fill-opacity=".85"' : ''}/><path d="${top}" fill="none" stroke="${P.v === 'tone' ? '#ffffff' : P.line}" stroke-opacity="${P.v === 'tone' ? .18 : .85}" stroke-width="${P.v === 'accent' ? 2 : 1.5}"/></g>`;
+    s += `<g class="lay" data-v="${(.004 + k * .004).toFixed(3)}"><path d="${top}L780 1000L0 1000Z" fill="${col}"${P.op < 1 ? ' fill-opacity=".85"' : ''}/><path d="${top}" fill="none" stroke="${P.line}" stroke-opacity="${P.v === 'tone' ? .18 : .85}" stroke-width="${P.v === 'accent' ? 2 : 1.5}"/></g>`;
   }
   return S(s);
 };

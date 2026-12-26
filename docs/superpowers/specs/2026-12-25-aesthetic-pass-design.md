@@ -261,3 +261,16 @@ Success looks like this. Every card has art that matches what the card is about.
 - How the drawing code splits into modules: one file per group is fine.
 - Exact glass and grain values within the ranges above, tuned by screenshot.
 - The hash function for the fallback pick: anything stable and well spread.
+
+## 11. What shipped differently
+
+The build and the owner's feedback changed a few points above. Where this section and an earlier one disagree, this section describes the app as it is. The reasons are in `docs/superpowers/plans/2026-12-25-aesthetic-pass-decisions.md`.
+
+- **Short screens (7.4).** The art never touches the big word on any screen, short ones included: on a short screen the drawing lifts clear of the text instead of tucking behind it. The Claude app's viewer on a regular iPhone (390×664) is a short screen, so this is the main case. Digits, painted, soft and letter fill the card behind the text by design and do not lift.
+- **Big word (7.4, 7.5).** The big word stays on one line. When it is wider than its space, it shrinks just enough to fit. In the feed its space stops where the More, Save and Less buttons start, as the title's does.
+- **Toast (7.6).** The toast stays solid, not frosted: it animates, and a moving blurred element makes scrolling stutter.
+- **Deep-dive hero (7.7).** The hero is as tall as its text plus a 76px strip of art, with the drawing behind the text, instead of a full drawing above it (owner request).
+- **Settings matte (7.8).** Topic colors are mixed at 54% with `light-dark(#6e6e73, #b8b8bd)` instead of 58% with `#8e8e93` and `#707075`, so the marks and rank numbers keep their contrast. The night panel always uses the light gray.
+- **Yellow topics (7.4b).** The chrome version of a backdrop also draws dark lines on yellow. Glass panes and cubes keep a white glint on their edges: a highlight, not a line.
+- **Stamp and timeline (7.3).** They need a four-digit year in `big`. The night run's check names any other card `drawing-year`, and a stored timeline card without a year gets a backdrop.
+- **Name and icon (7.10).** The app is called Rabbit Hole. On claude.ai the home-screen icon is always claude.ai's own symbol on its color, so the artifact uses the Goal symbol. The Ears icon, drawn in the new style, is in `docs/brand/` for an iPhone Shortcuts shortcut.

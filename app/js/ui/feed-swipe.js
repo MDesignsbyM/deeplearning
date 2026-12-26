@@ -1,6 +1,7 @@
 // Swipe mode: a stack of three cards. Right is More, left is Less, a tap opens the deep dive.
 // Back steps to the previous card: one swiped here, or one read in the last 48 hours.
 import { swipeCardHTML } from './card.js';
+import { fitBig } from './fit.js';
 import { openSheet, closeSheet, refreshSheet, sheetOpenFor } from './sheet.js';
 import { reactions, metaFor } from './feed-scroll.js';
 import { svg } from './icons.js';
@@ -74,6 +75,7 @@ export function mountSwipe(root, ctx) {
     btns.hidden = false;
     stack.innerHTML = visible.map(({ id, kind }, depth) => swipeCardHTML({ ...getCard(id), id }, metaFor(ctx, getCard(id)), kind, depth)).reverse().join('');
     stack.querySelectorAll('.sc[data-d=balance]').forEach(el => setBalance(el, -6));
+    stack.querySelectorAll('.sc .body .big').forEach(fitBig);
     const topEl = stack.querySelector('.sc.s0');
     topEl.classList.add('live');
     loop.kick();

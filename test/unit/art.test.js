@@ -41,6 +41,10 @@ test('on yellow, white lines turn dark (ink rule)', () => {
     assert.equal(art.dark, true);
     const s = artSVG(art);
     assert.ok(!s.includes('"#fff"'), `${art.d} keeps a white line`);
+    // Small issues after the final review: the long form and the chrome version's pale gray line were missed (dunes).
+    // Glass panes and cubes keep the white glint on their edges: a highlight, not a line, as on the approved yellow sheet.
+    assert.doesNotMatch(s, /stroke="#e3e8ee"/i, `${art.d}/${art.v} keeps a pale line`);
+    if (art.d !== 'glass' && art.d !== 'cubes') assert.doesNotMatch(s, /stroke="#ffffff"/i, `${art.d}/${art.v} keeps a white line`);
     assert.doesNotMatch(s, /ffe7d6/i, art.d);
     // The mint accent and the pale token text vanish on yellow: they turn red and dark.
     assert.doesNotMatch(s, /8fe3c0|e6edf3/i, `${art.d} keeps mint or pale text`);
@@ -51,11 +55,12 @@ test('on yellow, white lines turn dark (ink rule)', () => {
   assert.ok(!artSVG(resolveArt({ id: 'a', drawing: 'digits' }, ORANGE)).includes('ink-dark-art'));
 });
 
-test('ink rule palettes: culture accent on yellow, dark lines for tone and glass', () => {
+test('ink rule palettes: culture accent on yellow, dark lines for tone, glass and chrome', () => {
   const at = variant => resolveArt({ id: 'p' }, YELLOW, { force: 'orbs', variant }).x.p;
   assert.equal(at('accent').mid, '#C93A22');
   assert.equal(at('tone').line, '#141414');
   assert.equal(at('glass').line, '#141414');
+  assert.equal(at('chrome').line, '#141414');
   assert.equal(resolveArt({ id: 'p' }, ORANGE, { force: 'orbs', variant: 'tone' }).x.p.line, '#ffffff');
 });
 

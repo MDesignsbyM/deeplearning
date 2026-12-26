@@ -24,7 +24,7 @@ export function cardHTML(card, meta, kind = 'fresh') {
   const grain = GRAIN[art.d] ? `;--g:${GRAIN[art.d]}` : '';
   const low = art.d in LOW ? `;--low:${LOW[art.d]}` : '';
   return `<article class="${cls}" data-id="${esc(card.id)}" data-kind="${esc(kind)}" data-d="${art.d}" style="--c:${esc(meta.color)};--t:${esc(meta.ink)};--bs:${bigSize(card.big)}px${grain}${low}">
-    <div class="world" aria-hidden="true"></div><div class="scrim"></div><div class="grain"></div>
+    <div class="world" aria-hidden="true"></div><div class="cshade"></div><div class="grain"></div>
     <div class="body">
       <div class="big" aria-hidden="true">${esc(card.big)}</div>
       <span class="chip glass">${esc(chipText(card, meta, kind))}</span>
@@ -65,7 +65,7 @@ export function swipeCardHTML(card, meta, kind, depth) {
   const grain = GRAIN[art.d] ? `;--g:${GRAIN[art.d]}` : '';
   return `<article class="${cls}" data-id="${esc(card.id)}" data-d="${art.d}" style="--c:${esc(meta.color)};--t:${esc(meta.ink)};--bs:${bigSize(card.big)}px${grain}">
     <span class="stamp yes" aria-hidden="true">More like this</span><span class="stamp no" aria-hidden="true">Less</span>
-    <div class="world" aria-hidden="true">${artSVG(art)}</div><div class="scrim"></div><div class="grain"></div>
+    <div class="world" aria-hidden="true">${artSVG(art)}</div><div class="cshade"></div><div class="grain"></div>
     <div class="body">
       <div class="big" aria-hidden="true">${esc(card.big)}</div>
       <span class="chip glass">${esc(chipText(card, meta, kind))}</span>

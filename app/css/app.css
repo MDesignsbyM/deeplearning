@@ -25,10 +25,10 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .gear svg{width:22px;height:22px}
 .snap{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
 .snap::-webkit-scrollbar{display:none}
-.c{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:var(--c);color:var(--t);overflow:hidden;display:flex;flex-direction:column;padding:calc(72px + env(safe-area-inset-top)) 84px calc(30px + env(safe-area-inset-bottom)) 20px;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none}
-.c::before,.sc::before,.hero::before{content:"";position:absolute;aspect-ratio:1;border-radius:var(--r-round);background:color-mix(in srgb,var(--c) 84%,var(--shade))}
-.c::before{width:130%;top:-34%;right:-62%}
-.c>*,.sc>*,.hero>*{position:relative}
+.c{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:var(--c);color:var(--t);overflow:hidden;isolation:isolate;touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none;--bsz:var(--bs)}
+.c.end{display:flex;flex-direction:column;padding:calc(72px + env(safe-area-inset-top)) 84px calc(30px + env(safe-area-inset-bottom)) 20px}
+.sc::before,.hero::before{content:"";position:absolute;aspect-ratio:1;border-radius:var(--r-round);background:color-mix(in srgb,var(--c) 84%,var(--shade))}
+.c.end>*,.sc>*,.hero>*{position:relative}
 .big{flex:1;display:flex;align-items:center;font-size:var(--fs-big);font-weight:800;line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
 .big svg{width:96px;height:96px;stroke-width:1.4}
 .chip{display:inline-flex;align-self:flex-start;align-items:center;font-size:var(--fs-xs);font-weight:600;background:color-mix(in srgb,var(--t) 16%,transparent);padding:5px 10px;border-radius:var(--r-pill)}
@@ -36,12 +36,52 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .c p{margin:0;font-size:var(--fs-lg);line-height:1.45}
 .hint{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:12px;min-height:44px;font-size:var(--fs-sm);font-weight:600}
 .hint svg{width:20px;height:20px}
-.rail{position:absolute;right:8px;bottom:calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;z-index:2}
-.rail button{display:flex;flex-direction:column;align-items:center;gap:3px;width:64px;font-size:var(--fs-xs);font-weight:600}
+
+/* Card layers: art (art.css), a shade under the text, grain, then the text */
+.c>.scrim{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 36%,color-mix(in srgb,var(--c) 84%,transparent) 72%);pointer-events:none}
+.c>.grain{position:absolute;inset:0;background-image:var(--noise);background-size:200px;opacity:var(--g,var(--grain));pointer-events:none}
+.c>.body{position:absolute;z-index:2;left:20px;right:20px;bottom:calc(26px + env(safe-area-inset-bottom))}
+.body .big{display:block;flex:none;font-size:var(--bsz);line-height:.92;letter-spacing:-.04em;margin:0 0 20px}
+.body .chip{display:inline-block;padding:6px 11px;margin-bottom:12px}
+.body h2{margin:0 80px 10px 0;line-height:1.12}
+.body .hook{margin:0 80px 6px 0;line-height:1.42;opacity:.93}
+.body .hint{margin-top:0}
+.body .hint svg{width:18px;height:18px}
+
+/* Frosted glass on the card's chip and buttons, and the feed header */
+.c .glass,.fhead .glass{background:var(--glass-fill);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-edge)}
+.c.ink-dark .glass{background:var(--glass-fill-ink);box-shadow:var(--glass-edge-ink)}
+
+.rail{position:absolute;right:10px;bottom:calc(44px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;z-index:3}
+.rail button{display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;font-size:var(--fs-rail);font-weight:600}
 .ic{width:50px;height:50px;border-radius:var(--r-round);display:grid;place-items:center;background:color-mix(in srgb,var(--t) 16%,transparent)}
-.rail [aria-pressed=true] .ic{background:var(--t);color:var(--c)}
-.rail [data-act=like][aria-pressed=true] .ic{background:var(--like);color:var(--on-dark)}
+.rail .ic{width:52px;height:52px}
+.rail .ic svg{width:25px;height:25px}
+.rail [data-act=like][aria-pressed=true] .ic{background:var(--like);color:var(--on-dark);box-shadow:none}
+.rail [data-act=save][aria-pressed=true] .ic{background:var(--t);color:var(--c);box-shadow:none}
+.rail [data-act=less][aria-pressed=true]{opacity:.45}
 [data-act=like][aria-pressed=true] svg,[data-act=save][aria-pressed=true] svg{fill:currentColor}
+
+/* Looks by topic family (design 7.5) */
+.numeric .big{font-family:var(--font-mono);font-weight:700;letter-spacing:-.06em}
+.editorial .big{font-weight:900;letter-spacing:-.05em}
+.archive .big,.archive h2,.gallery .big,.gallery h2{font-family:var(--font-serif)}
+.archive .big{font-weight:600;font-variant-numeric:oldstyle-nums;letter-spacing:-.02em}
+.archive h2,.gallery h2{font-weight:600;letter-spacing:0}
+.gallery .big{font-style:italic;font-weight:500;letter-spacing:-.02em}
+.soft .big,.soft h2{font-family:var(--font-round)}
+.soft .big{font-weight:800}
+
+/* Short screens (small iPhones, or the Claude app's viewer with its own bar): smaller big word, 3-line hook */
+@media (max-height:760px){
+  .c{--bsz:calc(var(--bs) * var(--short-big))}
+  .body .big{margin-bottom:12px}
+  .body h2{font-size:var(--fs-card-title-short)}
+  .body .hook{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .rail{gap:10px}
+  .rail .ic{width:48px;height:48px}
+}
+
 .c.end{--c:var(--end-bg);--t:var(--on-dark);cursor:default}
 .c.end small{display:block;margin-top:14px;font-size:var(--fs-xs)}
 .c.end a{color:inherit;font-weight:600}

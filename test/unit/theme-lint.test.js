@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
 const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '');
 const app = strip(readFileSync('app/css/app.css', 'utf8'));
 const theme = strip(readFileSync('app/css/theme.css', 'utf8'));
-// Set per element by the page's script (category colors, swipe stamps).
-const RUNTIME_VARS = ['--c', '--t', '--yes', '--no'];
+// Set per element by the page's script (category colors, swipe stamps, big word size, grain, hero scale).
+const RUNTIME_VARS = ['--c', '--t', '--yes', '--no', '--bs', '--g', '--hk'];
 
 test('app.css uses theme variables only', () => {
   assert.doesNotMatch(app, /#[0-9a-fA-F]{3,8}\b/, 'literal hex color');
@@ -20,6 +20,7 @@ test('app.css uses theme variables only', () => {
 });
 
 test('theme.css defines every variable app.css uses', () => {
-  const defined = new Set([...theme.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
+  // Variables app.css derives itself (like --bsz from --bs) count as defined.
+  const defined = new Set([...theme.matchAll(/(--[\w-]+)\s*:/g), ...app.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
   for (const [, v] of app.matchAll(/var\((--[\w-]+)/g)) if (!RUNTIME_VARS.includes(v)) assert.ok(defined.has(v), v);
 });

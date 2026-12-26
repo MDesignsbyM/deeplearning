@@ -32,8 +32,21 @@
   --scrim: rgba(0, 0, 0, .5);
   --toast-bg: rgba(28, 28, 30, .95);
 
+  /* Card art (aesthetic pass): frosted glass, grain, squircle corners */
+  --glass-fill: rgba(255, 255, 255, .16);
+  --glass-fill-ink: rgba(0, 0, 0, .08);
+  --glass-blur: blur(20px) saturate(160%);
+  --glass-edge: inset 0 0 0 .5px rgba(255, 255, 255, .38), inset 0 1px 1px rgba(255, 255, 255, .45), inset 0 -1px 1px rgba(0, 0, 0, .12), 0 4px 18px rgba(0, 0, 0, .16);
+  --glass-edge-ink: inset 0 0 0 .5px rgba(0, 0, 0, .22), inset 0 1px 1px rgba(255, 255, 255, .5), 0 4px 14px rgba(0, 0, 0, .08);
+  --grain: .1;
+  --noise: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'200'%20height%3D'200'%3E%3Cfilter%20id%3D'n'%3E%3CfeTurbulence%20type%3D'fractalNoise'%20baseFrequency%3D'.9'%20numOctaves%3D'3'%20stitchTiles%3D'stitch'%2F%3E%3CfeColorMatrix%20type%3D'saturate'%20values%3D'0'%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D'100%25'%20height%3D'100%25'%20filter%3D'url(%23n)'%2F%3E%3C%2Fsvg%3E");
+  --sqmask: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'100'%20height%3D'100'%20viewBox%3D'0%200%20100%20100'%3E%3Cpath%20d%3D'M100.00%2050.00L99.90%2069.75L99.61%2076.01L99.13%2080.49L98.44%2084.05L97.55%2087.01L96.44%2089.52L95.11%2091.68L93.53%2093.53L91.68%2095.11L89.52%2096.44L87.01%2097.55L84.05%2098.44L80.49%2099.13L76.01%2099.61L69.75%2099.90L50.00%20100.00L30.25%2099.90L23.99%2099.61L19.51%2099.13L15.95%2098.44L12.99%2097.55L10.48%2096.44L8.32%2095.11L6.47%2093.53L4.89%2091.68L3.56%2089.52L2.45%2087.01L1.56%2084.05L0.87%2080.49L0.39%2076.01L0.10%2069.75L0.00%2050.00L0.10%2030.25L0.39%2023.99L0.87%2019.51L1.56%2015.95L2.45%2012.99L3.56%2010.48L4.89%208.32L6.47%206.47L8.32%204.89L10.48%203.56L12.99%202.45L15.95%201.56L19.51%200.87L23.99%200.39L30.25%200.10L50.00%200.00L69.75%200.10L76.01%200.39L80.49%200.87L84.05%201.56L87.01%202.45L89.52%203.56L91.68%204.89L93.53%206.47L95.11%208.32L96.44%2010.48L97.55%2012.99L98.44%2015.95L99.13%2019.51L99.61%2023.99L99.90%2030.25L100.00%2050.00Z'%2F%3E%3C%2Fsvg%3E");
+
   /* Type */
   --font: -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+  --font-serif: ui-serif, "New York", Newsreader, Georgia, serif;
+  --font-round: ui-rounded, "SF Pro Rounded", Nunito, -apple-system, Inter, sans-serif;
   --fs-xs: 13px;
   --fs-thumb: 14px;
   --fs-sm: 15px;
@@ -44,7 +57,10 @@
   --fs-title: 34px;
   --fs-hero-big: 56px;
   --fs-big: clamp(56px, 20vw, 104px);
-  --fs-card-title: clamp(25px, 7vw, 31px);
+  --fs-card-title: 27px;
+  --fs-card-title-short: 24px;
+  --fs-rail: 12px;
+  --short-big: .66;
   --fs-swipe-title: clamp(24px, 6.6vw, 30px);
 
   /* Shape */

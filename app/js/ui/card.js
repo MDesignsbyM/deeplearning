@@ -1,6 +1,8 @@
 // Card markup. Every value from storage goes through esc().
 import { esc, safeUrl } from '../util.js';
 import { svg } from './icons.js';
+import { resolveArt, bigSize } from '../art/render.js';
+import { GRAIN } from '../art/core.js';
 
 const KIND_LABEL = { read: 'Read', review: 'Review', encore: 'Seen before' };
 
@@ -8,19 +10,26 @@ export const pressed = (card, act) =>
   act === 'save' ? !!card.saved : act === 'like' ? card.reaction === 'like' : card.reaction === 'less';
 
 function railButton(card, act, icon, label) {
-  return `<button data-act="${act}" aria-pressed="${pressed(card, act)}" aria-label="${label}: ${esc(card.title)}"><span class="ic">${svg(icon)}</span>${label}</button>`;
+  return `<button data-act="${act}" aria-pressed="${pressed(card, act)}" aria-label="${label}: ${esc(card.title)}"><span class="ic glass">${svg(icon)}</span>${label}</button>`;
 }
 
 export const chipText = (card, meta, kind) =>
   [KIND_LABEL[kind], meta.name, `${Number(card.minutes) || 1} min`].filter(Boolean).join(' \u00b7 ');
 
+// The card's art is drawn later, only near the screen (feed-scroll.js); .world starts empty.
 export function cardHTML(card, meta, kind = 'fresh') {
-  return `<article class="c" data-id="${esc(card.id)}" data-kind="${esc(kind)}" style="--c:${esc(meta.color)};--t:${esc(meta.ink)}">
-    <div class="big" aria-hidden="true">${esc(card.big)}</div>
-    <span class="chip">${esc(chipText(card, meta, kind))}</span>
-    <h2>${esc(card.title)}</h2>
-    <p>${esc(card.hook)}</p>
-    <button class="hint" data-open>${svg('up')}Tap for the deep dive</button>
+  const art = resolveArt(card, meta);
+  const cls = ['c', art.look, art.dark && 'ink-dark'].filter(Boolean).join(' ');
+  const grain = GRAIN[art.d] ? `;--g:${GRAIN[art.d]}` : '';
+  return `<article class="${cls}" data-id="${esc(card.id)}" data-kind="${esc(kind)}" data-d="${art.d}" style="--c:${esc(meta.color)};--t:${esc(meta.ink)};--bs:${bigSize(card.big)}px${grain}">
+    <div class="world" aria-hidden="true"></div><div class="scrim"></div><div class="grain"></div>
+    <div class="body">
+      <div class="big" aria-hidden="true">${esc(card.big)}</div>
+      <span class="chip glass">${esc(chipText(card, meta, kind))}</span>
+      <h2>${esc(card.title)}</h2>
+      <p class="hook">${esc(card.hook)}</p>
+      <button class="hint" data-open>${svg('up')}Tap for the deep dive</button>
+    </div>
     <div class="rail">${railButton(card, 'like', 'heart', 'More')}${railButton(card, 'save', 'save', 'Save')}${railButton(card, 'less', 'less', 'Less')}</div>
   </article>`;
 }

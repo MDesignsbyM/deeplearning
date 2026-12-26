@@ -6,6 +6,9 @@ import { openSheet, closeSheet, refreshSheet } from './sheet.js';
 import { svg } from './icons.js';
 import { topicMeta } from '../catalog.js';
 import { buildFeed } from '../logic/feed.js';
+import { artWindow } from '../logic/art-window.js';
+import { resolveArt, artSVG } from '../art/render.js';
+import { setBalance } from '../art/motion.js';
 import { likePatch, unlikePatch, savePatch, unsavePatch, lessPatch, shownPatch, topicReactionPatch } from '../logic/actions.js';
 
 const SEEN_MS = 1500, SEEN_RATIO = 0.6, TAP_MS = 250, BURST_MS = 750;
@@ -61,7 +64,26 @@ export function mountScroll(root, ctx) {
   const els = new Map(), kinds = new Map(), bodies = new Map(), shown = new Set(), timers = new Map();
   const getCard = id => bodies.get(id) ?? ctx.store.state().cards.get(id);
   const act = reactions(ctx, { getCard, onLocal: (id, body) => { bodies.set(id, body); sync(id); } });
-  let tap = null, endEl = null;
+  let tap = null, endEl = null, artRaf = 0;
+
+  // Art near the screen only (design 7.4): the card on screen and two each side; cleared beyond four.
+  function drawArt(el) {
+    const id = el.dataset.id, card = id && getCard(id), world = el.querySelector('.world');
+    if (!card || !world) return;
+    world.innerHTML = artSVG(resolveArt({ ...card, id }, metaFor(ctx, card)));
+    el.dataset.art = '';
+    if (el.dataset.d === 'balance') setBalance(el, -6);
+  }
+  function clearArt(el) { el.querySelector('.world')?.replaceChildren(); delete el.dataset.art; }
+  function paintArt() {
+    const kids = [...snap.children];
+    const current = Math.round(snap.scrollTop / (snap.clientHeight || 1));
+    const drawn = new Set(kids.flatMap((el, i) => ('art' in el.dataset ? [i] : [])));
+    const { add, remove } = artWindow(current, kids.length, drawn);
+    remove.forEach(i => clearArt(kids[i]));
+    add.forEach(i => drawArt(kids[i]));
+  }
+  snap.addEventListener('scroll', () => { artRaf ||= requestAnimationFrame(() => { artRaf = 0; paintArt(); }); }, { passive: true });
 
   const io = new IntersectionObserver(entries => {
     for (const e of entries) {
@@ -162,7 +184,8 @@ export function mountScroll(root, ctx) {
   // Open at the first card not read yet (the end card when all are read); read cards sit above.
   const jump = () => { const el = snap.querySelector('.c:not([data-kind=read])'); if (el && snap.scrollTop !== el.offsetTop) snap.scrollTop = el.offsetTop; };
   jump();
-  requestAnimationFrame(jump);
+  paintArt();
+  requestAnimationFrame(() => { jump(); paintArt(); });
 
   return {
     patch(id) {
@@ -185,6 +208,7 @@ export function mountScroll(root, ctx) {
         }
         renderEnd();
       });
+      paintArt();
     },
     // Review Focus 5: unread and encore cards of a removed topic leave; review cards stay.
     dropUnlisted() {
@@ -192,9 +216,10 @@ export function mountScroll(root, ctx) {
       const gone = [...els.keys()].filter(id => kinds.get(id) !== 'review' && !listed.has(getCard(id)?.topicId));
       if (!gone.length) return;
       keepPosition(() => gone.forEach(id => { io.unobserve(els.get(id)); els.get(id).remove(); els.delete(id); }));
+      paintArt();
     },
     has: id => els.has(id),
     unread: () => [...els.keys()].filter(id => kinds.get(id) === 'fresh' && !getCard(id)?.seen).length,
-    unmount() { io.disconnect(); timers.forEach(clearTimeout); clearTimeout(tap?.timer); closeSheet(); },
+    unmount() { io.disconnect(); timers.forEach(clearTimeout); clearTimeout(tap?.timer); cancelAnimationFrame(artRaf); closeSheet(); },
   };
 }

@@ -12,7 +12,7 @@ registerScreen('feed', {
   mount(root, ctx) {
     root.classList.add('feed');
     root.setAttribute('aria-label', 'Cards');
-    root.innerHTML = `<div class="fhead"><span class="pill" aria-live="polite"></span><button class="gear" aria-label="Settings">${svg('sliders')}</button></div>`;
+    root.innerHTML = `<div class="fhead"><span class="pill glass" aria-live="polite"></span><button class="gear glass" aria-label="Settings">${svg('sliders')}</button></div>`;
     const pill = root.querySelector('.pill');
     root.querySelector('.gear').addEventListener('click', () => ctx.show('settings'));
     let mode = null;

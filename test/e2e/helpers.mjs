@@ -13,11 +13,11 @@ let server = null, browser = null;
 export const startServer = () => serve({ port: 0 });
 export const fixture = name => JSON.parse(readFileSync(new URL(`../fixtures/${name}.json`, import.meta.url), 'utf8'));
 
-export async function openApp({ seed = null, nodb = false, delayMs = 0, testHooks = {}, sortable = true } = {}) {
+export async function openApp({ seed = null, nodb = false, delayMs = 0, testHooks = {}, sortable = true, viewport = null, reducedMotion = null } = {}) {
   server ||= await startServer();
   browser ||= await chromium.launch();
   const { defaultBrowserType, ...iphone } = devices['iPhone 13'];
-  const context = await browser.newContext({ ...iphone, deviceScaleFactor: 1 });
+  const context = await browser.newContext({ ...iphone, deviceScaleFactor: 1, ...(viewport && { viewport }), ...(reducedMotion && { reducedMotion }) });
   const origin = new URL(server.url).origin;
   // Outside hosts answer empty, so tests run offline and quietly; Sortable is served
   // from a byte-identical copy (its integrity hash must match) unless sortable is false.
